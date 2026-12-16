@@ -208,7 +208,7 @@ Kural: hiçbir servise para ödenmeyecek. Ücretsiz katmanı olan servis kullan�
 1. ✅ **Ajan Merkezi (v11)** — kural tabanlı ajanlar, program içinde.
 2. ✅ **Uygulama kapalıyken çalışma (v12)** — GitHub Actions zamanlanmış görev (ücretsiz) her sabah Firebase'deki veriyi okur, aynı kuralları çalıştırır, Müdür raporunu buluta yazar ve telefona bildirim (web push) gönderir — ek uygulama gerekmez.
 3. ✅ **Yazan ajanlar (yapay zekâ, v12)** — mesajları firmaya özel yazdırmak için Google Gemini ücretsiz anahtarı (kart yok), firma adları kodlanarak.
-4. ⏳ **Sevkiyat ve maliyet bağlantısı** — sevkiyat programındaki siparişler/tahsilatlar ve ADET&MALİYET hesaplamasındaki gerçek maliyetler ajanlara bağlanır.
+4. ✅ **Sevkiyat ve maliyet bağlantısı (v17/v17.1/v17.4)** — gece ajanı Fabrika Sevkiyat'tan sevkiyat, tahsilat, stok ve ADET&MALİYET hesabını okur; ürün maliyetleri otomatik güncellenir. Açık kalan tek şey veri girişi: `ajan/maliyetDurum.eksik` (örn. "2026-11 ayının giderleri girilmemiş") Fabrika Sevkiyat'ta tamamlanınca maliyetler kesinleşir.
 
 - **Alan adı notu (30.10.2026):** magambalaj.com Natro'da (NS1/NS2.NATROHOST.COM). İleride `pazar.magambalaj.com` → Cloudflare Pages için Natro DNS'e CNAME `pazar` → `mag-pazar-analiz.pages.dev` eklenecek (siteyi kuranlarla birlikte yapılacak); sonra Firebase "Authorized domains"a eklenip program deposu gizlenebilir.
 
@@ -277,3 +277,7 @@ GitHub → depo → Add file → Upload files → değişen dosyaları sürükle
 ## v25 — Sade, dürüst taslaklar (20 Kasım 2026)
 - Onay taslakları artık yapay zekâ ile yazılmıyor: sektöre göre seçilen ürünü söyleyen, şu an kullandığı ürünün ebadını soran ve aynısından numune + net fiyat götürmeyi öneren kısa sabit şablon (`URUN_NE`, `URUN_SORU`, `urunEposta`). Uydurma iddia, sahte samimiyet, teslim vaadi yok.
 - Ajan: `ayar.otonom.onayYazim="ai"` verilirse eski yapay zekâ yazımına döner; varsayılan şablon.
+
+## Bakım notu (16 Aralık 2026)
+- Kontrol: gece ajanı her saat sağlıklı; sevkiyat/maliyet köprüsü çalışıyor; ✅ Onay sekmesinde 48 taslak sahibinin onayını bekliyor (e-posta modu "deneme": hiçbir şey firmalara gitmez).
+- Veri deposu (mag-veri) düzeltildi: Asya 4 parçaya bölündü, eksik bölgede yayın yapılmaz (eski veri kalır), derleme hatasında depoda otomatik "issue" açılır (GitHub e-postası gelir). Elle çalıştırmada `kismi=1` ile eksik bölgeyle yayın zorlanabilir.
