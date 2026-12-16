@@ -219,6 +219,23 @@ if (calis("sevkiyat")) {
     }
     if (ise) for (const x of data) if (X.arr(x.uretim).length && !O2.has(x.id)) await guncelle(x, { uretim: null }).catch(() => { });
     await yaz("ajan/sevkSenk", g.tok, { dosya: sonDosya || Date.now(), t: Date.now() }).catch(() => { });
+    /* 📒 Mikro özeti (Fabrika Sevkiyat → mikroOzet, yalnızca OKUR): gerçekten satılan ürünler + müşteri ciro/bakiye. Ürünler yalnız ajan/mikroUrun'a yazılır (kataloğa sahip onayıyla geçer). */
+    let mikMetin = "";
+    try {
+      const MO = await sorgu("mikroOzet", "print=pretty");
+      if (MO && Array.isArray(MO.urun) && MO.urun.length) {
+        const UR = MO.urun.filter(u => u && u.ad && +u.tl > 0).sort((a, b) => b.tl - a.tl).slice(0, 80).map(u => ({ ad: String(u.ad).slice(0, 60), kg: Math.round(+u.kg || 0), kgFiyat: Math.round((+u.kgFiyat || 0) * 100) / 100, tl: Math.round(+u.tl || 0), n: +u.n || 0 }));
+        await yaz("ajan/mikroUrun", g.tok, { t: Date.now(), kaynak: String(MO.kaynak || ""), ozet: MO.ozet || null, urun: UR });
+        let nm = 0;
+        for (const m of X.arr(MO.musteri)) {
+          if (!m || !m.ad) continue; const x = X.firmaEsle(String(m.ad), data); if (!x) continue;
+          const mk = { ciro: Math.round(+m.ciro || 0), acik: Math.round(+m.acik || 0), gecen: Math.round(+m.gecen || 0), sinif: m.sinif || "", t: String(MO.t || "") };
+          if (JSON.stringify(x.mikro || null) !== JSON.stringify(mk)) { await guncelle(x, { mikro: mk }).catch(() => { }); nm++; }
+        }
+        mikMetin = `; Mikro özeti: ${UR.length} ürün okundu, ${nm} müşteriye ciro/bakiye işlendi`;
+        log("Mikro özeti:", UR.length, "ürün •", nm, "müşteri eşleşti");
+      }
+    } catch (e) { log("Mikro özeti atlandı:", String(e.message).replace(/[^\w çğıöşüÇĞİÖŞÜ():—-]/g, "").slice(0, 100)); }
     /* 🧮 maliyet: Fabrika programındaki ADET & MALİYET → hammadde fiyatları + ürün maliyetleri (tek kaynak orası) */
     let malMetin = "";
     try {
@@ -325,7 +342,7 @@ if (calis("sevkiyat")) {
           await guncelle(x, { teslimBildirim: [...X.arr(x.teslimBildirim), sv.k].slice(-30) }).catch(() => { }); } }
       } catch (e) { log("Fabrika zekâsı atlandı:", String(e.message).slice(0, 80)); }
     } catch (e) { malMetin = /401|izin/.test(e.message) ? "; maliyet bölümüne okuma izni yok (Fabrika Sevkiyat kuralını yayınla)" : "; maliyet okunamadı"; await yaz("ajan/maliyetDurum", g.tok, { t: Date.now(), hata: malMetin.slice(2) }).catch(() => { }); }
-    not_("🚚", `Fabrika Sevkiyat'tan ${nS} yeni sevkiyat ve ${nT} tahsilat işledi${nG ? `; orada olup listede olmayan ${nG} gerçek müşteriyi ekledi` : ""}${malMetin}`, "sevkiyat");
+    not_("🚚", `Fabrika Sevkiyat'tan ${nS} yeni sevkiyat ve ${nT} tahsilat işledi${nG ? `; orada olup listede olmayan ${nG} gerçek müşteriyi ekledi` : ""}${malMetin}${mikMetin}`, "sevkiyat");
     log("Sevkiyat köprüsü:", nS, "sevkiyat •", nT, "tahsilat •", nG, "yeni müşteri");
   } catch (e) { GSON.sevkiyat = { t: Date.now(), metin: "⚠ " + e.message }; log("Sevkiyat köprüsü atlandı:", e.message.replace(/[^\w çğıöşüÇĞİÖŞÜ():—-]/g, "").slice(0, 120)); }
 }
