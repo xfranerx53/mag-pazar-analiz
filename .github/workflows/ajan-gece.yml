@@ -47,7 +47,7 @@ jobs:
         with:
           node-version: 22
       - name: Paketleri kur (bildirim + Gmail)
-        run: npm install --no-save --no-audit --no-fund web-push@3 nodemailer imapflow mailparser sharp@0.33
+        run: npm install --no-save --no-audit --no-fund web-push@3 nodemailer imapflow mailparser sharp@0.33 opentype.js@1
       - name: Ajanları çalıştır
         run: node ajan-gece.mjs
         env:

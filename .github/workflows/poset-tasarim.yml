@@ -45,7 +45,7 @@ jobs:
         with:
           node-version: 22
       - name: Paketler
-        run: npm install --no-save --no-audit --no-fund sharp@0.33
+        run: npm install --no-save --no-audit --no-fund sharp@0.33 opentype.js@1
       - name: Tasarla
         run: node .github/poset-test.mjs
         env:

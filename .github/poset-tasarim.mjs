@@ -7,6 +7,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import * as BASKI from "./poset-baski.mjs";
 
 export const FOTO_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "posetler");
 const GA = "https://generativelanguage.googleapis.com/v1beta/";
@@ -316,42 +317,27 @@ export async function tasarla(x, o) {
     aciklama: (w && w.aciklama) || "", renkler: (w && w.renkler) || "", kaynaklar: (w && w.kaynaklar) || [],
     harita: (g && g.harita) || "", puan: g && g.puan, yorum: g && g.yorum, gTur: g && g.tur, fotolar: (g && g.fotolar) || [] };
   if (!bilgi.tel && guvenli && bilgi.telWeb) bilgi.tel = bilgi.telWeb;
-  // 2) logo
+  // 2) logo: web sitesindeki gerçek logo varsa o; yoksa yapay zekâ yazısız ikon çizer, adı gerçek yazı tipiyle biz dizeriz
   const marka = markaAdi(bilgi.ad).toLocaleUpperCase("tr");
-  let logo = await siteLogo(bilgi.web, o.sharp), logoGercek = !!logo;
-  if (logo) adim("logo web sitesinden alındı: " + logo.kaynak);
-  const parca2 = marka.split(/\s+/), ana = parca2.length > 2 ? parca2.slice(0, 1).join(" ") : marka;
-  const alt = parca2.length > 2 ? parca2.slice(1).join(" ") : "";
-  const beklenen = [ana, alt].filter(Boolean);
-  if (!logo) {
-    let lk = null;
-    let ilkHata = null;
-    for (let d = 0; d < 4; d++) {
-      let aday;
-      try { aday = await logoTasarla(o, { marka: ana, altYazi: alt, sektor: SEK_EN[sk] || "local shop", fotolar: bilgi.fotolar }, log); }
-      catch (e) { ilkHata = ilkHata || e; adim(`logo deneme ${d + 1}: üretilemedi (${String(e.message).slice(0, 90)})`); if (/görsel üretici yok|Authentication|quota|kota|allocation/i.test(e.message)) break; continue; }
-      try { lk = await metinKontrol(o.key, aday, [ana, alt].filter(Boolean), "logo"); } catch (e) { lk = { ok: null, atlandi: String(e && e.message).slice(0, 160) }; }
-      adim(`logo deneme ${d + 1} (${aday.model}): ${lk.ok ? "yazım TAMAM" : lk.ok === null ? "kontrol yapılamadı (" + lk.atlandi + ")" : "yazım hatası " + JSON.stringify(lk.eksik)} • okunan: ${(lk.metinler || []).join(" | ").slice(0, 120)}`);
-      if (!logo || lk.ok !== false) logo = aday;
-      if (lk.ok !== false) break;
-    }
-    if (!logo) throw ilkHata || new Error("logo üretilemedi");
-    if (lk && lk.ok === false) adim("uyarı: logo yazımı 4 denemede düzelmedi, en son deneme kullanıldı");
+  const kel = marka.split(/\s+/), ana = kel.length > 2 ? kel[0] : marka, alt = kel.length > 2 ? kel.slice(1).join(" ") : "";
+  let logo = await siteLogo(bilgi.web, o.sharp), logoGercek = !!logo, logoPng, ikonModel = "";
+  if (logo) { adim("logo web sitesinden alındı: " + logo.kaynak); logoPng = await BASKI.logoSaydam(o.sharp, logo); }
+  else {
+    let ikonPng = null;
+    try {
+      const ik = await resimUret({ ...o, gen: 640, yuk: 640 }, [], BASKI.ikonIstemi(sk), log);
+      ikonPng = await BASKI.ikonTekRenk(o.sharp, ik, BASKI.renkleri(sk)[0]); ikonModel = ik.model;
+      adim("ikon yapay zekâyla çizildi (" + ik.model + ")");
+    } catch (e) { adim("ikon çizilemedi, yalnız yazılı logo yapılacak: " + String(e.message).slice(0, 100)); }
+    const tel = bilgi.tel ? "Tel: " + bilgi.tel : "";
+    logoPng = await BASKI.logoDiz(o.sharp, { ana, alt, tel, sk, ikonPng, yatay: tur === "kulplu" });
+    adim(`logo dizildi: "${ana}"${alt ? " / \"" + alt + "\"" : ""}${tel ? " / " + tel : ""} (yazı tipiyle — yazım hatası olamaz)`);
   }
-
-  // 3) poşet + kontrol (bozuk yazı olursa yeniden üret; en sonda alt satırları bırakıp yalnız logoyla dene)
-  const ilce = (String(bilgi.kisaAdres || bilgi.adres).match(/([A-ZÇĞİÖŞÜ][a-zçğıöşü]+)\s*[\/,]\s*İstanbul/) || [])[1] || (String(x.il || "").split("/")[0].trim());
-  const satirTam = [bilgi.tel && `Tel: ${bilgi.tel}`].filter(Boolean); void ilce;
-  let poset = null, kontrol = null; const deneme = o.deneme || 3;
-  for (let d = 0; d < deneme; d++) {
-    const satirlar = d < deneme - 1 ? satirTam : [];
-    try { poset = await posetUret(o, { tur, logo, satirlar, logoGercek }, log); }
-    catch (e) { adim(`poşet üretilemedi (deneme ${d + 1}): ${e.message.slice(0, 160)}`); if (e.st === 429 || e.st === 403) break; continue; }
-    try { kontrol = await metinKontrol(o.key, poset, [...beklenen, ...satirlar.map(s => s.replace(/^Tel:\s*/, ""))]); } catch (e) { kontrol = { ok: null, atlandi: String(e && e.message).slice(0, 160) }; }
-    adim(`poşet deneme ${d + 1} (${poset.model}): ${kontrol.ok ? "kontrol TAMAM" : kontrol.ok === null ? "kontrol yapılamadı (" + kontrol.atlandi + ")" : "kontrol: " + JSON.stringify({ eksik: kontrol.eksik, bozuk: kontrol.bozukYazi, duzgun: kontrol.posetDuzgun, yabanci: kontrol.yabanciMarka })} • okunan: ${(kontrol.metinler || []).join(" | ").slice(0, 160)}`);
-    if (kontrol.ok !== false) break;
-  }
-  if (!poset) throw Object.assign(new Error(rapor.adimlar.slice(-1)[0] || "poşet üretilemedi"), { rapor });
+  // 3) poşete bas (boş şablon + baskı alanı; kıvrımlar korunur)
+  const poset = { ...(await BASKI.posetBas(o.sharp, tur, logoPng)), model: logoGercek ? "gercek-logo" : ikonModel || "yazili-logo" };
+  logo = await BASKI.logoBeyaz(o.sharp, logoPng);
+  const kontrol = { ok: true, yontem: "dizgi", metinler: [ana, alt, bilgi.tel ? "Tel: " + bilgi.tel : ""].filter(Boolean) };
+  adim("poşete basıldı: " + TUR[tur].ad);
   const sonuc = { tur, turAd: TUR[tur].ad, sek: sk, marka, logo, logoGercek, poset, kontrol, bilgi: { ...bilgi, fotolar: undefined, fotoSayi: bilgi.fotolar.length }, rulo: ruloUygun(sk) ? ruloFotolari() : [], rapor };
   return sonuc;
 }
