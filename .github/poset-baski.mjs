@@ -84,7 +84,7 @@ export async function logoDiz(sharp, { ana, alt = "", tel = "", sk, ikonPng = nu
   let parcalar = [], W, H;
   if (!yatay) {
     const s2 = B && altW > anaW * 1.05 ? (anaW * 1.05) / altW : 1;        // alt satır ana satırdan çok uzunsa küçült
-    const iconH = ikonMeta ? Math.round((A.alt - A.ust) * 0.9) : 0, iconW = ikonMeta ? Math.round(iconH * ikonMeta.width / ikonMeta.height) : 0;
+    const iconH = ikonMeta ? Math.round((A.alt - A.ust) * 1.15) : 0, iconW = ikonMeta ? Math.round(iconH * ikonMeta.width / ikonMeta.height) : 0;
     W = Math.ceil(Math.max(anaW, altW * s2, iconW)) + 40;
     let y = 20;
     if (ikonMeta) { parcalar.push({ tip: "ikon", x: (W - iconW) / 2, y, w: iconW, h: iconH }); y += iconH + 30; }

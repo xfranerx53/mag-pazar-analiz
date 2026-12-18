@@ -73,6 +73,11 @@ export function markaAdi(ad) {
   while (o.length > 1 && /^(gıda|ve|&|-)$/i.test(n(o[o.length - 1]))) o = o.slice(0, -1); // sondaki "Gıda", "ve" atılır
   return o.join(" ").replace(/[\s.,-]+$/, "").trim();
 }
+// "+905382450930" / "0212 640 22 00" → "0538 245 09 30"
+export function telBicim(t) {
+  let d = String(t || "").replace(/\D/g, ""); if (d.startsWith("90") && d.length === 12) d = "0" + d.slice(2); if (d.length === 10) d = "0" + d;
+  return d.length === 11 ? `${d.slice(0, 4)} ${d.slice(4, 7)} ${d.slice(7, 9)} ${d.slice(9)}` : String(t || "").trim();
+}
 function mesafeM(a, b) {
   const R = 6371e3, r = x => x * Math.PI / 180, dLa = r(b.lat - a.lat), dLo = r(b.lng - a.lng);
   const h = Math.sin(dLa / 2) ** 2 + Math.cos(r(a.lat)) * Math.cos(r(b.lat)) * Math.sin(dLo / 2) ** 2; return 2 * R * Math.asin(Math.sqrt(h));
@@ -320,7 +325,7 @@ export async function tasarla(x, o) {
   if (!bilgi.tel && guvenli && bilgi.telWeb) bilgi.tel = bilgi.telWeb;
   // 2) logo: web sitesindeki gerçek logo varsa o; yoksa yapay zekâ yazısız ikon çizer, adı gerçek yazı tipiyle biz dizeriz
   const marka = markaAdi(bilgi.ad).toLocaleUpperCase("tr");
-  const kel = marka.split(/\s+/), ana = kel.length > 2 ? kel[0] : marka, alt = kel.length > 2 ? kel.slice(1).join(" ") : "";
+  const kel = marka.split(/\s+/), ana = kel.length > 1 ? kel[0] : marka, alt = kel.length > 1 ? kel.slice(1).join(" ") : ""; // ilk kelime büyük, kalanı alt satırda
   let logo = await siteLogo(bilgi.web, o.sharp), logoGercek = !!logo, logoPng, ikonModel = "";
   if (logo) { adim("logo web sitesinden alındı: " + logo.kaynak); logoPng = await BASKI.logoSaydam(o.sharp, logo); }
   else {
@@ -330,14 +335,14 @@ export async function tasarla(x, o) {
       ikonPng = await BASKI.ikonTekRenk(o.sharp, ik, BASKI.renkleri(sk)[0]); ikonModel = ik.model;
       adim("ikon yapay zekâyla çizildi (" + ik.model + ")");
     } catch (e) { adim("ikon çizilemedi, yalnız yazılı logo yapılacak: " + String(e.message).slice(0, 100)); }
-    const tel = bilgi.tel ? "Tel: " + bilgi.tel : "";
+    const tel = bilgi.tel ? "Tel: " + telBicim(bilgi.tel) : "";
     logoPng = await BASKI.logoDiz(o.sharp, { ana, alt, tel, sk, ikonPng, yatay: tur === "kulplu" });
     adim(`logo dizildi: "${ana}"${alt ? " / \"" + alt + "\"" : ""}${tel ? " / " + tel : ""} (yazı tipiyle — yazım hatası olamaz)`);
   }
   // 3) poşete bas (boş şablon + baskı alanı; kıvrımlar korunur)
   const poset = { ...(await BASKI.posetBas(o.sharp, tur, logoPng)), model: logoGercek ? "gercek-logo" : ikonModel || "yazili-logo" };
   logo = await BASKI.logoBeyaz(o.sharp, logoPng);
-  const kontrol = { ok: true, yontem: "dizgi", metinler: [ana, alt, bilgi.tel ? "Tel: " + bilgi.tel : ""].filter(Boolean) };
+  const kontrol = { ok: true, yontem: "dizgi", metinler: [ana, alt, bilgi.tel ? "Tel: " + telBicim(bilgi.tel) : ""].filter(Boolean) };
   adim("poşete basıldı: " + TUR[tur].ad);
   const sonuc = { tur, turAd: TUR[tur].ad, sek: sk, marka, logo, logoGercek, poset, kontrol, bilgi: { ...bilgi, fotolar: undefined, fotoSayi: bilgi.fotolar.length }, rulo: ruloUygun(sk) ? ruloFotolari() : [], rapor };
   return sonuc;
