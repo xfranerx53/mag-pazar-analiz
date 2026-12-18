@@ -113,19 +113,21 @@ export async function webArastir(key, x) {
     `Resmî web sitesi, Instagram ve Facebook sayfası, telefon, açık adres, kısa açıklama (ne satıyor, öne çıkan ürünleri), tabelasının/logosunun renkleri ve tarzı. ` +
     `Yalnızca bu işletmeye ait olduğundan emin olduğun bilgileri yaz; emin değilsen boş bırak, uydurma. ` +
     `SADECE JSON: {"web":"","instagram":"","facebook":"","tel":"","adres":"","aciklama":"","renkler":"","eminlik":"yuksek|orta|dusuk"}`;
-  for (const m of await metinModelleri(key)) {
+  let son = null;
+  for (const m of (await metinModelleri(key)).slice(0, 2)) {
     try {
-      const j = await gPost(key, m, { contents: [{ role: "user", parts: [{ text: soru }] }], tools: [{ google_search: {} }], generationConfig: { temperature: 0 } });
+      const j = await gPost(key, m, { contents: [{ role: "user", parts: [{ text: soru }] }], tools: [{ google_search: {} }], generationConfig: { temperature: 0 } }, 45000);
       const c = j.candidates && j.candidates[0], t = c && c.content && c.content.parts ? c.content.parts.map(p => p.text || "").join("") : "";
-      const js = (t.match(/\{[\s\S]*\}/) || [])[0]; if (!js) continue;
+      const js = (t.match(/\{[\s\S]*\}/) || [])[0]; if (!js) { son = new Error(m + ": JSON yok"); continue; }
       const o = JSON.parse(js), gm = c.groundingMetadata || {};
       o.kaynaklar = (gm.groundingChunks || []).map(g => g.web && (g.web.title || g.web.uri)).filter(Boolean).slice(0, 6);
       for (const k of ["web", "instagram", "facebook", "tel", "adres", "aciklama", "renkler"]) o[k] = String(o[k] || "").trim();
       if (o.web && !/^https?:\/\//i.test(o.web)) o.web = "https://" + o.web;
       if (/instagram|facebook/i.test(o.web)) o.web = ""; // sosyal medya web sitesi sayılmaz
       return o;
-    } catch (e) { }
+    } catch (e) { son = new Error(m + ": " + String(e.name === "AbortError" ? "zaman aşımı" : e.message).slice(0, 120)); }
   }
+  if (son) throw son;
   return null;
 }
 export async function geoAdres(geoKey, x) {
@@ -160,13 +162,13 @@ export async function siteLogo(web, sharp) {
 }
 
 /* ---------- 3) Gemini: görsel üretimi ve kontrol ---------- */
-async function gPost(key, model, body) {
+async function gPost(key, model, body, sure = 120000) {
   for (let d = 0; ; d++) {
-    const r = await getir(`${GA}models/${model}:generateContent?key=${encodeURIComponent(key)}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }, 120000);
+    const r = await getir(`${GA}models/${model}:generateContent?key=${encodeURIComponent(key)}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }, sure);
     const j = await r.json().catch(() => ({}));
     if (r.ok) return j;
     const m = ((j.error && j.error.message) || "HTTP " + r.status).slice(0, 300);
-    if ((r.status === 503 || r.status === 500) && d < 2) { await bekle(8000 * (d + 1)); continue; }
+    if ((r.status === 503 || r.status === 500) && d < 1) { await bekle(5000); continue; }
     throw Object.assign(new Error(m), { st: r.status });
   }
 }
@@ -223,7 +225,7 @@ export async function resimUret(o, resimler, metin, gunluk) {
   }
   throw son || new Error("kullanılabilir görsel üretici yok (Gemini görsel kotası ya da Cloudflare anahtarı gerekli)");
 }
-const METIN_YEDEK = ["gemini-flash-latest", "gemini-2.5-flash"];
+const METIN_YEDEK = ["gemini-flash-latest"];
 let METIN_LISTE = null;
 async function metinModelleri(key) {
   if (METIN_LISTE) return METIN_LISTE;
@@ -231,9 +233,9 @@ async function metinModelleri(key) {
     const r = await getir(`${GA}models?pageSize=200&key=${encodeURIComponent(key)}`), j = await r.json();
     const v = n => parseFloat((n.match(/gemini-(\d+(?:\.\d+)?)/) || [])[1] || 0);
     const l = (j.models || []).filter(m => (m.supportedGenerationMethods || []).includes("generateContent")).map(m => m.name.replace(/^models\//, ""))
-      .filter(n => /^gemini-[\d.]+-flash/.test(n) && !/image|lite|tts|live|audio|embed|exp/.test(n))
-      .sort((a, b) => (/preview/.test(a) - /preview/.test(b)) || v(b) - v(a));
-    METIN_LISTE = [...new Set([...l.slice(0, 3), ...METIN_YEDEK])];
+      .filter(n => /^gemini-[\d.]+-flash/.test(n) && !/image|tts|live|audio|embed|exp/.test(n))
+      .sort((a, b) => (/preview/.test(a) - /preview/.test(b)) || v(b) - v(a) || (/lite/.test(a) - /lite/.test(b)));
+    METIN_LISTE = l.length ? l.slice(0, 4) : METIN_YEDEK;
   } catch (e) { METIN_LISTE = METIN_YEDEK; }
   return METIN_LISTE;
 }
@@ -244,9 +246,9 @@ export async function metinKontrol(key, img, beklenen, tip = "poset") {
     : `Bu bir poşet ürün fotoğrafı. 1) Poşetin üzerinde basılı TÜM yazıları harfi harfine, Türkçe karakterleriyle (İ, ı, Ş, Ğ, Ü, Ö, Ç) ve harf sayısını değiştirmeden aynen oku; tahmin etme, düzeltme, okuyamadığını yazma. ` +
       `2) Yazılarda bozuk, anlamsız, eksik ya da fazla harf var mı? 3) Görselde tek bir poşet var mı ve sapları/kenarları doğal mı? 4) Poşetin üzerinde bu firmaya ait olmayan başka bir marka adı ya da eski baskıdan kalan yazı var mı? ` +
       `SADECE JSON: {"metinler":["..."],"bozukYazi":true|false,"posetDuzgun":true|false,"yabanciMarka":true|false}`;
-  for (const m of await metinModelleri(key)) {
-    try { j = await gPost(key, m, { contents: [{ role: "user", parts: [parca(img), { text: soru }] }], generationConfig: { responseMimeType: "application/json", temperature: 0 } }); break; }
-    catch (e) { son = e; }
+  for (const m of (await metinModelleri(key)).slice(0, 3)) {
+    try { j = await gPost(key, m, { contents: [{ role: "user", parts: [parca(img), { text: soru }] }], generationConfig: { responseMimeType: "application/json", temperature: 0 } }, 40000); break; }
+    catch (e) { son = new Error(m + ": " + String(e.name === "AbortError" ? "zaman aşımı" : e.message).slice(0, 120)); }
   }
   if (!j) throw son;
   let o = {}; try { o = JSON.parse(String(j.candidates[0].content.parts.map(p => p.text || "").join("")).replace(/^```(?:json)?|```$/g, "").trim()); } catch (e) { }
@@ -296,7 +298,7 @@ export async function tasarla(x, o) {
   else if (g) adim("Google Haritalar'da eşleşen işletme bulunamadı");
   let w = null;
   if (!g || g.bulunamadi) {
-    w = await webArastir(o.key, x).catch(() => null);
+    const t0 = Date.now(); w = await webArastir(o.key, x).catch(e => { adim(`web araştırması yapılamadı (${Math.round((Date.now() - t0) / 1000)} sn): ${e.message}`); return null; });
     if (w) adim(`web araştırması (${w.eminlik || "?"}): ${["web", "instagram", "tel", "adres"].filter(k => w[k]).join(", ") || "bilgi yok"}${w.kaynaklar && w.kaynaklar.length ? " • kaynak: " + w.kaynaklar.join(", ") : ""}`);
   }
   const guvenli = w && w.eminlik === "yuksek"; // poşete basılacak telefon yalnızca güvenilir kaynaktan
@@ -316,15 +318,15 @@ export async function tasarla(x, o) {
     let lk = null;
     for (let d = 0; d < 3; d++) {
       const aday = await logoTasarla(o, { marka: ana, altYazi: alt, sektor: SEK_EN[sk] || "local shop", fotolar: bilgi.fotolar }, log);
-      try { lk = await metinKontrol(o.key, aday, [ana, alt].filter(Boolean), "logo"); } catch (e) { lk = { ok: null, atlandi: e.message }; }
-      adim(`logo deneme ${d + 1} (${aday.model}): ${lk.ok ? "yazım TAMAM" : lk.ok === null ? "kontrol yapılamadı" : "yazım hatası " + JSON.stringify(lk.eksik)} • okunan: ${(lk.metinler || []).join(" | ").slice(0, 120)}`);
+      try { lk = await metinKontrol(o.key, aday, [ana, alt].filter(Boolean), "logo"); } catch (e) { lk = { ok: null, atlandi: String(e.message).slice(0, 160) }; }
+      adim(`logo deneme ${d + 1} (${aday.model}): ${lk.ok ? "yazım TAMAM" : lk.ok === null ? "kontrol yapılamadı (" + lk.atlandi + ")" : "yazım hatası " + JSON.stringify(lk.eksik)} • okunan: ${(lk.metinler || []).join(" | ").slice(0, 120)}`);
       logo = aday; if (lk.ok !== false) break;
     }
   }
 
   // 3) poşet + kontrol (bozuk yazı olursa yeniden üret; en sonda alt satırları bırakıp yalnız logoyla dene)
   const ilce = (String(bilgi.kisaAdres || bilgi.adres).match(/([A-ZÇĞİÖŞÜ][a-zçğıöşü]+)\s*[\/,]\s*İstanbul/) || [])[1] || (String(x.il || "").split("/")[0].trim());
-  const satirTam = [bilgi.tel && `Tel: ${bilgi.tel}`, ilce && ilce].filter(Boolean);
+  const satirTam = [bilgi.tel && `Tel: ${bilgi.tel}`].filter(Boolean); void ilce;
   let poset = null, kontrol = null; const deneme = o.deneme || 3;
   for (let d = 0; d < deneme; d++) {
     const satirlar = d < deneme - 1 ? satirTam : [];
