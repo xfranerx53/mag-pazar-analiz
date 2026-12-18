@@ -125,7 +125,7 @@ export async function webArastir(key, x) {
       if (o.web && !/^https?:\/\//i.test(o.web)) o.web = "https://" + o.web;
       if (/instagram|facebook/i.test(o.web)) o.web = ""; // sosyal medya web sitesi sayılmaz
       return o;
-    } catch (e) { son = new Error(m + ": " + String(e.name === "AbortError" ? "zaman aşımı" : e.message).slice(0, 120)); }
+    } catch (e) { if (e.st === 429 || e.name === "AbortError") OLU.add(m); son = new Error(m + ": " + String(e.name === "AbortError" ? "zaman aşımı" : e.message).slice(0, 120)); }
   }
   if (son) throw son;
   return null;
@@ -227,16 +227,25 @@ export async function resimUret(o, resimler, metin, gunluk) {
 }
 const METIN_YEDEK = ["gemini-flash-latest"];
 let METIN_LISTE = null;
+const OLU = new Set(); // bu çalışmada kotası olmayan ya da yanıt vermeyen modeller
 async function metinModelleri(key) {
-  if (METIN_LISTE) return METIN_LISTE;
+  if (METIN_LISTE) return METIN_LISTE.filter(m => !OLU.has(m));
+  let aday = METIN_YEDEK;
   try {
     const r = await getir(`${GA}models?pageSize=200&key=${encodeURIComponent(key)}`), j = await r.json();
     const v = n => parseFloat((n.match(/gemini-(\d+(?:\.\d+)?)/) || [])[1] || 0);
     const l = (j.models || []).filter(m => (m.supportedGenerationMethods || []).includes("generateContent")).map(m => m.name.replace(/^models\//, ""))
-      .filter(n => /^gemini-[\d.]+-flash/.test(n) && !/image|tts|live|audio|embed|exp/.test(n))
+      .filter(n => /^gemini-[\d.]+-flash|^gemini-flash/.test(n) && !/image|tts|live|audio|embed|exp/.test(n))
       .sort((a, b) => (/preview/.test(a) - /preview/.test(b)) || v(b) - v(a) || (/lite/.test(a) - /lite/.test(b)));
-    METIN_LISTE = l.length ? l.slice(0, 4) : METIN_YEDEK;
-  } catch (e) { METIN_LISTE = METIN_YEDEK; }
+    if (l.length) aday = l;
+  } catch (e) { }
+  // Kısa yoklama: ücretsiz kotası olan ve hızlı yanıt veren modeller öne
+  const iyi = [];
+  for (const m of aday.slice(0, 8)) {
+    try { await gPost(key, m, { contents: [{ role: "user", parts: [{ text: "ok" }] }], generationConfig: { maxOutputTokens: 5, temperature: 0 } }, 15000); iyi.push(m); if (iyi.length >= 2) break; }
+    catch (e) { OLU.add(m); }
+  }
+  METIN_LISTE = iyi.length ? iyi : aday.slice(0, 2);
   return METIN_LISTE;
 }
 export async function metinKontrol(key, img, beklenen, tip = "poset") {
@@ -247,8 +256,8 @@ export async function metinKontrol(key, img, beklenen, tip = "poset") {
       `2) Yazılarda bozuk, anlamsız, eksik ya da fazla harf var mı? 3) Görselde tek bir poşet var mı ve sapları/kenarları doğal mı? 4) Poşetin üzerinde bu firmaya ait olmayan başka bir marka adı ya da eski baskıdan kalan yazı var mı? ` +
       `SADECE JSON: {"metinler":["..."],"bozukYazi":true|false,"posetDuzgun":true|false,"yabanciMarka":true|false}`;
   for (const m of (await metinModelleri(key)).slice(0, 3)) {
-    try { j = await gPost(key, m, { contents: [{ role: "user", parts: [parca(img), { text: soru }] }], generationConfig: { responseMimeType: "application/json", temperature: 0 } }, 40000); break; }
-    catch (e) { son = new Error(m + ": " + String(e.name === "AbortError" ? "zaman aşımı" : e.message).slice(0, 120)); }
+    try { j = await gPost(key, m, { contents: [{ role: "user", parts: [parca(img), { text: soru }] }], generationConfig: { responseMimeType: "application/json", temperature: 0 } }, 60000); break; }
+    catch (e) { OLU.add(m); son = new Error(m + ": " + String(e.name === "AbortError" ? "zaman aşımı" : e.message).slice(0, 120)); }
   }
   if (!j) throw son;
   let o = {}; try { o = JSON.parse(String(j.candidates[0].content.parts.map(p => p.text || "").join("")).replace(/^```(?:json)?|```$/g, "").trim()); } catch (e) { }
