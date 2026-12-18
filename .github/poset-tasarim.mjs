@@ -325,12 +325,18 @@ export async function tasarla(x, o) {
   const beklenen = [ana, alt].filter(Boolean);
   if (!logo) {
     let lk = null;
-    for (let d = 0; d < 3; d++) {
-      const aday = await logoTasarla(o, { marka: ana, altYazi: alt, sektor: SEK_EN[sk] || "local shop", fotolar: bilgi.fotolar }, log);
+    let ilkHata = null;
+    for (let d = 0; d < 4; d++) {
+      let aday;
+      try { aday = await logoTasarla(o, { marka: ana, altYazi: alt, sektor: SEK_EN[sk] || "local shop", fotolar: bilgi.fotolar }, log); }
+      catch (e) { ilkHata = ilkHata || e; adim(`logo deneme ${d + 1}: üretilemedi (${String(e.message).slice(0, 90)})`); if (/görsel üretici yok|Authentication|quota|kota|allocation/i.test(e.message)) break; continue; }
       try { lk = await metinKontrol(o.key, aday, [ana, alt].filter(Boolean), "logo"); } catch (e) { lk = { ok: null, atlandi: String(e && e.message).slice(0, 160) }; }
       adim(`logo deneme ${d + 1} (${aday.model}): ${lk.ok ? "yazım TAMAM" : lk.ok === null ? "kontrol yapılamadı (" + lk.atlandi + ")" : "yazım hatası " + JSON.stringify(lk.eksik)} • okunan: ${(lk.metinler || []).join(" | ").slice(0, 120)}`);
-      logo = aday; if (lk.ok !== false) break;
+      if (!logo || lk.ok !== false) logo = aday;
+      if (lk.ok !== false) break;
     }
+    if (!logo) throw ilkHata || new Error("logo üretilemedi");
+    if (lk && lk.ok === false) adim("uyarı: logo yazımı 4 denemede düzelmedi, en son deneme kullanıldı");
   }
 
   // 3) poşet + kontrol (bozuk yazı olursa yeniden üret; en sonda alt satırları bırakıp yalnız logoyla dene)

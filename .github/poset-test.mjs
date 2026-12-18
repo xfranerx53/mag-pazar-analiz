@@ -77,7 +77,7 @@ for (const v of VARYANT) {
   log("\n===== Varyant:", v);
   try {
     const s = await P.tasarla(x, { key: env("GEMINI_KEY"), gkey: ayar.googleKey || "", sharp, gunluk: log, modeller: v === "gemini" ? modeller : [],
-      cf: { token: env("CF_TOKEN"), acc: env("CF_ACCOUNT") }, cfModeller: v === "gemini" ? [] : ["@cf/black-forest-labs/flux-2-klein-" + v] });
+      cf: { token: env("CF_TOKEN"), acc: env("CF_ACCOUNT") }, cfModeller: v === "gemini" ? [] : v === "cf" ? undefined : ["@cf/black-forest-labs/flux-2-klein-" + v] });
     const poset = await P.kucult(sharp, s.poset), logo = await P.kucult(sharp, s.logo, 800, 88);
     await depoyaYaz(yol + "/poset.jpg", poset.data, "tasarım denemesi: poşet");
     await depoyaYaz(yol + "/logo.jpg", logo.data, "tasarım denemesi: logo");
