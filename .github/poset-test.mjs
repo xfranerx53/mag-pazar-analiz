@@ -37,6 +37,18 @@ if (env("VARYANT") === "cfid") {
   const j = await r.json(); log("Cloudflare anahtar kimliği:", j.result && j.result.id, "durum:", j.result && j.result.status, "hesap:", env("CF_ACCOUNT").slice(0, 6) + "…");
   process.exit(0);
 }
+if (env("VARYANT") === "sablon") {
+  const cfo = { cf: { token: env("CF_TOKEN"), acc: env("CF_ACCOUNT") }, sharp, modeller: [], cfModeller: ["@cf/black-forest-labs/flux-2-klein-4b"], gen: 896, yuk: 1120 };
+  const isler = [["atlet", "c_atlet_008.jpg", "white plastic T-shirt carrier bag"], ["kulplu", "c_magaza-poset_013.jpg", "white plastic shopping bag with orange soft loop handles"],
+    ["kulplu2", "c_magaza-poset_007.jpg", "white plastic shopping bag with soft loop handles"], ["elgecme", "c_magaza-poset_019.jpg", "white plastic shopping bag with a die-cut handle hole"]];
+  for (const [ad, f, tarif] of isler) for (const n of [1, 2]) {
+    try {
+      const g = await P.resimUret(cfo, [P.fotoOku(f)], `the same ${tarif} as in the first image, same shape, handles, lighting, angle and light grey studio background, but with absolutely all printing, logos, text and graphics removed: a completely plain blank bag`);
+      await depoyaYaz(`${kok}/bos-${ad}-${n}.jpg`, (await P.kucult(sharp, g, 1120, 90)).data, "boş şablon"); log("✅", ad, n);
+    } catch (e) { log("❌", ad, n, e.message.slice(0, 100)); }
+  }
+  process.exit(0);
+}
 if (env("VARYANT") === "teshis2") {
   const cfo = { cf: { token: env("CF_TOKEN"), acc: env("CF_ACCOUNT") }, sharp, modeller: [], cfModeller: ["@cf/black-forest-labs/flux-2-klein-4b"], gen: 768, yuk: 768 };
   const tam = (ad, alt, tur, neg) => `Design an original, professional logo for a small Turkish business.\nBusiness name (main word, write EXACTLY like this, keep Turkish letters such as İ with a dot): "${ad}"\nSecondary line under or around the name, EXACTLY: "${alt}"\nBusiness type: ${tur}.\nRequirements: flat vector style suitable for 1–2 colour flexographic printing on plastic bags; one simple, relevant object icon or emblem (for example wheat ears, a loaf of bread, a basket, a leaf${neg ? " — objects only, no people, no faces, no hands" : ""}); strong readable lettering; plain pure white background; square composition with generous margin; ${neg ? "NO other words, numbers, phone numbers, addresses, slogans, watermarks or mock-up — only the logo itself." : "only the logo itself."}`;
