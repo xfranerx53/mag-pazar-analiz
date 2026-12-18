@@ -145,16 +145,41 @@ function resimCikar(j) {
   return null;
 }
 const parca = img => ({ inlineData: { mimeType: img.mime, data: img.data } });
-export async function resimUret(key, modeller, parts, gunluk) {
+// Görsel üretici sırası: Gemini (anahtarda görsel kotası varsa) → Cloudflare Workers AI FLUX.2 [klein] 9B → 4B (günlük ücretsiz kota)
+export const CF_MODELLER = ["@cf/black-forest-labs/flux-2-klein-9b", "@cf/black-forest-labs/flux-2-klein-4b"];
+const KOTA = new Set(); // bu çalışmada kotası dolan sağlayıcılar
+async function cfResim(o, model, resimler, metin) {
+  const fd = new FormData();
+  fd.append("prompt", metin); fd.append("width", String(o.gen || 1024)); fd.append("height", String(o.yuk || 1024));
+  for (let i = 0; i < resimler.length && i < 4; i++) {
+    const b = await o.sharp(Buffer.from(resimler[i].data, "base64")).flatten({ background: "#ffffff" }).resize({ width: 511, height: 511, fit: "inside" }).png().toBuffer();
+    fd.append("input_image_" + i, new Blob([b], { type: "image/png" }), "g" + i + ".png");
+  }
+  const r = await getir(`https://api.cloudflare.com/client/v4/accounts/${o.cf.acc}/ai/run/${model}`, { method: "POST", headers: { Authorization: "Bearer " + o.cf.token }, body: fd }, 180000);
+  const j = await r.json().catch(() => ({}));
+  const img = j.result && (j.result.image || (j.result.images && j.result.images[0]));
+  if (!r.ok || !img) throw Object.assign(new Error(((j.errors && j.errors.map(e => e.message).join("; ")) || "HTTP " + r.status).slice(0, 250)), { st: r.status });
+  return { mime: "image/jpeg", data: String(img).replace(/^data:[^,]+,/, "") };
+}
+// resimler: [{mime,data}], metin: istem. "first image / second image" diye anılır (iki sağlayıcıda da aynı anlam).
+export async function resimUret(o, resimler, metin, gunluk) {
   let son;
-  for (const m of modeller) {
+  const deneyen = [];
+  if (o.key && !KOTA.has("gemini")) for (const m of o.modeller || []) deneyen.push(["gemini", m]);
+  if (o.cf && o.cf.token && o.cf.acc) for (const m of o.cfModeller || CF_MODELLER) if (!KOTA.has(m)) deneyen.push(["cf", m]);
+  for (const [s, m] of deneyen) {
+    if (KOTA.has(s === "gemini" ? "gemini" : m)) continue;
     try {
-      const j = await gPost(key, m, { contents: [{ role: "user", parts }], generationConfig: { responseModalities: ["TEXT", "IMAGE"], temperature: 0.6 } });
+      if (s === "cf") return { ...(await cfResim(o, m, resimler, metin)), model: m };
+      const j = await gPost(o.key, m, { contents: [{ role: "user", parts: [...resimler.map(parca), { text: metin }] }], generationConfig: { responseModalities: ["TEXT", "IMAGE"], temperature: 0.6 } });
       const r = resimCikar(j); if (r) return { ...r, model: m };
       son = new Error("görsel dönmedi (" + ((j.candidates && j.candidates[0] && j.candidates[0].finishReason) || (j.promptFeedback && j.promptFeedback.blockReason) || "?") + ")");
-    } catch (e) { son = e; if (gunluk) gunluk(`  ${m}: ${e.message.slice(0, 160)}`); }
+    } catch (e) {
+      son = e; if (gunluk) gunluk(`  ${m}: ${e.message.slice(0, 160)}`);
+      if (e.st === 429 || /quota|kota|exceeded|limit/i.test(e.message)) KOTA.add(s === "gemini" ? "gemini" : m);
+    }
   }
-  throw son || new Error("kullanılabilir görsel modeli yok");
+  throw son || new Error("kullanılabilir görsel üretici yok (Gemini görsel kotası ya da Cloudflare anahtarı gerekli)");
 }
 const METIN_MODEL = ["gemini-2.5-flash", "gemini-flash-latest", "gemini-2.0-flash"];
 export async function metinKontrol(key, img, beklenen) {
@@ -176,30 +201,31 @@ export async function metinKontrol(key, img, beklenen) {
 }
 
 /* ---------- 4) Logo tasarımı (logosu bulunamayan işletme için) ---------- */
-export async function logoTasarla(key, modeller, { marka, altYazi, sektor, fotolar = [] }, gunluk) {
-  const parts = [...fotolar.slice(0, 2).map(parca), { text:
+export async function logoTasarla(o, { marka, altYazi, sektor, fotolar = [] }, gunluk) {
+  const ref = fotolar.slice(0, 2);
+  const metin = (
     `Design an original, professional logo for a small Turkish business.\n` +
     `Business name (main word, write EXACTLY like this, keep Turkish letters such as İ with a dot): "${marka}"\n` +
     (altYazi ? `Secondary line under or around the name, EXACTLY: "${altYazi}"\n` : "") +
     `Business type: ${sektor}.\n` +
-    (fotolar.length ? `The attached photo(s) show the real shop and its sign: take the sign's colours and character as inspiration, but make a cleaner, more memorable mark.\n` : "") +
+    (ref.length ? `The attached photo(s) show the real shop and its sign: take the sign's colours and character as inspiration, but make a cleaner, more memorable mark.\n` : "") +
     `Requirements: flat vector style suitable for 1–2 colour flexographic printing on plastic bags; one simple, relevant illustration or emblem; strong readable lettering; ` +
-    `plain pure white background; square composition with generous margin; NO other words, numbers, phone numbers, addresses, slogans, watermarks or mock-up — only the logo itself.` }];
-  return resimUret(key, modeller, parts, gunluk);
+    `plain pure white background; square composition with generous margin; NO other words, numbers, phone numbers, addresses, slogans, watermarks or mock-up — only the logo itself.`);
+  return resimUret({ ...o, gen: 1024, yuk: 1024 }, ref, metin, gunluk);
 }
 
 /* ---------- 5) Poşete baskı ---------- */
-export async function posetUret(key, modeller, { tur, logo, satirlar, logoGercek }, gunluk) {
+export async function posetUret(o, { tur, logo, satirlar, logoGercek }, gunluk) {
   const T = TUR[tur], sab = fotoOku(T.sablon[0]);
-  const parts = [parca(sab), parca(logo), { text:
-    `Image 1 is a studio photo of a ${T.tarif} produced by our factory MAG Ambalaj. Image 2 is our customer's logo.\n` +
+  const metin = (
+    `The first image is a studio photo of a ${T.tarif} produced by our factory MAG Ambalaj. The second image is our customer's logo.\n` +
     `Create ONE photorealistic studio product photo of the same type of bag: same shape, handles, film material and thickness look, same soft studio lighting, light grey seamless background, front view, the whole bag visible.\n` +
-    `REMOVE every bit of the existing printing on the bag in Image 1 (its brand name, illustrations, small text) — none of it may remain.\n` +
-    `Print the customer's logo (Image 2) large and centred on the bag as realistic 1–2 colour flexographic ink print on plastic, following the film's folds and sheen. ` +
-    (logoGercek ? `Reproduce the logo exactly as given — do not redraw, restyle or re-spell it.\n` : `Keep the logo's design, colours and spelling exactly as in Image 2.\n`) +
+    `REMOVE every bit of the existing printing on the bag in the first image (its brand name, illustrations, small text) — none of it may remain.\n` +
+    `Print the customer's logo (the second image) large and centred on the bag as realistic 1–2 colour flexographic ink print on plastic, following the film's folds and sheen. ` +
+    (logoGercek ? `Reproduce the logo exactly as given — do not redraw, restyle or re-spell it.\n` : `Keep the logo's design, colours and spelling exactly as in the second image.\n`) +
     (satirlar.length ? `Below the logo print these lines in a clean small font, EXACTLY as written, nothing else:\n${satirlar.map(s => `"${s}"`).join("\n")}\n` : "") +
-    `Do NOT add any other text, numbers, phone numbers, addresses, websites, QR codes, recycling marks or brand names. Spelling must be perfect, including Turkish letters (İ, ı, Ş, Ğ, Ü, Ö, Ç).` }];
-  return resimUret(key, modeller, parts, gunluk);
+    `Do NOT add any other text, numbers, phone numbers, addresses, websites, QR codes, recycling marks or brand names. Spelling must be perfect, including Turkish letters (İ, ı, Ş, Ğ, Ü, Ö, Ç).`);
+  return resimUret({ ...o, gen: 896, yuk: 1120 }, [sab, logo], metin, gunluk);
 }
 
 /* ---------- hepsi bir arada ---------- */
@@ -208,9 +234,9 @@ export async function tasarla(x, o) {
   const log = o.gunluk || (() => { }), rapor = { firma: x.firma, adimlar: [] }, adim = s => { rapor.adimlar.push(s); log("  • " + s); };
   const sk = sekKey(x.sektor || x.sek), tur = SEK_TUR[sk];
   if (!tur) throw new Error("Bu sektöre özel baskılı poşet önerilmiyor (" + (x.sektor || "?") + ")");
-  const modeller = o.modeller || await resimModelleri(o.key);
-  if (!modeller.length) throw new Error("Gemini anahtarında görsel üretebilen model yok");
-  adim("görsel modelleri: " + modeller.join(", "));
+  const modeller = o.modeller || (o.key ? await resimModelleri(o.key).catch(() => []) : []);
+  o = { ...o, modeller };
+  adim("görsel üreticiler: " + [...modeller, ...(o.cf && o.cf.token ? o.cfModeller || CF_MODELLER : [])].join(", "));
   // 1) bilgi
   let g = null; try { g = await googleBilgi(o.gkey, x); } catch (e) { adim("Google Haritalar okunamadı: " + e.message.slice(0, 140)); }
   if (g && !g.bulunamadi) adim(`Google'da bulundu: ${g.ad} • ${g.kisaAdres || g.adres}${g.tel ? " • tel var" : ""}${g.web ? " • web var" : ""} • ${g.fotolar.length} foto`);
@@ -225,7 +251,7 @@ export async function tasarla(x, o) {
   const alt = parca2.length > 2 ? parca2.slice(1).join(" ") : "";
   const beklenen = [ana];
   if (!logo) {
-    logo = await logoTasarla(o.key, modeller, { marka: ana, altYazi: alt, sektor: SEK_ACIK[sk] || sk, fotolar: bilgi.fotolar }, log);
+    logo = await logoTasarla(o, { marka: ana, altYazi: alt, sektor: SEK_ACIK[sk] || sk, fotolar: bilgi.fotolar }, log);
     adim("logo yapay zekâyla tasarlandı (" + logo.model + ")");
   }
   // 3) poşet + kontrol (bozuk yazı olursa yeniden üret; en sonda alt satırları bırakıp yalnız logoyla dene)
@@ -234,7 +260,7 @@ export async function tasarla(x, o) {
   let poset = null, kontrol = null; const deneme = o.deneme || 3;
   for (let d = 0; d < deneme; d++) {
     const satirlar = d < deneme - 1 ? satirTam : [];
-    try { poset = await posetUret(o.key, modeller, { tur, logo, satirlar, logoGercek }, log); }
+    try { poset = await posetUret(o, { tur, logo, satirlar, logoGercek }, log); }
     catch (e) { adim(`poşet üretilemedi (deneme ${d + 1}): ${e.message.slice(0, 160)}`); if (e.st === 429 || e.st === 403) break; continue; }
     try { kontrol = await metinKontrol(o.key, poset, [...beklenen, ...satirlar.map(s => s.replace(/^Tel:\s*/, ""))]); } catch (e) { kontrol = { ok: true, atlandi: e.message }; }
     adim(`poşet deneme ${d + 1} (${poset.model}): ${kontrol.ok ? "kontrol TAMAM" : "kontrol: " + JSON.stringify({ eksik: kontrol.eksik, bozuk: kontrol.bozukYazi, duzgun: kontrol.posetDuzgun, yabanci: kontrol.yabanciMarka })} • okunan: ${(kontrol.metinler || []).join(" | ").slice(0, 160)}`);

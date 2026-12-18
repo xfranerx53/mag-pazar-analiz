@@ -28,18 +28,24 @@ if (env("KAYIT")) { x = await oku("leads/" + env("KAYIT"), tok); if (!x) throw n
 else x = { firma: env("FIRMA"), sektor: env("SEK"), il: env("IL") || "Silivri / İstanbul", konum: env("LAT") ? { lat: +env("LAT"), lon: +env("LON") } : null, web: env("WEB") };
 log("Firma:", x.firma, "•", x.sektor, "→ poşet türü:", P.baskiTuru(x.sektor), "• rulo:", P.ruloUygun(x.sektor));
 
-const modeller = await P.resimModelleri(env("GEMINI_KEY"));
-log("Görsel üretebilen Gemini modelleri:", modeller.join(", ") || "YOK");
+const modeller = await P.resimModelleri(env("GEMINI_KEY")).catch(() => []);
+log("Gemini görsel modelleri:", modeller.join(", ") || "YOK", "• Google anahtarı:", ayar.googleKey ? "var (" + String(ayar.googleKey).length + " krk)" : "YOK", "• Cloudflare:", env("CF_TOKEN") ? "var" : "YOK");
+const VARYANT = (env("VARYANT") || "9b,4b").split(",").map(v => v.trim()).filter(Boolean);
 const zaman = new Date().toISOString().replace(/[:.]/g, "-").slice(0, 19), kok = `tasarim-test/${zaman}-${P.markaAdi(x.firma).replace(/[^\wçğıöşüÇĞİÖŞÜ]+/g, "_").slice(0, 30)}`;
-try {
-  const s = await P.tasarla(x, { key: env("GEMINI_KEY"), gkey: ayar.googleKey || "", sharp, gunluk: log, modeller });
-  const poset = await P.kucult(sharp, s.poset), logo = await P.kucult(sharp, s.logo, 800, 88);
-  await depoyaYaz(kok + "/poset.jpg", poset.data, "tasarım denemesi: poşet");
-  await depoyaYaz(kok + "/logo.jpg", logo.data, "tasarım denemesi: logo");
-  await depoyaYaz(kok + "/rapor.json", Buffer.from(JSON.stringify({ ...s, poset: undefined, logo: undefined }, null, 1)).toString("base64"), "tasarım denemesi: rapor");
-  log("\n✅ Bitti:", s.turAd, "• logo", s.logoGercek ? "sitesinden" : "tasarlandı", "• kontrol", s.kontrol && s.kontrol.ok ? "TAMAM" : "UYARI");
-} catch (e) {
-  log("\n❌", e.message);
-  await depoyaYaz(kok + "/hata.json", Buffer.from(JSON.stringify({ hata: e.message, rapor: e.rapor || null }, null, 1)).toString("base64"), "tasarım denemesi: hata");
-  process.exitCode = 1;
+for (const v of VARYANT) {
+  const yol = kok + "/" + v;
+  log("\n===== Varyant:", v);
+  try {
+    const s = await P.tasarla(x, { key: env("GEMINI_KEY"), gkey: ayar.googleKey || "", sharp, gunluk: log, modeller: v === "gemini" ? modeller : [],
+      cf: { token: env("CF_TOKEN"), acc: env("CF_ACCOUNT") }, cfModeller: v === "gemini" ? [] : ["@cf/black-forest-labs/flux-2-klein-" + v] });
+    const poset = await P.kucult(sharp, s.poset), logo = await P.kucult(sharp, s.logo, 800, 88);
+    await depoyaYaz(yol + "/poset.jpg", poset.data, "tasarım denemesi: poşet");
+    await depoyaYaz(yol + "/logo.jpg", logo.data, "tasarım denemesi: logo");
+    await depoyaYaz(yol + "/rapor.json", Buffer.from(JSON.stringify({ ...s, poset: undefined, logo: undefined }, null, 1)).toString("base64"), "tasarım denemesi: rapor");
+    log("✅", v, ":", s.turAd, "• logo", s.logoGercek ? "sitesinden" : "tasarlandı", "• kontrol", s.kontrol && s.kontrol.ok ? "TAMAM" : "UYARI");
+  } catch (e) {
+    log("❌", v, ":", e.message);
+    await depoyaYaz(yol + "/hata.json", Buffer.from(JSON.stringify({ hata: e.message, rapor: e.rapor || null }, null, 1)).toString("base64"), "tasarım denemesi: hata");
+    process.exitCode = 1;
+  }
 }

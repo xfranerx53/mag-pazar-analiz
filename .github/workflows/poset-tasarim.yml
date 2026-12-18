@@ -24,6 +24,9 @@ on:
       web:
         description: "Web sitesi (varsa)"
         default: ""
+      varyant:
+        description: "Görsel üretici: 9b, 4b, gemini (virgülle birden fazla)"
+        default: "9b,4b"
 
 permissions:
   contents: read
@@ -52,6 +55,9 @@ jobs:
           LAT: ${{ github.event.inputs.lat }}
           LON: ${{ github.event.inputs.lon }}
           WEB: ${{ github.event.inputs.web }}
+          VARYANT: ${{ github.event.inputs.varyant }}
+          CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CF_ACCOUNT: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           FB_EMAIL: ${{ secrets.FB_EMAIL }}
           FB_PASSWORD: ${{ secrets.FB_PASSWORD }}
           GEMINI_KEY: ${{ secrets.GEMINI_KEY }}
