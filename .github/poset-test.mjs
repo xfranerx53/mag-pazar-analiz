@@ -31,6 +31,11 @@ log("Firma:", x.firma, "•", x.sektor, "→ poşet türü:", P.baskiTuru(x.sekt
 const modeller = await P.resimModelleri(env("GEMINI_KEY")).catch(() => []);
 log("Gemini görsel modelleri:", modeller.join(", ") || "YOK", "• Google anahtarı:", ayar.googleKey ? "var (" + String(ayar.googleKey).length + " krk)" : "YOK", "• Cloudflare:", env("CF_TOKEN") ? "var" : "YOK");
 log("ayar alanları:", Object.keys(ayar).length, "• google benzeri:", Object.keys(ayar).filter(k => /goog|geo|key/i.test(k)).map(k => k + "=" + (ayar[k] ? String(ayar[k]).slice(0, 4) + "…(" + String(ayar[k]).length + ")" : "boş")).join(", "));
+if (env("VARYANT") === "cfid") {
+  const r = await fetch("https://api.cloudflare.com/client/v4/user/tokens/verify", { headers: { Authorization: "Bearer " + env("CF_TOKEN") } });
+  const j = await r.json(); log("Cloudflare anahtar kimliği:", j.result && j.result.id, "durum:", j.result && j.result.status, "hesap:", env("CF_ACCOUNT").slice(0, 6) + "…");
+  process.exit(0);
+}
 if (env("VARYANT") === "bilgi") {
   try { const g = await P.googleBilgi(ayar.googleKey, x); log("Google:", JSON.stringify({ ...g, fotolar: g && g.fotolar && g.fotolar.length })); } catch (e) { log("Google hata:", e.message); }
   process.exit(0);
