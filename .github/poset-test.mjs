@@ -23,6 +23,11 @@ async function depoyaYaz(yol, b64, mesaj) {
 
 const tok = await giris();
 const ayar = (await oku("ayar", tok)) || {};
+if (env("VARYANT") === "goster") {
+  const G = await oku("ajan/gorsel/" + env("KAYIT"), tok); if (!G) { log("görsel yok"); process.exit(1); }
+  await depoyaYaz(`tasarim-test/goster-${env("KAYIT")}/poset.jpg`, G.poset, "görsel göster"); await depoyaYaz(`tasarim-test/goster-${env("KAYIT")}/logo.jpg`, G.logo, "görsel göster");
+  log("tamam", G.turAd, G.kontrol && G.kontrol.ok); process.exit(0);
+}
 let x;
 if (env("KAYIT")) { x = await oku("leads/" + env("KAYIT"), tok); if (!x) throw new Error("kayıt yok: " + env("KAYIT")); }
 else x = { firma: env("FIRMA"), sektor: env("SEK"), il: env("IL") || "Silivri / İstanbul", konum: env("LAT") ? { lat: +env("LAT"), lon: +env("LON") } : null, web: env("WEB") };
