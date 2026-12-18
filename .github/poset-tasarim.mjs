@@ -100,6 +100,36 @@ export async function googleBilgi(gkey, x, { foto = 2 } = {}) {
   return sonuc;
 }
 
+/* ---------- 1b) Google anahtarı yoksa: Gemini + Google Arama (ücretsiz kota) ile web araştırması, Geoapify ile adres ---------- */
+export async function webArastir(key, x) {
+  if (!key) return null;
+  const soru = `"${x.firma}" adlı işletmeyi araştır (${x.sektor || ""}, ${x.il || "Silivri / İstanbul"}). ` +
+    `Resmî web sitesi, Instagram ve Facebook sayfası, telefon, açık adres, kısa açıklama (ne satıyor, öne çıkan ürünleri), tabelasının/logosunun renkleri ve tarzı. ` +
+    `Yalnızca bu işletmeye ait olduğundan emin olduğun bilgileri yaz; emin değilsen boş bırak, uydurma. ` +
+    `SADECE JSON: {"web":"","instagram":"","facebook":"","tel":"","adres":"","aciklama":"","renkler":"","eminlik":"yuksek|orta|dusuk"}`;
+  for (const m of METIN_MODEL) {
+    try {
+      const j = await gPost(key, m, { contents: [{ role: "user", parts: [{ text: soru }] }], tools: [{ google_search: {} }], generationConfig: { temperature: 0 } });
+      const c = j.candidates && j.candidates[0], t = c && c.content && c.content.parts ? c.content.parts.map(p => p.text || "").join("") : "";
+      const js = (t.match(/\{[\s\S]*\}/) || [])[0]; if (!js) continue;
+      const o = JSON.parse(js), gm = c.groundingMetadata || {};
+      o.kaynaklar = (gm.groundingChunks || []).map(g => g.web && (g.web.title || g.web.uri)).filter(Boolean).slice(0, 6);
+      for (const k of ["web", "instagram", "facebook", "tel", "adres", "aciklama", "renkler"]) o[k] = String(o[k] || "").trim();
+      if (o.web && !/^https?:\/\//i.test(o.web)) o.web = "https://" + o.web;
+      if (/instagram|facebook/i.test(o.web)) o.web = ""; // sosyal medya web sitesi sayılmaz
+      return o;
+    } catch (e) { }
+  }
+  return null;
+}
+export async function geoAdres(geoKey, x) {
+  const k = konumOf(x); if (!geoKey || !k) return "";
+  try {
+    const r = await getir(`https://api.geoapify.com/v1/geocode/reverse?lat=${k.lat}&lon=${k.lng}&lang=tr&apiKey=${encodeURIComponent(geoKey)}`);
+    const j = await r.json(); const p = j.features && j.features[0] && j.features[0].properties; return p ? (p.formatted || "") : "";
+  } catch (e) { return ""; }
+}
+
 /* ---------- 2) Web sitesinden logo ---------- */
 export async function siteLogo(web, sharp) {
   if (!web) return null;
@@ -176,7 +206,7 @@ export async function resimUret(o, resimler, metin, gunluk) {
       son = new Error("görsel dönmedi (" + ((j.candidates && j.candidates[0] && j.candidates[0].finishReason) || (j.promptFeedback && j.promptFeedback.blockReason) || "?") + ")");
     } catch (e) {
       son = e; if (gunluk) gunluk(`  ${m}: ${e.message.slice(0, 160)}`);
-      if (e.st === 429 || /quota|kota|exceeded|limit/i.test(e.message)) KOTA.add(s === "gemini" ? "gemini" : m);
+      if (e.st === 429 || /quota|kota|exceeded|limit|allocation|neurons/i.test(e.message)) KOTA.add(s === "gemini" ? "gemini" : m);
     }
   }
   throw son || new Error("kullanılabilir görsel üretici yok (Gemini görsel kotası ya da Cloudflare anahtarı gerekli)");
@@ -241,8 +271,17 @@ export async function tasarla(x, o) {
   let g = null; try { g = await googleBilgi(o.gkey, x); } catch (e) { adim("Google Haritalar okunamadı: " + e.message.slice(0, 140)); }
   if (g && !g.bulunamadi) adim(`Google'da bulundu: ${g.ad} • ${g.kisaAdres || g.adres}${g.tel ? " • tel var" : ""}${g.web ? " • web var" : ""} • ${g.fotolar.length} foto`);
   else if (g) adim("Google Haritalar'da eşleşen işletme bulunamadı");
-  const bilgi = { ad: (g && g.ad) || x.firma, adres: (g && g.adres) || x.adres || "", kisaAdres: (g && g.kisaAdres) || "", tel: (g && g.tel) || x.telefon || "",
-    web: (g && g.web) || x.web || "", harita: (g && g.harita) || "", puan: g && g.puan, yorum: g && g.yorum, gTur: g && g.tur, fotolar: (g && g.fotolar) || [] };
+  let w = null;
+  if (!g || g.bulunamadi) {
+    w = await webArastir(o.key, x).catch(() => null);
+    if (w) adim(`web araştırması (${w.eminlik || "?"}): ${["web", "instagram", "tel", "adres"].filter(k => w[k]).join(", ") || "bilgi yok"}${w.kaynaklar && w.kaynaklar.length ? " • kaynak: " + w.kaynaklar.join(", ") : ""}`);
+  }
+  const guvenli = w && w.eminlik === "yuksek"; // poşete basılacak telefon yalnızca güvenilir kaynaktan
+  const bilgi = { ad: (g && g.ad) || x.firma, adres: (g && g.adres) || x.adres || (w && w.adres) || await geoAdres(o.geoKey, x), kisaAdres: (g && g.kisaAdres) || "",
+    tel: (g && g.tel) || x.telefon || "", telWeb: (w && w.tel) || "", web: (g && g.web) || x.web || (w && w.web) || "", instagram: (w && w.instagram) || "", facebook: (w && w.facebook) || "",
+    aciklama: (w && w.aciklama) || "", renkler: (w && w.renkler) || "", kaynaklar: (w && w.kaynaklar) || [],
+    harita: (g && g.harita) || "", puan: g && g.puan, yorum: g && g.yorum, gTur: g && g.tur, fotolar: (g && g.fotolar) || [] };
+  if (!bilgi.tel && guvenli && bilgi.telWeb) bilgi.tel = bilgi.telWeb;
   // 2) logo
   const marka = markaAdi(bilgi.ad).toLocaleUpperCase("tr");
   let logo = await siteLogo(bilgi.web, o.sharp), logoGercek = !!logo;
@@ -251,11 +290,11 @@ export async function tasarla(x, o) {
   const alt = parca2.length > 2 ? parca2.slice(1).join(" ") : "";
   const beklenen = [ana];
   if (!logo) {
-    logo = await logoTasarla(o, { marka: ana, altYazi: alt, sektor: SEK_ACIK[sk] || sk, fotolar: bilgi.fotolar }, log);
+    logo = await logoTasarla(o, { marka: ana, altYazi: alt, sektor: (SEK_ACIK[sk] || sk) + (bilgi.aciklama ? " — " + bilgi.aciklama.slice(0, 160) : "") + (bilgi.renkler ? ". Known shop colours / style: " + bilgi.renkler.slice(0, 100) : ""), fotolar: bilgi.fotolar }, log);
     adim("logo yapay zekâyla tasarlandı (" + logo.model + ")");
   }
   // 3) poşet + kontrol (bozuk yazı olursa yeniden üret; en sonda alt satırları bırakıp yalnız logoyla dene)
-  const ilce = (bilgi.kisaAdres.match(/([A-ZÇĞİÖŞÜ][a-zçğıöşü]+)(?:\/İstanbul|, İstanbul)?$/) || [])[1] || (String(x.il || "").split("/")[0].trim());
+  const ilce = (String(bilgi.kisaAdres || bilgi.adres).match(/([A-ZÇĞİÖŞÜ][a-zçğıöşü]+)\s*[\/,]\s*İstanbul/) || [])[1] || (String(x.il || "").split("/")[0].trim());
   const satirTam = [bilgi.tel && `Tel: ${bilgi.tel}`, ilce && ilce].filter(Boolean);
   let poset = null, kontrol = null; const deneme = o.deneme || 3;
   for (let d = 0; d < deneme; d++) {

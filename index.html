@@ -3018,7 +3018,8 @@ const GOREVLER=[
   {k:"takip",ik:"🔄",ad:"Takibi ayarla",ac:"Sonraki arama tarihini ve önceliği kendisi düzenler (ilgilenen, teklifli, sipariş zamanı gelen, uyuyan, borçlu)."},
   {k:"rota",ik:"🗺",ad:"Ziyaret rotası çıkar",ac:"Bugün aranacak/sıcak firmalardan fabrikadan başlayan en kısa 10 duraklı rota hazırlar."}]},
  {g:"✍ Mesaj hazırlama",l:[
-  {k:"taslak",ik:"✍",ad:"WhatsApp mesajlarını hazır yaz",ac:"En önemli işler için firmaya özel mesaj yazar; Bugün ekranında sadece 'Gönder'e basarsın.",ai:1}]},
+  {k:"taslak",ik:"✍",ad:"WhatsApp mesajlarını hazır yaz",ac:"En önemli işler için firmaya özel mesaj yazar; Bugün ekranında sadece 'Gönder'e basarsın.",ai:1},
+  {k:"ozelPoset",ik:"🎨",ad:"Özel baskılı poşet tasarla",ac:"Fırın, market, butik gibi firmaların bilgisini toplar; kendi logosuyla (logosu yoksa yeni logo çizerek) sektörüne uygun atlet, kulplu ya da el geçme poşet görseli hazırlar. Görseller ✅ Onay'a düşer; rulo kullananlara magpack fotoğrafları eklenir. Günde en çok 2 firma (ücretsiz görsel kotası)."}]},
  {g:"📧 E-postayı kendisi gönderir",l:[
   {k:"tanitim",ik:"👋",ad:"Tanıtım e-postası",ac:"E-postası olan YENİ adaylara bizi tanıtır, numune teklif eder.",ep:1},
   {k:"takipEp",ik:"🔁",ad:"Takip e-postası",ac:"Tanıtıma 5 gün cevap vermeyenlere bir kez nazikçe tekrar yazar.",ep:1},
@@ -3035,7 +3036,7 @@ const GOREVLER=[
   {k:"rapor",ik:"📋",ad:"Müdür raporu",ac:"Günün işlerini paraya etkisine göre sıralar, planı yazar."},
   {k:"haftalik",ik:"📅",ad:"Haftalık strateji",ac:"Pazartesi geçen haftanın özetini ve bu haftanın hedeflerini yazar.",ai:1},
   {k:"bildirim",ik:"🔔",ad:"Telefona bildirim",ac:"Sabah özeti ve sıcak gelişmeleri telefona gönderir."}]}];
-const GV_VARS={tarama:{acik:true,zaman:"sabah"},epbul:{acik:true,zaman:"sabah"},takip:{acik:true,zaman:"sabah"},rota:{acik:false,zaman:"sabah"},gelen:{acik:true,zaman:"her"},talep:{acik:true,zaman:"her"},rapor:{acik:true,zaman:"sabah"},taslak:{acik:true,zaman:"sabah"},
+const GV_VARS={ozelPoset:{acik:true,zaman:"sabah"},tarama:{acik:true,zaman:"sabah"},epbul:{acik:true,zaman:"sabah"},takip:{acik:true,zaman:"sabah"},rota:{acik:false,zaman:"sabah"},gelen:{acik:true,zaman:"her"},talep:{acik:true,zaman:"her"},rapor:{acik:true,zaman:"sabah"},taslak:{acik:true,zaman:"sabah"},
  tanitim:{acik:true,zaman:"sabah",hedef:"hepsi"},takipEp:{acik:true,zaman:"sabah",hedef:"hepsi"},teklifEp:{acik:true,zaman:"sabah",hedef:"hepsi"},numuneEp:{acik:false,zaman:"sabah",hedef:"hepsi"},tekrarEp:{acik:false,zaman:"sabah",hedef:"hepsi"},caprazEp:{acik:false,zaman:"sabah",hedef:"hepsi"},uyuyanEp:{acik:false,zaman:"sabah",hedef:"hepsi"},tahsilatEp:{acik:false,zaman:"sabah",hedef:"hepsi"},fiyatEp:{acik:false,zaman:"sabah",hedef:"hepsi"},haftalik:{acik:true,zaman:"sabah"},bildirim:{acik:true,zaman:"her"}};
 const gvAl=()=>{const o={},G=(ayar.otonom&&ayar.otonom.gorevler)||{};for(const k in GV_VARS)o[k]=Object.assign({},GV_VARS[k],G[k]||{});if(ayar.otonom&&ayar.otonom.tarama===false&&!G.tarama)o.tarama.acik=false;return o};
 const gorevTum=()=>GOREVLER.flatMap(g=>g.l);
@@ -3959,13 +3960,13 @@ async function onayYukle(){if(!root||ONAYY)return;ONAYY=1;try{ONAY=(await root.c
 function onayHtml(){if(ONAY===null){onayYukle();return`<div class="card"><div class="mu">⏳ Yükleniyor…</div></div>`}
  onayRozet();const L=Object.entries(ONAY).sort((a,b)=>(a[1].t||0)-(b[1].t||0)),acik=(ayar.otonom||{}).eposta==="acik";
  return `<div class="card"><h3>✅ Onay bekleyen mesajlar (${L.length})</h3><div class="mu">Senin görevin yalnızca burası: ajan firmaları buldu ve mesajları yazdı, sen okuyup onaylarsın. Tarama, firma bulma ve mesaj yazma işini ben (Claude) yönetiyorum. Ajan her firma için o sektöre uygun mesajı yazdı. Okuyup düzeltebilir, <b>Onayla</b> diyebilir ya da silebilirsin. E-posta modu: <b>${acik?"AÇIK — onayladığın mail firmaya gider":"Deneme — onayladığın mail önce sana gelir"}</b>. WhatsApp'ı sen dokunarak gönderirsin.</div>
- <div class="row"><button data-a="onyenile">↻ Yenile</button><button data-a="onist">🔍 Şimdi tara ve mesaj yaz</button>${L.some(([k,q])=>q.to)?`<button class="p" data-a="onhepsi">✅ E-postası olanların hepsini onayla</button>`:""}</div></div>`+
- (L.length?L.map(([k,q])=>`<div class="card"><b>${esc(q.firma)}</b> <span class="tag">${esc(q.sektor||"")}</span> <span class="tag">${esc(q.urun||"")}</span><div class="mu">${q.to?"📧 "+esc(q.to):"📧 e-posta yok"} ${q.tel?"• 📞 "+esc(q.tel):""}</div>
+ <div class="row"><button data-a="onyenile">↻ Yenile</button><button data-a="onist">🔍 Şimdi tara ve mesaj yaz</button><button data-a="ontasarla">🎨 Özel poşet tasarla</button>${L.some(([k,q])=>q.to)?`<button class="p" data-a="onhepsi">✅ E-postası olanların hepsini onayla</button>`:""}</div></div>`+
+ (L.length?L.map(([k,q])=>`<div class="card"><b>${esc(q.firma)}</b> <span class="tag">${esc(q.sektor||"")}</span> <span class="tag">${esc(q.urun||"")}</span><div class="mu">${q.to?"📧 "+esc(q.to):"📧 e-posta yok"} ${q.tel?"• 📞 "+esc(q.tel):""}</div>${q.gorsel?`<div class="ogrs" data-g="${k}">${typeof gorselHtml==="function"&&GORSEL[k]?gorselHtml(k):'<div class="mu">⏳ Tasarım görseli yükleniyor…</div>'}</div>`:""}
   ${q.to?`<label>E-posta konusu</label><input id="onk_${k}" value="${esc(q.konu||"")}"><label>E-posta metni</label><textarea id="onm_${k}" rows="6" style="width:100%">${esc(q.metin||"")}</textarea>`:""}
   ${q.wa&&q.tel?`<label>WhatsApp metni</label><textarea id="onw_${k}" rows="4" style="width:100%">${esc(q.wa)}</textarea>`:""}
   <div class="row">${q.to?`<button class="p" data-a="onok" data-id="${k}">✅ E-postayı onayla</button>`:""}${q.tel&&q.wa?`<button data-a="onwa" data-id="${k}">💬 WhatsApp'ta aç</button>`:""}<button data-a="onsil" data-id="${k}">🗑 Sil</button></div></div>`).join(""):`<div class="empty">Onay bekleyen mesaj yok. "Şimdi tara ve mesaj yaz" ile ajanı başlatabilirsin.</div>`)}
 async function onayOk(k){const q=(ONAY||{})[k];if(!q||!q.to)return;const kon=($("onk_"+k)||{}).value||q.konu,met=($("onm_"+k)||{}).value||q.metin;
- try{const m=await kuyrugaEkle({firmaId:q.firmaId,to:q.to,konu:kon,metin:met});await root.child("ajan/onay/"+k).remove();delete ONAY[k];tost("✅ "+m,4000)}catch(e){alert(e.message)}renderAjan()}
+ try{const m=await kuyrugaEkle({firmaId:q.firmaId,to:q.to,konu:kon,metin:met,gorsel:q.gorsel?(q.firmaId||k):null});await root.child("ajan/onay/"+k).remove();delete ONAY[k];tost("✅ "+m,4000)}catch(e){alert(e.message)}renderAjan()}
 Object.assign(A,{
  onyenile:()=>{ONAY=null;renderAjan()},
  onok:(k)=>onayOk(k),
@@ -3975,6 +3976,28 @@ Object.assign(A,{
   const x=data.find(v=>v.id===q.firmaId);if(x){const o={...x};o.gorus=[...arr(o.gorus),{t:Date.now(),tip:"WhatsApp",not:"Onaylı ürün mesajı",kim:me.ad||""}];if(o.durum==="Yeni")o.durum="İletişim kuruldu";put(o)}
   await root.child("ajan/onay/"+k).remove();delete ONAY[k];renderAjan()},
  onist:async()=>{try{await root.child("ajan/istek").set({t:Date.now(),gorevler:["tarama","epbul","tanitim"],kim:me.ad||""});ajanlariCalistir();tost("Ajan başlatıldı; birkaç dakika sonra ↻ Yenile",5000)}catch(e){alert(e.message)}}
+});
+/* ===== v26 🎨 ÖZEL POŞET: ajan firmaya kendi logosuyla poşet görseli hazırlar; görsel Onay kartında görünür, e-postaya eklenir ===== */
+const GORSEL={};let gorselYuk=new Set();
+function gorselHtml(k){const G=GORSEL[k];if(!G)return'<div class="mu">Görsel bulunamadı.</div>';const b=G.bilgi||{};
+ return `<div class="row" style="gap:8px;align-items:flex-start;flex-wrap:wrap;margin:6px 0"><img src="data:image/jpeg;base64,${G.poset}" alt="Poşet tasarımı" style="max-width:260px;width:100%;border-radius:10px;border:1px solid #ddd">`+
+ (G.logoGercek?"":`<div><div class="mu">Tasarlanan logo</div><img src="data:image/jpeg;base64,${G.logo}" alt="Logo" style="max-width:120px;border-radius:8px;border:1px solid #ddd"></div>`)+
+ arr(G.rulo).map(f=>`<div><div class="mu">magpack</div><img src="posetler/${esc(f)}" alt="magpack rulo" style="max-width:110px;border-radius:8px"></div>`).join("")+`</div>`+
+ `<div class="mu">${esc(G.turAd||"")} • ${G.logoGercek?"kendi logosu kullanıldı":"logo yeniden tasarlandı"} • ${G.kontrol&&G.kontrol.ok?"✔ yazı kontrolü tamam":"⚠ yazıları gözle kontrol et"}`+
+ `${b.adres?"<br>📍 "+esc(b.adres):""}${b.web?"<br>🌐 "+esc(b.web):""}${b.instagram?"<br>📷 "+esc(b.instagram):""}${b.aciklama?"<br>ℹ "+esc(b.aciklama):""}</div>`+
+ `<div class="row"><button data-a="ongindir" data-id="${k}">📥 Görseli indir</button><button data-a="ongpaylas" data-id="${k}">📤 Görseli paylaş</button><button data-a="ongyeni" data-id="${k}">🎨 Yeniden tasarla</button></div>`}
+async function gorselleriYukle(){if(!root)return;for(const el of document.querySelectorAll(".ogrs[data-g]")){const k=el.dataset.g;if(GORSEL[k]){if(!el.querySelector("img"))el.innerHTML=gorselHtml(k);continue}if(gorselYuk.has(k))continue;gorselYuk.add(k);
+ try{GORSEL[k]=(await root.child("ajan/gorsel/"+k).once("value")).val()}catch(e){}gorselYuk.delete(k);const e2=document.querySelector(`.ogrs[data-g="${k}"]`);if(e2)e2.innerHTML=GORSEL[k]?gorselHtml(k):'<div class="mu">Görsel henüz hazır değil.</div>'}}
+setInterval(()=>{if(document.querySelector(".ogrs[data-g]"))gorselleriYukle()},1500);
+const gorselDosya=(k)=>{const G=GORSEL[k];if(!G)return null;const b=atob(G.poset),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);
+ return new File([u],"MAG-"+String(G.firma||"poset").replace(/[^\wçğıöşüÇĞİÖŞÜ]+/g,"-").slice(0,40)+".jpg",{type:"image/jpeg"})};
+Object.assign(A,{
+ ongindir:(k)=>{const f=gorselDosya(k);if(!f)return;const a=document.createElement("a");a.href=URL.createObjectURL(f);a.download=f.name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000)},
+ ongpaylas:async(k)=>{const f=gorselDosya(k),q=(ONAY||{})[k]||{};if(!f)return;const t=($("onw_"+k)||{}).value||q.wa||"";
+  if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],text:t});return}catch(e){if(e&&e.name==="AbortError")return}}
+  A.ongindir(k);tost("Görsel indirildi; WhatsApp'ta ataç simgesiyle ekleyebilirsin.",5000)},
+ ongyeni:async(k)=>{const q=(ONAY||{})[k]||{};if(!confirm((q.firma||"Bu firma")+" için tasarım yeniden yapılsın mı?"))return;try{await root.child("ajan/istek").set({t:Date.now(),gorevler:["ozelPoset"],firmaId:q.firmaId||k,kim:me.ad||""});delete GORSEL[k];ajanlariCalistir();tost("Ajan yeniden tasarlıyor; birkaç dakika sonra ↻ Yenile",5000)}catch(e){alert(e.message)}},
+ ontasarla:async()=>{try{await root.child("ajan/istek").set({t:Date.now(),gorevler:["ozelPoset"],kim:me.ad||""});ajanlariCalistir();tost("Ajan firmalar için özel poşet tasarlıyor (en çok 2); birkaç dakika sonra ↻ Yenile",6000)}catch(e){alert(e.message)}}
 });
 AJLER.splice(2,0,{k:"onay",ik:"✅",ad:"Onay bekleyenler",ac:"Ajanın yazdığı mesajlar: sen oku, düzelt, onayla."});
 window.ajOzel.onay=onayHtml;

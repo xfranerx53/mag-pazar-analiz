@@ -145,7 +145,7 @@ const GOREV_VARS = { tarama: { acik: true, zaman: "sabah" }, epbul: { acik: true
   numuneEp: { acik: false, zaman: "sabah", hedef: "hepsi" }, tekrarEp: { acik: false, zaman: "sabah", hedef: "hepsi" }, caprazEp: { acik: false, zaman: "sabah", hedef: "hepsi" },
   uyuyanEp: { acik: false, zaman: "sabah", hedef: "hepsi" }, tahsilatEp: { acik: false, zaman: "sabah", hedef: "hepsi" }, fiyatEp: { acik: false, zaman: "sabah", hedef: "hepsi" },
   haftalik: { acik: true, zaman: "sabah" }, bildirim: { acik: true, zaman: "her" },
-  sevkiyat: { acik: true, zaman: "sabah" }, kuyruk: { acik: true, zaman: "her" }, hatirlat: { acik: true, zaman: "her" }, risk: { acik: true, zaman: "sabah" }, firsat: { acik: true, zaman: "sabah" }, icerik: { acik: true, zaman: "sabah" } };
+  sevkiyat: { acik: true, zaman: "sabah" }, ozelPoset: { acik: true, zaman: "sabah" }, kuyruk: { acik: true, zaman: "her" }, hatirlat: { acik: true, zaman: "her" }, risk: { acik: true, zaman: "sabah" }, firsat: { acik: true, zaman: "sabah" }, icerik: { acik: true, zaman: "sabah" } };
 const GV = {}; for (const k in GOREV_VARS) GV[k] = Object.assign({}, GOREV_VARS[k], (O.gorevler || {})[k] || {});
 if (O.tarama === false && !(O.gorevler || {}).tarama) GV.tarama.acik = false;
 const elle = (env("GITHUB_EVENT_NAME") === "push" || env("GITHUB_EVENT_NAME") === "workflow_dispatch") && env("ZAMANLI") !== "1"; // ZAMANLI=1: dış zamanlayıcıdan gelen otomatik tur (mesai kuralı geçerli)
@@ -757,6 +757,73 @@ SADECE JSON: {"konu":"...","govde":"...","wa":"..."}`, [{ r: "ben", m: JSON.stri
   }
 }
 
+/* ---------- 🎨 Özel poşet tasarımı: firmanın bilgisini toplar, logosunu bulur ya da tasarlar, sektörüne uygun poşete basar,
+   görseli ✅ Onay'a koyar. Firmaya hiçbir şey kendiliğinden gitmez; sen onaylarsan e-postayla (görsel ekli) gider. ---------- */
+const escH = t => String(t || "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+function ozelMetin(x, s) {
+  const tur = s.turAd.toLocaleLowerCase("tr");
+  const bas = s.logoGercek ? "Logonuzu kullanarak" : "Logonuza ulaşamadığımız için size özel örnek bir logo da çizerek";
+  const rulo = s.rulo && s.rulo.length ? "\n\nRulo poşet de kullanıyorsanız, kendi markamız magpack rulo poşetlerimizin fotoğraflarını da ekledik." : "";
+  const metin = `Merhaba${x.yetkili ? " " + x.yetkili : ""},\n\n${bas} ${x.firma} için örnek bir ${tur} tasarımı hazırladık, görseli ekte bulabilirsiniz. Bu bir ön çalışma: ölçü, renk, yazı ve logo tamamen isteğinize göre değişir${s.logoGercek ? "" : "; kendi logonuz varsa onunla basarız"}.${rulo}\n\nBeğenirseniz ücretsiz numune getirip ebadınıza ve adedinize göre fiyat verelim. Bu hafta uğramamız uygun olur mu?`;
+  const wa = `Merhaba, iyi çalışmalar. ${x.firma} için adınızı basarak örnek bir ${tur} tasarımı hazırladık. Görseli buradan gönderiyorum; beğenirseniz ücretsiz numune getirelim. — MAG Ambalaj, Silivri`;
+  return { konu: `${x.firma} için hazırladığımız poşet tasarımı`.slice(0, 90), metin, wa };
+}
+async function gorselEk(id) {
+  const G = await okuG("ajan/gorsel/" + id).catch(() => null); if (!G || !G.poset) return null;
+  const at = [{ filename: "ozel-poset-tasarimi.jpg", content: Buffer.from(G.poset, "base64"), cid: "poset@mag" }];
+  if (G.logo && !G.logoGercek) at.push({ filename: "logo-calismasi.jpg", content: Buffer.from(G.logo, "base64"), cid: "logo@mag" });
+  for (const f of X.arr(G.rulo)) { try { at.push({ filename: "magpack-" + f, content: fs.readFileSync(new URL("./posetler/" + f, import.meta.url)), cid: f + "@mag" }); } catch (e) { } }
+  return { at };
+}
+const htmlGovde = (metin, ek) => `<div style="font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.55;color:#222">` +
+  String(metin).split(/\n{2,}/).map(p => "<p>" + escH(p).replace(/\n/g, "<br>") + "</p>").join("") +
+  (ek ? `<p><img src="cid:poset@mag" alt="Poşet tasarımı" style="max-width:480px;width:100%;border-radius:8px"></p>` +
+    (ek.at.some(a => a.cid === "logo@mag") ? `<p><img src="cid:logo@mag" alt="Logo çalışması" style="max-width:220px;border-radius:6px"></p>` : "") +
+    ek.at.filter(a => /^mp_/.test(a.cid)).map(a => `<img src="cid:${a.cid}" alt="magpack rulo poşet" style="max-width:230px;margin:0 6px 6px 0;border-radius:6px">`).join("") : "") + `</div>`;
+if (calis("ozelPoset")) {
+  let P = null, sharp = null;
+  try { P = await import("./.github/poset-tasarim.mjs"); sharp = (await import("sharp")).default; } catch (e) { log("özel poşet modülü yüklenemedi:", String(e.message).slice(0, 120)); }
+  const cf = { token: env("CF_TOKEN"), acc: env("CF_ACCOUNT") }, GK = env("GEMINI_KEY") || String(ayar.aiKey || "");
+  if (!P || !sharp) GSON.ozelPoset = { t: Date.now(), metin: "Tasarım modülü yüklenemedi" };
+  else if (!cf.token && !GK) GSON.ozelPoset = { t: Date.now(), metin: "Görsel üretici yok (Cloudflare Workers AI ya da Gemini görsel kotası gerekli)" };
+  else if (dakika() > 17) GSON.ozelPoset = { t: Date.now(), metin: "Bu turda süre kalmadı, sonraki turda" };
+  else {
+    const hedefId = ISTEK && ISTEK.firmaId, sinir = hedefId ? 1 : Math.max(0, Math.min(10, +O.ozelPosetGunluk || 2));
+    const ONAYP = (await okuG("ajan/onay").catch(() => null)) || {};
+    const aday = data.filter(x => hedefId ? x.id === hedefId : (!x.ozelPoset && P.baskiTuru(x.sektor) && X.urunOner(x) && !x.aramayin && x.izin !== "Çıkış yaptı" && x.durum !== "İlgilenmiyor" && !X.isChain({ ad: x.firma })))
+      .sort((a, b) => (b.aday || 0) - (a.aday || 0)).slice(0, sinir);
+    let n = 0, h = 0, son = "";
+    for (const x of aday) {
+      if (dakika() > 20) break;
+      try {
+        // Not: depo herkese açık — firma bilgisi log'a yazılmaz (gunluk boş)
+        const s = await P.tasarla(x, { key: GK, geoKey: String(ayar.geoKey || ""), gkey: String(ayar.googleKey || ""), sharp, cf, gunluk: () => { } });
+        const ps = await P.kucult(sharp, s.poset, 1000, 82), lg = await P.kucult(sharp, s.logo, 700, 85), b = s.bilgi || {};
+        await yaz("ajan/gorsel/" + x.id, g.tok, { t: Date.now(), firmaId: x.id, firma: x.firma, tur: s.tur, turAd: s.turAd, poset: ps.data, logo: lg.data, logoGercek: !!s.logoGercek, rulo: s.rulo || [],
+          model: s.poset.model || "", kontrol: s.kontrol ? { ok: !!s.kontrol.ok, okunan: X.arr(s.kontrol.metinler).slice(0, 8) } : null,
+          bilgi: { adres: b.adres || "", tel: b.tel || "", web: b.web || "", instagram: b.instagram || "", aciklama: b.aciklama || "", kaynaklar: X.arr(b.kaynaklar), harita: b.harita || "" }, adimlar: X.arr(s.rapor && s.rapor.adimlar).slice(-12) });
+        const ch = { ozelPoset: { t: Date.now(), tur: s.tur, logoGercek: !!s.logoGercek } };
+        if (!x.telefon && b.tel) ch.telefon = b.tel;
+        if (!x.adres && b.adres) ch.adres = b.adres;
+        if (!x.web && b.web) ch.web = b.web;
+        if (!x.instagram && b.instagram) ch.instagram = b.instagram;
+        ch.gorus = gorusEkle(x, "Not", `🎨 Özel ${s.turAd.toLocaleLowerCase("tr")} tasarımı hazırlandı (${s.logoGercek ? "kendi logosuyla" : "logo da tasarlandı"})`);
+        await guncelle(x, ch).catch(() => { });
+        const m = ozelMetin(x, s), eski = ONAYP[x.id] || {};
+        await yaz("ajan/onay/" + x.id, g.tok, { ...eski, firmaId: x.id, firma: x.firma, sektor: x.sektor || "", urun: s.turAd + " (size özel baskı)", to: eski.to || x.eposta || "", tel: eski.tel || ch.telefon || x.telefon || "",
+          yetkili: x.yetkili || "", konu: m.konu, metin: m.metin, wa: m.wa, tur: "ozelposet", gorsel: true, t: Date.now() });
+        n++;
+      } catch (e) {
+        h++; son = String(e.message || "").slice(0, 140); log("özel poşet tasarlanamadı (" + h + "):", son.replace(/[^\w çğıöşüÇĞİÖŞÜ():.,—-]/g, ""));
+        if (/görsel üretici yok|Authentication|quota|kota/i.test(son)) break;
+      }
+    }
+    log("Özel poşet:", n, "tasarım", h ? "• hata " + h : "");
+    GSON.ozelPoset = { t: Date.now(), metin: n ? `${n} firmaya özel poşet tasarladı (✅ Onay'da)` : h ? "Tasarlanamadı: " + son : "Tasarlanacak yeni firma yok" };
+    if (n) not_("🎨", `${n} firma için özel baskılı poşet tasarımı hazır — ✅ Onay ekranında görselleriyle bekliyor`, "ozelPoset");
+  }
+}
+
 /* ---------- 📤 Müdür'ün verdiği e-postalar (programda ✅ Yap denenler) ---------- */
 if (calis("kuyruk")) {
   const KQ = (await okuG("ajan/kuyruk")) || {}, ids = Object.keys(KQ);
@@ -771,7 +838,9 @@ if (calis("kuyruk")) {
         if (!to || (x && (x.aramayin || x.izin === "Çıkış yaptı"))) { atl++; await yaz("ajan/kuyruk/" + id, g.tok, null).catch(() => { }); continue; }
         const govde = String(q.metin || "").trim() + "\n\nSaygılarımızla," + (q.ted ? `\n${FIRMA}${F.tel ? "\nTel: " + F.tel : ""}` : altBilgi());
         try {
-          await tp.sendMail({ from: `"${FIRMA}" <${GU}>`, to: deneme ? GU : to, subject: deneme ? `[DENEME → ${x ? x.firma : "tedarikçi"} <${to}> • Müdür'ün işi] ${q.konu || ""}` : (q.konu || FIRMA), text: govde });
+          const ek = q.gorsel ? await gorselEk(q.gorsel) : null;
+          await tp.sendMail({ from: `"${FIRMA}" <${GU}>`, to: deneme ? GU : to, subject: deneme ? `[DENEME → ${x ? x.firma : "tedarikçi"} <${to}> • ${q.gorsel ? "Özel poşet tasarımı" : "Müdür'ün işi"}] ${q.konu || ""}` : (q.konu || FIRMA), text: govde,
+            ...(ek ? { html: htmlGovde(govde, ek), attachments: ek.at } : {}) });
           n++; await yaz("ajan/kuyruk/" + id, g.tok, null).catch(() => { });
           if (x) await guncelle(x, { gorus: gorusEkle(x, "E-posta", (deneme ? "[DENEME] " : "") + "👔 Müdür'ün işi: " + (q.konu || "")), epGonderim: [...X.arr(x.epGonderim), { t: Date.now(), tur: "mudur", konu: q.konu || "", deneme }].slice(-20) }).catch(() => { });
         } catch (e) { h++; }
