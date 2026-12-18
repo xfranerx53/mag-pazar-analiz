@@ -25,7 +25,7 @@ const tok = await giris();
 const ayar = (await oku("ayar", tok)) || {};
 if (env("VARYANT") === "goster") {
   const G = await oku("ajan/gorsel/" + env("KAYIT"), tok); if (!G) { log("görsel yok"); process.exit(1); }
-  await depoyaYaz(`tasarim-test/goster-${env("KAYIT")}/poset.jpg`, G.poset, "görsel göster"); await depoyaYaz(`tasarim-test/goster-${env("KAYIT")}/logo.jpg`, G.logo, "görsel göster");
+  await depoyaYaz(`tasarim-test/goster-${env("KAYIT")}-${Date.now()}/poset.jpg`, G.poset, "görsel göster"); await depoyaYaz(`tasarim-test/goster-${env("KAYIT")}-${Date.now()}/logo.jpg`, G.logo, "görsel göster");
   log("tamam", G.turAd, G.kontrol && G.kontrol.ok); process.exit(0);
 }
 let x;
