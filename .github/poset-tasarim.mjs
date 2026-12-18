@@ -107,7 +107,7 @@ export async function webArastir(key, x) {
     `Resmî web sitesi, Instagram ve Facebook sayfası, telefon, açık adres, kısa açıklama (ne satıyor, öne çıkan ürünleri), tabelasının/logosunun renkleri ve tarzı. ` +
     `Yalnızca bu işletmeye ait olduğundan emin olduğun bilgileri yaz; emin değilsen boş bırak, uydurma. ` +
     `SADECE JSON: {"web":"","instagram":"","facebook":"","tel":"","adres":"","aciklama":"","renkler":"","eminlik":"yuksek|orta|dusuk"}`;
-  for (const m of METIN_MODEL) {
+  for (const m of await metinModelleri(key)) {
     try {
       const j = await gPost(key, m, { contents: [{ role: "user", parts: [{ text: soru }] }], tools: [{ google_search: {} }], generationConfig: { temperature: 0 } });
       const c = j.candidates && j.candidates[0], t = c && c.content && c.content.parts ? c.content.parts.map(p => p.text || "").join("") : "";
@@ -176,7 +176,7 @@ function resimCikar(j) {
 }
 const parca = img => ({ inlineData: { mimeType: img.mime, data: img.data } });
 // Görsel üretici sırası: Gemini (anahtarda görsel kotası varsa) → Cloudflare Workers AI FLUX.2 [klein] 9B → 4B (günlük ücretsiz kota)
-export const CF_MODELLER = ["@cf/black-forest-labs/flux-2-klein-9b", "@cf/black-forest-labs/flux-2-klein-4b"];
+export const CF_MODELLER = ["@cf/black-forest-labs/flux-2-klein-4b", "@cf/black-forest-labs/flux-2-klein-9b"]; // 9B daha pahalı ve filtreye sık takılıyor: yedek
 const KOTA = new Set(); // bu çalışmada kotası dolan sağlayıcılar
 async function cfResim(o, model, resimler, metin) {
   const fd = new FormData();
@@ -204,7 +204,7 @@ export async function resimUret(o, resimler, metin, gunluk) {
       if (s === "cf") {
         for (let d = 0; ; d++) { // içerik filtresi bazen yanlış alarm verir: farklı tohumla 2 kez daha dene
           try { return { ...(await cfResim({ ...o, seed: undefined }, m, resimler, metin)), model: m }; }
-          catch (e) { if (d < 2 && /flagged/i.test(e.message)) { if (gunluk) gunluk(`  ${m}: filtre işaretledi, yeniden (${d + 2}/3)`); continue; } throw e; }
+          catch (e) { if (d < 1 && /flagged/i.test(e.message)) { if (gunluk) gunluk(`  ${m}: filtre işaretledi, yeniden deneniyor`); continue; } throw e; }
         }
       }
       const j = await gPost(o.key, m, { contents: [{ role: "user", parts: [...resimler.map(parca), { text: metin }] }], generationConfig: { responseModalities: ["TEXT", "IMAGE"], temperature: 0.6 } });
@@ -217,23 +217,38 @@ export async function resimUret(o, resimler, metin, gunluk) {
   }
   throw son || new Error("kullanılabilir görsel üretici yok (Gemini görsel kotası ya da Cloudflare anahtarı gerekli)");
 }
-const METIN_MODEL = ["gemini-2.5-flash", "gemini-flash-latest", "gemini-2.0-flash"];
-export async function metinKontrol(key, img, beklenen) {
+const METIN_YEDEK = ["gemini-flash-latest", "gemini-2.5-flash"];
+let METIN_LISTE = null;
+async function metinModelleri(key) {
+  if (METIN_LISTE) return METIN_LISTE;
+  try {
+    const r = await getir(`${GA}models?pageSize=200&key=${encodeURIComponent(key)}`), j = await r.json();
+    const v = n => parseFloat((n.match(/gemini-(\d+(?:\.\d+)?)/) || [])[1] || 0);
+    const l = (j.models || []).filter(m => (m.supportedGenerationMethods || []).includes("generateContent")).map(m => m.name.replace(/^models\//, ""))
+      .filter(n => /^gemini-[\d.]+-flash/.test(n) && !/image|lite|tts|live|audio|embed|exp/.test(n))
+      .sort((a, b) => (/preview/.test(a) - /preview/.test(b)) || v(b) - v(a));
+    METIN_LISTE = [...new Set([...l.slice(0, 3), ...METIN_YEDEK])];
+  } catch (e) { METIN_LISTE = METIN_YEDEK; }
+  return METIN_LISTE;
+}
+export async function metinKontrol(key, img, beklenen, tip = "poset") {
   let j, son;
-  for (const m of METIN_MODEL) {
-    try {
-      j = await gPost(key, m, { contents: [{ role: "user", parts: [parca(img), { text:
-        `Bu bir poşet ürün fotoğrafı. 1) Poşetin üzerinde basılı TÜM yazıları harfi harfine, Türkçe karakterleriyle (İ, ı, Ş, Ğ, Ü, Ö, Ç) aynen oku; tahmin etme, okuyamadığını yazma. ` +
-        `2) Yazılarda bozuk, anlamsız ya da yanlış yazılmış harf var mı? 3) Görselde tek bir poşet var mı ve sapları/kenarları doğal mı? 4) Poşetin üzerinde, bu firmaya ait olmayan başka bir marka adı ya da eski baskıdan kalan yazı var mı? ` +
-        `SADECE JSON: {"metinler":["..."],"bozukYazi":true|false,"posetDuzgun":true|false,"yabanciMarka":true|false}` }] }], generationConfig: { responseMimeType: "application/json", temperature: 0 } });
-      break;
-    } catch (e) { son = e; }
+  const soru = tip === "logo"
+    ? `Bu bir logo görseli. 1) Logodaki TÜM yazıları harfi harfine, Türkçe karakterleriyle (İ, ı, Ş, Ğ, Ü, Ö, Ç) ve harf sayısını değiştirmeden aynen oku; tahmin etme, düzeltme. 2) Yazılarda bozuk, eksik ya da fazla harf var mı? SADECE JSON: {"metinler":["..."],"bozukYazi":true|false}`
+    : `Bu bir poşet ürün fotoğrafı. 1) Poşetin üzerinde basılı TÜM yazıları harfi harfine, Türkçe karakterleriyle (İ, ı, Ş, Ğ, Ü, Ö, Ç) ve harf sayısını değiştirmeden aynen oku; tahmin etme, düzeltme, okuyamadığını yazma. ` +
+      `2) Yazılarda bozuk, anlamsız, eksik ya da fazla harf var mı? 3) Görselde tek bir poşet var mı ve sapları/kenarları doğal mı? 4) Poşetin üzerinde bu firmaya ait olmayan başka bir marka adı ya da eski baskıdan kalan yazı var mı? ` +
+      `SADECE JSON: {"metinler":["..."],"bozukYazi":true|false,"posetDuzgun":true|false,"yabanciMarka":true|false}`;
+  for (const m of await metinModelleri(key)) {
+    try { j = await gPost(key, m, { contents: [{ role: "user", parts: [parca(img), { text: soru }] }], generationConfig: { responseMimeType: "application/json", temperature: 0 } }); break; }
+    catch (e) { son = e; }
   }
   if (!j) throw son;
   let o = {}; try { o = JSON.parse(String(j.candidates[0].content.parts.map(p => p.text || "").join("")).replace(/^```(?:json)?|```$/g, "").trim()); } catch (e) { }
-  const hepsi = normal((o.metinler || []).join(" "));
-  const eksik = beklenen.filter(b => !hepsi.includes(normal(b)));
-  return { ok: !eksik.length && o.bozukYazi === false && o.posetDuzgun !== false && o.yabanciMarka !== true, eksik, metinler: o.metinler || [], bozukYazi: o.bozukYazi, posetDuzgun: o.posetDuzgun, yabanciMarka: o.yabanciMarka };
+  // Her beklenen ifade, okunan satırların birinde bitişik ve TAM olarak geçmeli (eksik/fazla harf yakalanır)
+  const sat = (o.metinler || []).map(normal), hepsi = sat.join("");
+  const eksik = beklenen.filter(b => { const n = normal(b); return n && !sat.some(x => x.includes(n)) && !hepsi.includes(n); });
+  const ok = !eksik.length && o.bozukYazi === false && (tip === "logo" || (o.posetDuzgun !== false && o.yabanciMarka !== true));
+  return { ok, eksik, metinler: o.metinler || [], bozukYazi: o.bozukYazi, posetDuzgun: o.posetDuzgun, yabanciMarka: o.yabanciMarka };
 }
 
 /* ---------- 4) Logo tasarımı (logosu bulunamayan işletme için) ---------- */
@@ -257,7 +272,7 @@ export async function posetUret(o, { tur, logo, satirlar, logoGercek }, gunluk) 
     `The first image is a studio photo of a ${T.tarif} produced by our factory MAG Ambalaj. The second image is our customer's logo.\n` +
     `Create ONE photorealistic studio product photo of the same type of bag: same shape, handles, film material and thickness look, same soft studio lighting, light grey seamless background, front view, the whole bag visible.\n` +
     `REMOVE every bit of the existing printing on the bag in the first image (its brand name, illustrations, small text) — none of it may remain.\n` +
-    `Print the customer's logo (the second image) large and centred on the bag as realistic 1–2 colour flexographic ink print on plastic, following the film's folds and sheen. ` +
+    `Print the customer's logo (the second image) LARGE and centred on the bag body — about 60% of the bag's width — as realistic 1–2 colour flexographic ink print on plastic, following the film's folds and sheen. ` +
     (logoGercek ? `Reproduce the logo exactly as given — do not redraw, restyle or re-spell it.\n` : `Keep the logo's design, colours and spelling exactly as in the second image.\n`) +
     (satirlar.length ? `Below the logo print these lines in a clean small font, EXACTLY as written, nothing else:\n${satirlar.map(s => `"${s}"`).join("\n")}\n` : "") +
     `Do NOT add any other text, numbers, phone numbers, addresses, websites, QR codes, recycling marks or brand names. Spelling must be perfect, including Turkish letters (İ, ı, Ş, Ğ, Ü, Ö, Ç).`);
@@ -294,11 +309,17 @@ export async function tasarla(x, o) {
   if (logo) adim("logo web sitesinden alındı: " + logo.kaynak);
   const parca2 = marka.split(/\s+/), ana = parca2.length > 2 ? parca2.slice(0, 1).join(" ") : marka;
   const alt = parca2.length > 2 ? parca2.slice(1).join(" ") : "";
-  const beklenen = [ana];
+  const beklenen = [ana, alt].filter(Boolean);
   if (!logo) {
-    logo = await logoTasarla(o, { marka: ana, altYazi: alt, sektor: (SEK_ACIK[sk] || sk) + (bilgi.aciklama ? " — " + bilgi.aciklama.slice(0, 160) : "") + (bilgi.renkler ? ". Known shop colours / style: " + bilgi.renkler.slice(0, 100) : ""), fotolar: bilgi.fotolar }, log);
-    adim("logo yapay zekâyla tasarlandı (" + logo.model + ")");
+    let lk = null;
+    for (let d = 0; d < 3; d++) {
+      const aday = await logoTasarla(o, { marka: ana, altYazi: alt, sektor: (SEK_ACIK[sk] || sk) + (bilgi.aciklama ? " — " + bilgi.aciklama.slice(0, 160) : "") + (bilgi.renkler ? ". Known shop colours / style: " + bilgi.renkler.slice(0, 100) : ""), fotolar: bilgi.fotolar }, log);
+      try { lk = await metinKontrol(o.key, aday, [ana, alt].filter(Boolean), "logo"); } catch (e) { lk = { ok: null, atlandi: e.message }; }
+      adim(`logo deneme ${d + 1} (${aday.model}): ${lk.ok ? "yazım TAMAM" : lk.ok === null ? "kontrol yapılamadı" : "yazım hatası " + JSON.stringify(lk.eksik)} • okunan: ${(lk.metinler || []).join(" | ").slice(0, 120)}`);
+      logo = aday; if (lk.ok !== false) break;
+    }
   }
+
   // 3) poşet + kontrol (bozuk yazı olursa yeniden üret; en sonda alt satırları bırakıp yalnız logoyla dene)
   const ilce = (String(bilgi.kisaAdres || bilgi.adres).match(/([A-ZÇĞİÖŞÜ][a-zçğıöşü]+)\s*[\/,]\s*İstanbul/) || [])[1] || (String(x.il || "").split("/")[0].trim());
   const satirTam = [bilgi.tel && `Tel: ${bilgi.tel}`, ilce && ilce].filter(Boolean);
@@ -307,9 +328,9 @@ export async function tasarla(x, o) {
     const satirlar = d < deneme - 1 ? satirTam : [];
     try { poset = await posetUret(o, { tur, logo, satirlar, logoGercek }, log); }
     catch (e) { adim(`poşet üretilemedi (deneme ${d + 1}): ${e.message.slice(0, 160)}`); if (e.st === 429 || e.st === 403) break; continue; }
-    try { kontrol = await metinKontrol(o.key, poset, [...beklenen, ...satirlar.map(s => s.replace(/^Tel:\s*/, ""))]); } catch (e) { kontrol = { ok: true, atlandi: e.message }; }
-    adim(`poşet deneme ${d + 1} (${poset.model}): ${kontrol.ok ? "kontrol TAMAM" : "kontrol: " + JSON.stringify({ eksik: kontrol.eksik, bozuk: kontrol.bozukYazi, duzgun: kontrol.posetDuzgun, yabanci: kontrol.yabanciMarka })} • okunan: ${(kontrol.metinler || []).join(" | ").slice(0, 160)}`);
-    if (kontrol.ok) break;
+    try { kontrol = await metinKontrol(o.key, poset, [...beklenen, ...satirlar.map(s => s.replace(/^Tel:\s*/, ""))]); } catch (e) { kontrol = { ok: null, atlandi: e.message.slice(0, 160) }; }
+    adim(`poşet deneme ${d + 1} (${poset.model}): ${kontrol.ok ? "kontrol TAMAM" : kontrol.ok === null ? "kontrol yapılamadı (" + kontrol.atlandi + ")" : "kontrol: " + JSON.stringify({ eksik: kontrol.eksik, bozuk: kontrol.bozukYazi, duzgun: kontrol.posetDuzgun, yabanci: kontrol.yabanciMarka })} • okunan: ${(kontrol.metinler || []).join(" | ").slice(0, 160)}`);
+    if (kontrol.ok !== false) break;
   }
   if (!poset) throw Object.assign(new Error(rapor.adimlar.slice(-1)[0] || "poşet üretilemedi"), { rapor });
   const sonuc = { tur, turAd: TUR[tur].ad, sek: sk, marka, logo, logoGercek, poset, kontrol, bilgi: { ...bilgi, fotolar: undefined, fotoSayi: bilgi.fotolar.length }, rulo: ruloUygun(sk) ? ruloFotolari() : [], rapor };
