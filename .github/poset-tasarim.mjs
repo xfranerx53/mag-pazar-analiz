@@ -58,9 +58,13 @@ async function getir(url, o = {}, sure = 20000) {
 const normal = s => String(s || "").toLocaleLowerCase("tr").normalize("NFC").replace(/[^a-zçğıöşü0-9]/g, "");
 const kelimeler = s => String(s || "").toLocaleLowerCase("tr").split(/[^a-zçğıöşü0-9]+/).filter(w => w.length > 2);
 // "ELİT UNLU MAMÜLLERİ GIDA SAN. TİC. LTD. ŞTİ." → "Elit Unlu Mamülleri"
+const HUKUKI = new Set(["san", "sanayi", "tic", "ticaret", "ltd", "limited", "şti", "şirketi", "aş", "anonim", "paz", "pazarlama", "ith", "ithalat", "ihr", "ihracat", "ins", "inş"]);
 export function markaAdi(ad) {
-  return String(ad || "").replace(/\b(san(ayi)?|tic(aret)?|ltd|limited|şti|şirketi|a\.?ş|anonim|ve\s+ticaret|gıda\s+san)\b\.?/gi, " ")
-    .replace(/\s+[\.\-]+/g, " ").replace(/\s{2,}/g, " ").replace(/[\s.,-]+$/, "").trim();
+  const t = String(ad || "").replace(/\s+/g, " ").trim().split(" "), n = w => w.toLocaleLowerCase("tr").replace(/[.,]/g, "");
+  let i = t.findIndex((w, k) => HUKUKI.has(n(w)) && k > 0);           // ilk hukuki ekten sonrası atılır ("X Gıda San. Tic. Ltd. Şti.")
+  let o = i > 0 ? t.slice(0, i) : t;
+  while (o.length > 1 && /^(gıda|ve|&|-)$/i.test(n(o[o.length - 1]))) o = o.slice(0, -1); // sondaki "Gıda", "ve" atılır
+  return o.join(" ").replace(/[\s.,-]+$/, "").trim();
 }
 function mesafeM(a, b) {
   const R = 6371e3, r = x => x * Math.PI / 180, dLa = r(b.lat - a.lat), dLo = r(b.lng - a.lng);
