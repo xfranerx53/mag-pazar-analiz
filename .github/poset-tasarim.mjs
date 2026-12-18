@@ -108,8 +108,9 @@ export async function googleBilgi(gkey, x, { foto = 2 } = {}) {
 }
 
 /* ---------- 1b) Google anahtarı yoksa: Gemini + Google Arama (ücretsiz kota) ile web araştırması, Geoapify ile adres ---------- */
+let WEB_KAPALI = false; // Google Arama kotası dolunca bu çalışmada bir daha denenmez
 export async function webArastir(key, x) {
-  if (!key) return null;
+  if (!key || WEB_KAPALI) return null;
   const soru = `"${x.firma}" adlı işletmeyi araştır (${x.sektor || ""}, ${x.il || "Silivri / İstanbul"}). ` +
     `Resmî web sitesi, Instagram ve Facebook sayfası, telefon, açık adres, kısa açıklama (ne satıyor, öne çıkan ürünleri), tabelasının/logosunun renkleri ve tarzı. ` +
     `Yalnızca bu işletmeye ait olduğundan emin olduğun bilgileri yaz; emin değilsen boş bırak, uydurma. ` +
@@ -126,7 +127,7 @@ export async function webArastir(key, x) {
       if (o.web && !/^https?:\/\//i.test(o.web)) o.web = "https://" + o.web;
       if (/instagram|facebook/i.test(o.web)) o.web = ""; // sosyal medya web sitesi sayılmaz
       return o;
-    } catch (e) { if (e.name === "AbortError") OLU.add(m); son = new Error(m + ": " + String(e.name === "AbortError" ? "zaman aşımı" : e.message).slice(0, 120)); if (e.st === 429) break; } // Google Arama kotası modelden ayrı: modeli ölü sayma
+    } catch (e) { if (e.name === "AbortError") OLU.add(m); son = new Error(m + ": " + String(e.name === "AbortError" ? "zaman aşımı" : e.message).slice(0, 120)); if (e.st === 429) { WEB_KAPALI = true; break; } } // Google Arama kotası modelden ayrı: modeli ölü sayma
   }
   if (son) throw son;
   return null;
