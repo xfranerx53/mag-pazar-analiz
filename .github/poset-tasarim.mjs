@@ -125,7 +125,7 @@ export async function webArastir(key, x) {
       if (o.web && !/^https?:\/\//i.test(o.web)) o.web = "https://" + o.web;
       if (/instagram|facebook/i.test(o.web)) o.web = ""; // sosyal medya web sitesi sayılmaz
       return o;
-    } catch (e) { if (e.st === 429 || e.name === "AbortError") OLU.add(m); son = new Error(m + ": " + String(e.name === "AbortError" ? "zaman aşımı" : e.message).slice(0, 120)); }
+    } catch (e) { if (e.name === "AbortError") OLU.add(m); son = new Error(m + ": " + String(e.name === "AbortError" ? "zaman aşımı" : e.message).slice(0, 120)); if (e.st === 429) break; } // Google Arama kotası modelden ayrı: modeli ölü sayma
   }
   if (son) throw son;
   return null;
@@ -259,7 +259,7 @@ export async function metinKontrol(key, img, beklenen, tip = "poset") {
     try { j = await gPost(key, m, { contents: [{ role: "user", parts: [parca(img), { text: soru }] }], generationConfig: { responseMimeType: "application/json", temperature: 0 } }, 60000); break; }
     catch (e) { OLU.add(m); son = new Error(m + ": " + String(e.name === "AbortError" ? "zaman aşımı" : e.message).slice(0, 120)); }
   }
-  if (!j) throw son;
+  if (!j) throw son || new Error("çalışan Gemini okuma modeli yok (ücretsiz kota dolmuş olabilir)");
   let o = {}; try { o = JSON.parse(String(j.candidates[0].content.parts.map(p => p.text || "").join("")).replace(/^```(?:json)?|```$/g, "").trim()); } catch (e) { }
   // Her beklenen ifade, okunan satırların birinde bitişik ve TAM olarak geçmeli (eksik/fazla harf yakalanır)
   const sat = (o.metinler || []).map(normal), hepsi = sat.join("");
@@ -327,7 +327,7 @@ export async function tasarla(x, o) {
     let lk = null;
     for (let d = 0; d < 3; d++) {
       const aday = await logoTasarla(o, { marka: ana, altYazi: alt, sektor: SEK_EN[sk] || "local shop", fotolar: bilgi.fotolar }, log);
-      try { lk = await metinKontrol(o.key, aday, [ana, alt].filter(Boolean), "logo"); } catch (e) { lk = { ok: null, atlandi: String(e.message).slice(0, 160) }; }
+      try { lk = await metinKontrol(o.key, aday, [ana, alt].filter(Boolean), "logo"); } catch (e) { lk = { ok: null, atlandi: String(e && e.message).slice(0, 160) }; }
       adim(`logo deneme ${d + 1} (${aday.model}): ${lk.ok ? "yazım TAMAM" : lk.ok === null ? "kontrol yapılamadı (" + lk.atlandi + ")" : "yazım hatası " + JSON.stringify(lk.eksik)} • okunan: ${(lk.metinler || []).join(" | ").slice(0, 120)}`);
       logo = aday; if (lk.ok !== false) break;
     }
@@ -341,7 +341,7 @@ export async function tasarla(x, o) {
     const satirlar = d < deneme - 1 ? satirTam : [];
     try { poset = await posetUret(o, { tur, logo, satirlar, logoGercek }, log); }
     catch (e) { adim(`poşet üretilemedi (deneme ${d + 1}): ${e.message.slice(0, 160)}`); if (e.st === 429 || e.st === 403) break; continue; }
-    try { kontrol = await metinKontrol(o.key, poset, [...beklenen, ...satirlar.map(s => s.replace(/^Tel:\s*/, ""))]); } catch (e) { kontrol = { ok: null, atlandi: e.message.slice(0, 160) }; }
+    try { kontrol = await metinKontrol(o.key, poset, [...beklenen, ...satirlar.map(s => s.replace(/^Tel:\s*/, ""))]); } catch (e) { kontrol = { ok: null, atlandi: String(e && e.message).slice(0, 160) }; }
     adim(`poşet deneme ${d + 1} (${poset.model}): ${kontrol.ok ? "kontrol TAMAM" : kontrol.ok === null ? "kontrol yapılamadı (" + kontrol.atlandi + ")" : "kontrol: " + JSON.stringify({ eksik: kontrol.eksik, bozuk: kontrol.bozukYazi, duzgun: kontrol.posetDuzgun, yabanci: kontrol.yabanciMarka })} • okunan: ${(kontrol.metinler || []).join(" | ").slice(0, 160)}`);
     if (kontrol.ok !== false) break;
   }
