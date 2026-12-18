@@ -1,0 +1,45 @@
+// 🎨 Özel poşet tasarımı — tek firma için deneme. Sonuç görselleri özel depo mag-yonetim/tasarim-test/ klasörüne yazılır.
+// Çalıştırma: Actions → "Özel poşet tasarımı" → Run workflow (firma adı / sektör / konum ya da kayıt no).
+import fs from "node:fs";
+import sharp from "sharp";
+import * as P from "./poset-tasarim.mjs";
+
+const env = k => String(process.env[k] || "").trim();
+const html = fs.readFileSync(new URL("../index.html", import.meta.url), "utf8");
+const API_KEY = (html.match(/apiKey:"([^"]+)"/) || [])[1], DB = (html.match(/databaseURL:"([^"]+)"/) || [])[1];
+const log = (...a) => console.log(...a);
+
+async function giris() {
+  const r = await fetch("https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=" + API_KEY, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email: env("FB_EMAIL"), password: env("FB_PASSWORD"), returnSecureToken: true }) });
+  const j = await r.json(); if (!r.ok) throw new Error("Firebase girişi: " + (j.error && j.error.message)); return j.idToken;
+}
+const oku = async (p, tok) => { const r = await fetch(DB.replace(/\/$/, "") + "/mag_pazar/" + p + ".json?auth=" + encodeURIComponent(tok)); return r.ok ? r.json() : null; };
+
+async function depoyaYaz(yol, b64, mesaj) {
+  const T = env("YONETIM_TOKEN"); if (!T) return log("YONETIM_TOKEN yok, kaydedilmedi:", yol);
+  const r = await fetch("https://api.github.com/repos/xfranerx53/mag-yonetim/contents/" + yol, { method: "PUT", headers: { Authorization: "Bearer " + T, "User-Agent": "mag-tasarim", Accept: "application/vnd.github+json" }, body: JSON.stringify({ message: mesaj, content: b64 }) });
+  log(r.ok ? "  kaydedildi: " + yol : "  kaydedilemedi " + yol + " " + r.status);
+}
+
+const tok = await giris();
+const ayar = (await oku("ayar", tok)) || {};
+let x;
+if (env("KAYIT")) { x = await oku("leads/" + env("KAYIT"), tok); if (!x) throw new Error("kayıt yok: " + env("KAYIT")); }
+else x = { firma: env("FIRMA"), sektor: env("SEK"), il: env("IL") || "Silivri / İstanbul", konum: env("LAT") ? { lat: +env("LAT"), lon: +env("LON") } : null, web: env("WEB") };
+log("Firma:", x.firma, "•", x.sektor, "→ poşet türü:", P.baskiTuru(x.sektor), "• rulo:", P.ruloUygun(x.sektor));
+
+const modeller = await P.resimModelleri(env("GEMINI_KEY"));
+log("Görsel üretebilen Gemini modelleri:", modeller.join(", ") || "YOK");
+const zaman = new Date().toISOString().replace(/[:.]/g, "-").slice(0, 19), kok = `tasarim-test/${zaman}-${P.markaAdi(x.firma).replace(/[^\wçğıöşüÇĞİÖŞÜ]+/g, "_").slice(0, 30)}`;
+try {
+  const s = await P.tasarla(x, { key: env("GEMINI_KEY"), gkey: ayar.googleKey || "", sharp, gunluk: log, modeller });
+  const poset = await P.kucult(sharp, s.poset), logo = await P.kucult(sharp, s.logo, 800, 88);
+  await depoyaYaz(kok + "/poset.jpg", poset.data, "tasarım denemesi: poşet");
+  await depoyaYaz(kok + "/logo.jpg", logo.data, "tasarım denemesi: logo");
+  await depoyaYaz(kok + "/rapor.json", Buffer.from(JSON.stringify({ ...s, poset: undefined, logo: undefined }, null, 1)).toString("base64"), "tasarım denemesi: rapor");
+  log("\n✅ Bitti:", s.turAd, "• logo", s.logoGercek ? "sitesinden" : "tasarlandı", "• kontrol", s.kontrol && s.kontrol.ok ? "TAMAM" : "UYARI");
+} catch (e) {
+  log("\n❌", e.message);
+  await depoyaYaz(kok + "/hata.json", Buffer.from(JSON.stringify({ hata: e.message, rapor: e.rapor || null }, null, 1)).toString("base64"), "tasarım denemesi: hata");
+  process.exitCode = 1;
+}

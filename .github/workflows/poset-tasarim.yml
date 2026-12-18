@@ -1,0 +1,58 @@
+# MAG Pazar — 🎨 Özel poşet tasarımı (tek firma denemesi)
+# Firma için Google Haritalar'dan bilgi toplar, logosunu bulur ya da tasarlar, sektörüne uygun poşete basar.
+# Sonuç görseller özel depoda (mag-yonetim/tasarim-test/) durur; hiçbir firmaya bir şey gönderilmez.
+name: Özel poşet tasarımı
+
+on:
+  workflow_dispatch:
+    inputs:
+      kayit:
+        description: "Programdaki kayıt no (boşsa aşağıdaki bilgiler kullanılır)"
+        default: ""
+      firma:
+        description: "Firma adı"
+        default: "Elit Unlu Mamülleri"
+      sek:
+        description: "Sektör (ör. Fırın / Ekmek, Market / Süpermarket, Giyim / Butik)"
+        default: "Fırın / Ekmek"
+      lat:
+        description: "Enlem"
+        default: "41.0713173"
+      lon:
+        description: "Boylam"
+        default: "28.2617503"
+      web:
+        description: "Web sitesi (varsa)"
+        default: ""
+
+permissions:
+  contents: read
+
+concurrency:
+  group: poset-tasarim
+  cancel-in-progress: false
+
+jobs:
+  tasarla:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Paketler
+        run: npm install --no-save --no-audit --no-fund sharp@0.33
+      - name: Tasarla
+        run: node .github/poset-test.mjs
+        env:
+          KAYIT: ${{ github.event.inputs.kayit }}
+          FIRMA: ${{ github.event.inputs.firma }}
+          SEK: ${{ github.event.inputs.sek }}
+          LAT: ${{ github.event.inputs.lat }}
+          LON: ${{ github.event.inputs.lon }}
+          WEB: ${{ github.event.inputs.web }}
+          FB_EMAIL: ${{ secrets.FB_EMAIL }}
+          FB_PASSWORD: ${{ secrets.FB_PASSWORD }}
+          GEMINI_KEY: ${{ secrets.GEMINI_KEY }}
+          YONETIM_TOKEN: ${{ secrets.YONETIM_TOKEN }}
