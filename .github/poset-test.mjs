@@ -37,6 +37,20 @@ if (env("VARYANT") === "cfid") {
   const j = await r.json(); log("Cloudflare anahtar kimliği:", j.result && j.result.id, "durum:", j.result && j.result.status, "hesap:", env("CF_ACCOUNT").slice(0, 6) + "…");
   process.exit(0);
 }
+if (env("VARYANT") === "teshis2") {
+  const cfo = { cf: { token: env("CF_TOKEN"), acc: env("CF_ACCOUNT") }, sharp, modeller: [], cfModeller: ["@cf/black-forest-labs/flux-2-klein-4b"], gen: 768, yuk: 768 };
+  const tam = (ad, alt, tur, neg) => `Design an original, professional logo for a small Turkish business.\nBusiness name (main word, write EXACTLY like this, keep Turkish letters such as İ with a dot): "${ad}"\nSecondary line under or around the name, EXACTLY: "${alt}"\nBusiness type: ${tur}.\nRequirements: flat vector style suitable for 1–2 colour flexographic printing on plastic bags; one simple, relevant object icon or emblem (for example wheat ears, a loaf of bread, a basket, a leaf${neg ? " — objects only, no people, no faces, no hands" : ""}); strong readable lettering; plain pure white background; square composition with generous margin; ${neg ? "NO other words, numbers, phone numbers, addresses, slogans, watermarks or mock-up — only the logo itself." : "only the logo itself."}`;
+  const denemeler = [
+    ["tam", tam("ELİT", "UNLU MAMÜLLERİ", "fırın ve unlu mamüller", true)],
+    ["ascii", tam("ELIT", "UNLU MAMULLERI", "bakery and pastry shop", true)],
+    ["negsiz", tam("ELİT", "UNLU MAMÜLLERİ", "fırın ve unlu mamüller", false)],
+    ["sade-tr", "flat vector logo for a bakery: the word \"ELİT\" in bold brown letters, below it \"UNLU MAMÜLLERİ\" in smaller letters, a wheat ear icon, white background"]];
+  for (const [ad, m] of denemeler) {
+    try { const g = await P.resimUret(cfo, [], m); await depoyaYaz(`${kok}/t2-${ad}.jpg`, (await P.kucult(sharp, g, 600, 80)).data, "teşhis"); log("✅", ad); }
+    catch (e) { log("❌", ad, e.message.slice(0, 100)); }
+  }
+  process.exit(0);
+}
 if (env("VARYANT") === "teshis") {
   const cfo = { cf: { token: env("CF_TOKEN"), acc: env("CF_ACCOUNT") }, sharp, modeller: [], cfModeller: ["@cf/black-forest-labs/flux-2-klein-4b"], gen: 768, yuk: 768 };
   const at = P.fotoOku("c_atlet_008.jpg");
