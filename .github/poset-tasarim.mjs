@@ -35,6 +35,12 @@ const SEK_ACIK = { market: "market / süpermarket", manav: "manav", kasap: "kasa
   kozmetik: "kozmetik / parfümeri", hediye: "hediyelik / oyuncak", mobilya: "ev tekstili / mobilya", cicek: "çiçekçi", pet: "pet shop", spor: "spor mağazası",
   avm: "mağaza", kuafor: "kuaför / güzellik", zuccaciye: "züccaciye", elektronik: "elektronik / telefoncu", kuyumcu: "kuyumcu", kirtasiye: "kırtasiye / kitapçı",
   oto: "oto yedek parça", hirdavat: "hırdavat / nalbur", matbaa: "matbaa / reklam" };
+const SEK_EN = { market: "grocery store", manav: "greengrocer", kasap: "butcher shop", balik: "fish shop", firin: "bakery", pastane: "patisserie", kuruyemis: "nuts and dried fruit shop",
+  sarkuteri: "delicatessen", aktar: "spice shop", bufe: "kiosk", durum: "kebab and wrap restaurant", pide: "pide and pizza restaurant", restoran: "restaurant", kafe: "cafe",
+  dondurma: "ice cream shop", icecek: "water and drinks dealer", pazar: "market stall", giyim: "clothing boutique", ayakkabi: "shoe and bag store", kozmetik: "cosmetics and perfume store",
+  hediye: "gift and toy shop", mobilya: "home textile store", cicek: "flower shop", pet: "pet shop", spor: "sports store", avm: "store", kuafor: "hair and beauty salon",
+  zuccaciye: "houseware store", elektronik: "phone and electronics store", kuyumcu: "jewellery store", kirtasiye: "stationery and book store", oto: "auto parts store",
+  hirdavat: "hardware store", matbaa: "print shop" };
 // Programdaki sektör adından (ör. "Fırın / Ekmek") anahtara
 const AD_KEY = [[/market/i, "market"], [/manav/i, "manav"], [/kasap/i, "kasap"], [/bal[ıi]k/i, "balik"], [/f[ıi]r[ıi]n|ekmek/i, "firin"], [/pastane|tatl/i, "pastane"],
   [/kuruyemi/i, "kuruyemis"], [/şark|sark|peynir/i, "sarkuteri"], [/aktar|baharat/i, "aktar"], [/büfe|bufe|tekel/i, "bufe"], [/dürüm|durum|kebap|çiğköfte/i, "durum"],
@@ -204,7 +210,7 @@ export async function resimUret(o, resimler, metin, gunluk) {
       if (s === "cf") {
         for (let d = 0; ; d++) { // içerik filtresi bazen yanlış alarm verir: farklı tohumla 2 kez daha dene
           try { return { ...(await cfResim({ ...o, seed: undefined }, m, resimler, metin)), model: m }; }
-          catch (e) { if (d < 1 && /flagged/i.test(e.message)) { if (gunluk) gunluk(`  ${m}: filtre işaretledi, yeniden deneniyor`); continue; } throw e; }
+          catch (e) { if (d < 3 && /flagged/i.test(e.message)) { if (gunluk) gunluk(`  ${m}: filtre işaretledi, yeniden deneniyor`); continue; } throw e; }
         }
       }
       const j = await gPost(o.key, m, { contents: [{ role: "user", parts: [...resimler.map(parca), { text: metin }] }], generationConfig: { responseModalities: ["TEXT", "IMAGE"], temperature: 0.6 } });
@@ -253,16 +259,12 @@ export async function metinKontrol(key, img, beklenen, tip = "poset") {
 
 /* ---------- 4) Logo tasarımı (logosu bulunamayan işletme için) ---------- */
 export async function logoTasarla(o, { marka, altYazi, sektor, fotolar = [] }, gunluk) {
+  // Kısa, sade istem: FLUX'un içerik filtresi uzun/olumsuzluk dolu istemlerde daha sık yanlış alarm veriyor
   const ref = fotolar.slice(0, 2);
-  const metin = (
-    `Design an original, professional logo for a small Turkish business.\n` +
-    `Business name (main word, write EXACTLY like this, keep Turkish letters such as İ with a dot): "${marka}"\n` +
-    (altYazi ? `Secondary line under or around the name, EXACTLY: "${altYazi}"\n` : "") +
-    `Business type: ${sektor}.\n` +
-    (ref.length ? `The attached photo(s) show the real shop and its sign: take the sign's colours and character as inspiration, but make a cleaner, more memorable mark.\n` : "") +
-    `Requirements: flat vector style suitable for 1–2 colour flexographic printing on plastic bags; one simple, relevant object icon or emblem (for example wheat ears, a loaf of bread, a basket, a leaf — objects only, no people, no faces, no hands); strong readable lettering; ` +
-    `plain pure white background; square composition with generous margin; NO other words, numbers, phone numbers, addresses, slogans, watermarks or mock-up — only the logo itself.`);
-  return resimUret({ ...o, gen: 1024, yuk: 1024 }, ref, metin, gunluk);
+  const metin = `flat vector logo for a ${sektor}: the word "${marka}" in bold letters` + (altYazi ? `, below it "${altYazi}" in smaller letters` : "") +
+    `, one simple object icon that fits the business (no people), 1-2 colours, plain white background, centred, nothing else` +
+    (ref.length ? `; use the colours of the shop sign in the reference photo` : "");
+  return resimUret({ ...o, gen: 768, yuk: 768 }, ref, metin, gunluk);
 }
 
 /* ---------- 5) Poşete baskı ---------- */
@@ -313,7 +315,7 @@ export async function tasarla(x, o) {
   if (!logo) {
     let lk = null;
     for (let d = 0; d < 3; d++) {
-      const aday = await logoTasarla(o, { marka: ana, altYazi: alt, sektor: (SEK_ACIK[sk] || sk) + (bilgi.aciklama ? " — " + bilgi.aciklama.slice(0, 160) : "") + (bilgi.renkler ? ". Known shop colours / style: " + bilgi.renkler.slice(0, 100) : ""), fotolar: bilgi.fotolar }, log);
+      const aday = await logoTasarla(o, { marka: ana, altYazi: alt, sektor: SEK_EN[sk] || "local shop", fotolar: bilgi.fotolar }, log);
       try { lk = await metinKontrol(o.key, aday, [ana, alt].filter(Boolean), "logo"); } catch (e) { lk = { ok: null, atlandi: e.message }; }
       adim(`logo deneme ${d + 1} (${aday.model}): ${lk.ok ? "yazım TAMAM" : lk.ok === null ? "kontrol yapılamadı" : "yazım hatası " + JSON.stringify(lk.eksik)} • okunan: ${(lk.metinler || []).join(" | ").slice(0, 120)}`);
       logo = aday; if (lk.ok !== false) break;
