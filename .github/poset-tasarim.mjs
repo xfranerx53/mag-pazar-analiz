@@ -181,6 +181,7 @@ const KOTA = new Set(); // bu çalışmada kotası dolan sağlayıcılar
 async function cfResim(o, model, resimler, metin) {
   const fd = new FormData();
   fd.append("prompt", metin); fd.append("width", String(o.gen || 1024)); fd.append("height", String(o.yuk || 1024));
+  fd.append("seed", String(o.seed || Math.floor(Math.random() * 2e9)));
   for (let i = 0; i < resimler.length && i < 4; i++) {
     const b = await o.sharp(Buffer.from(resimler[i].data, "base64")).flatten({ background: "#ffffff" }).resize({ width: 511, height: 511, fit: "inside" }).png().toBuffer();
     fd.append("input_image_" + i, new Blob([b], { type: "image/png" }), "g" + i + ".png");
@@ -200,7 +201,12 @@ export async function resimUret(o, resimler, metin, gunluk) {
   for (const [s, m] of deneyen) {
     if (KOTA.has(s === "gemini" ? "gemini" : m)) continue;
     try {
-      if (s === "cf") return { ...(await cfResim(o, m, resimler, metin)), model: m };
+      if (s === "cf") {
+        for (let d = 0; ; d++) { // içerik filtresi bazen yanlış alarm verir: farklı tohumla 2 kez daha dene
+          try { return { ...(await cfResim({ ...o, seed: undefined }, m, resimler, metin)), model: m }; }
+          catch (e) { if (d < 2 && /flagged/i.test(e.message)) { if (gunluk) gunluk(`  ${m}: filtre işaretledi, yeniden (${d + 2}/3)`); continue; } throw e; }
+        }
+      }
       const j = await gPost(o.key, m, { contents: [{ role: "user", parts: [...resimler.map(parca), { text: metin }] }], generationConfig: { responseModalities: ["TEXT", "IMAGE"], temperature: 0.6 } });
       const r = resimCikar(j); if (r) return { ...r, model: m };
       son = new Error("görsel dönmedi (" + ((j.candidates && j.candidates[0] && j.candidates[0].finishReason) || (j.promptFeedback && j.promptFeedback.blockReason) || "?") + ")");
@@ -239,7 +245,7 @@ export async function logoTasarla(o, { marka, altYazi, sektor, fotolar = [] }, g
     (altYazi ? `Secondary line under or around the name, EXACTLY: "${altYazi}"\n` : "") +
     `Business type: ${sektor}.\n` +
     (ref.length ? `The attached photo(s) show the real shop and its sign: take the sign's colours and character as inspiration, but make a cleaner, more memorable mark.\n` : "") +
-    `Requirements: flat vector style suitable for 1–2 colour flexographic printing on plastic bags; one simple, relevant illustration or emblem; strong readable lettering; ` +
+    `Requirements: flat vector style suitable for 1–2 colour flexographic printing on plastic bags; one simple, relevant object icon or emblem (for example wheat ears, a loaf of bread, a basket, a leaf — objects only, no people, no faces, no hands); strong readable lettering; ` +
     `plain pure white background; square composition with generous margin; NO other words, numbers, phone numbers, addresses, slogans, watermarks or mock-up — only the logo itself.`);
   return resimUret({ ...o, gen: 1024, yuk: 1024 }, ref, metin, gunluk);
 }
