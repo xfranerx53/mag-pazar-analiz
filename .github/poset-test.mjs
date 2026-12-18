@@ -30,6 +30,11 @@ log("Firma:", x.firma, "•", x.sektor, "→ poşet türü:", P.baskiTuru(x.sekt
 
 const modeller = await P.resimModelleri(env("GEMINI_KEY")).catch(() => []);
 log("Gemini görsel modelleri:", modeller.join(", ") || "YOK", "• Google anahtarı:", ayar.googleKey ? "var (" + String(ayar.googleKey).length + " krk)" : "YOK", "• Cloudflare:", env("CF_TOKEN") ? "var" : "YOK");
+log("ayar alanları:", Object.keys(ayar).length, "• google benzeri:", Object.keys(ayar).filter(k => /goog|geo|key/i.test(k)).map(k => k + "=" + (ayar[k] ? String(ayar[k]).slice(0, 4) + "…(" + String(ayar[k]).length + ")" : "boş")).join(", "));
+if (env("VARYANT") === "bilgi") {
+  try { const g = await P.googleBilgi(ayar.googleKey, x); log("Google:", JSON.stringify({ ...g, fotolar: g && g.fotolar && g.fotolar.length })); } catch (e) { log("Google hata:", e.message); }
+  process.exit(0);
+}
 const VARYANT = (env("VARYANT") || "9b,4b").split(",").map(v => v.trim()).filter(Boolean);
 const zaman = new Date().toISOString().replace(/[:.]/g, "-").slice(0, 19), kok = `tasarim-test/${zaman}-${P.markaAdi(x.firma).replace(/[^\wçğıöşüÇĞİÖŞÜ]+/g, "_").slice(0, 30)}`;
 for (const v of VARYANT) {
