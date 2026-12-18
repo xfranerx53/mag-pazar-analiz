@@ -281,3 +281,12 @@ GitHub → depo → Add file → Upload files → değişen dosyaları sürükle
 ## Bakım notu (16 Aralık 2026)
 - Kontrol: gece ajanı her saat sağlıklı; sevkiyat/maliyet köprüsü çalışıyor; ✅ Onay sekmesinde 48 taslak sahibinin onayını bekliyor (e-posta modu "deneme": hiçbir şey firmalara gitmez).
 - Veri deposu (mag-veri) düzeltildi: Asya 4 parçaya bölündü, eksik bölgede yayın yapılmaz (eski veri kalır), derleme hatasında depoda otomatik "issue" açılır (GitHub e-postası gelir). Elle çalıştırmada `kismi=1` ile eksik bölgeyle yayın zorlanabilir.
+
+## v26 — 🎨 Özel baskılı poşet tasarımı (18 Aralık 2026)
+- **Ne yapar:** Ajan görevi `ozelPoset` (Görevler → "Özel baskılı poşet tasarla", sabah, günde en çok 2 firma). Sektöre göre poşet türü: fırın/market/kasap… → atlet; butik/kozmetik… → kulplu; kuyumcu/elektronik… → takviyeli el geçme. Rulo poşete özel baskı yok: rulo kullananlara magpack fotoğrafları (`posetler/mp_*.jpg`) eklenir.
+- **Nasıl:** firma bilgisi (kayıt + Google Haritalar anahtarı varsa + Gemini web araması + Geoapify adres) → web sitesinde logo varsa o; yoksa **Cloudflare Workers AI FLUX.2 [klein] 4B yalnızca yazısız ikon çizer**, firma adı **gerçek yazı tipiyle** dizilir (`.github/fontlar/`, Poppins + DM Serif Display, OFL) → logo, yapay zekâyla baskısı silinmiş boş şablona (`posetler/bos_*.jpg`) "multiply" ile basılır. Yazılar yapay zekâya yazdırılmaz: Türkçe harf/yazım hatası olamaz. Telefon yalnız doğrulanmış kaynaktan basılır.
+- **Kod:** `.github/poset-tasarim.mjs` (akış), `.github/poset-baski.mjs` (dizgi + baskı), ajan bloğu `ajan-gece.mjs` → "🎨 Özel poşet". Görseller `ajan/gorsel/{firmaId}` (JPEG base64), taslak `ajan/onay/{firmaId}` (`gorsel:true`). Onaylanınca e-posta görsel ekli (HTML, cid) gider; deneme modunda yalnız sahibe.
+- **Program:** ✅ Onay kartında görsel, 📥 İndir, 📤 Paylaş (telefonda WhatsApp'a dosya), 🎨 Yeniden tasarla; başlıkta "🎨 Özel poşet tasarla".
+- **Deneme aracı:** Actions → "Özel poşet tasarımı" (varyant `cf` = normal akış, `goster` + kayıt no = kayıttaki görseli özel depoya yazar). Sonuçlar `mag-yonetim/tasarim-test/`.
+- **Ücretsiz sınırlar:** Gemini görsel modelleri bu anahtarda ücretsiz değil (kota 0) → kullanılmıyor. Cloudflare anahtarına (id 20411d…) Workers AI izni eklendi; günlük 10.000 nöron ≈ çok sayıda ikon. Gemini Google Arama kotası dolunca web araştırması o turda atlanır.
+- **Zincir koruması:** zincir marketlere (ZINCIR listesi; Anpagross vb. eklendi) tasarım/mesaj yapılmaz.
