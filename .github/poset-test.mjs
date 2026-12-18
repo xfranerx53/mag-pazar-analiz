@@ -31,9 +31,26 @@ log("Firma:", x.firma, "•", x.sektor, "→ poşet türü:", P.baskiTuru(x.sekt
 const modeller = await P.resimModelleri(env("GEMINI_KEY")).catch(() => []);
 log("Gemini görsel modelleri:", modeller.join(", ") || "YOK", "• Google anahtarı:", ayar.googleKey ? "var (" + String(ayar.googleKey).length + " krk)" : "YOK", "• Cloudflare:", env("CF_TOKEN") ? "var" : "YOK");
 log("ayar alanları:", Object.keys(ayar).length, "• google benzeri:", Object.keys(ayar).filter(k => /goog|geo|key/i.test(k)).map(k => k + "=" + (ayar[k] ? String(ayar[k]).slice(0, 4) + "…(" + String(ayar[k]).length + ")" : "boş")).join(", "));
+const zaman = new Date().toISOString().replace(/[:.]/g, "-").slice(0, 19), kok = `tasarim-test/${zaman}-${P.markaAdi(x.firma).replace(/[^\wçğıöşüÇĞİÖŞÜ]+/g, "_").slice(0, 30)}`;
 if (env("VARYANT") === "cfid") {
   const r = await fetch("https://api.cloudflare.com/client/v4/user/tokens/verify", { headers: { Authorization: "Bearer " + env("CF_TOKEN") } });
   const j = await r.json(); log("Cloudflare anahtar kimliği:", j.result && j.result.id, "durum:", j.result && j.result.status, "hesap:", env("CF_ACCOUNT").slice(0, 6) + "…");
+  process.exit(0);
+}
+if (env("VARYANT") === "teshis") {
+  const cfo = { cf: { token: env("CF_TOKEN"), acc: env("CF_ACCOUNT") }, sharp, modeller: [], cfModeller: ["@cf/black-forest-labs/flux-2-klein-4b"], gen: 768, yuk: 768 };
+  const at = P.fotoOku("c_atlet_008.jpg");
+  const denemeler = [
+    ["manzara", [], "a sunset over green hills, photo"],
+    ["ikon", [], "flat vector icon of two wheat ears, brown on white background"],
+    ["yazi", [], "a simple flat logo with the word BAKERY in brown letters and a small loaf of bread icon, white background"],
+    ["yazi-tr", [], "a simple flat logo with the word ELIT in brown letters and a small loaf of bread icon, white background"],
+    ["poset-bos", [at], "the same white plastic carrier bag as in the first image, but with all printing removed, plain white bag, studio photo"],
+    ["poset-yazi", [at], "the same white plastic carrier bag as in the first image, but replace the printing with the brown word ELIT and a small bread icon, studio photo"]];
+  for (const [ad, r, m] of denemeler) {
+    try { const g = await P.resimUret(cfo, r, m); await depoyaYaz(`${kok}/teshis-${ad}.jpg`, (await P.kucult(sharp, g, 600, 80)).data, "teşhis"); log("✅", ad); }
+    catch (e) { log("❌", ad, e.message.slice(0, 120)); }
+  }
   process.exit(0);
 }
 if (env("VARYANT") === "bilgi") {
@@ -41,7 +58,6 @@ if (env("VARYANT") === "bilgi") {
   process.exit(0);
 }
 const VARYANT = (env("VARYANT") || "9b,4b").split(",").map(v => v.trim()).filter(Boolean);
-const zaman = new Date().toISOString().replace(/[:.]/g, "-").slice(0, 19), kok = `tasarim-test/${zaman}-${P.markaAdi(x.firma).replace(/[^\wçğıöşüÇĞİÖŞÜ]+/g, "_").slice(0, 30)}`;
 for (const v of VARYANT) {
   const yol = kok + "/" + v;
   log("\n===== Varyant:", v);
