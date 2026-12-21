@@ -828,7 +828,9 @@ if (calis("ozelPoset")) {
   const ESKI = /yazıyorum|getireyim|götüreyim|uğrayayım|uğrasam|uğramam|bırakayım|göndereyim|Uygun mu\?|getirip ebadınıza|uğramamız uygun/;
   const OB = (await okuG("ajan/onay").catch(() => null)) || {};
   let n = 0;
+  let zs = 0;
   for (const [k, q] of Object.entries(OB)) {
+    if (q && X.isChain({ ad: q.firma || "" })) { try { await yaz("ajan/onay/" + k, g.tok, null); zs++; } catch (e) { } continue; } // zincir marketlere mesaj yok
     if (!q || !ESKI.test(String(q.metin || "") + " " + String(q.wa || ""))) continue;
     const x = data.find(v => v.id === (q.firmaId || k)) || { firma: q.firma || "", yetkili: q.yetkili || "", id: k };
     try {
@@ -846,6 +848,7 @@ if (calis("ozelPoset")) {
     } catch (e) { }
   }
   if (n) log("Üslup: " + n + " bekleyen taslak kurumsal dile çevrildi");
+  if (zs) log("Zincir: " + zs + " zincir market taslağı Onay'dan kaldırıldı");
 }
 
 /* ---------- 📤 Müdür'ün verdiği e-postalar (programda ✅ Yap denenler) ---------- */
