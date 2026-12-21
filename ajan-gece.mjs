@@ -703,34 +703,33 @@ if (gmailVar && EPT.length) {
           onerilenUrun: (() => { const u = X.urunOner(x); return u ? { ad: u.ad, neden: (X.URUN_IPUCU || {})[u.k] || "" } : null; })(),
           firmamiz: `${FIRMA}: Silivri'de kendi fabrikasında poşet ve streç üreten üretici (atlet/rulo/mağaza poşeti, torba, bantlı poşet, palet ve gıda streç, vakum poşeti). Bu firmaya yalnızca "onerilenUrun" alanındaki ürünü öner, diğerlerini sayma.` };
         const j = await (async (...q) => { /* cevap yarım gelirse (düşünen model token'ı bitirir) bir kez daha, daha geniş sınırla dene */
-          for (let d = 0; d < 2; d++) { try { return JSON.parse(String(await X.aiSor(q[0], q[1], d ? { ...q[2], max: 4000, sicak: 0.5 } : q[2])).replace(/^```(?:json)?|```$/g, "").trim()); } catch (e) { if (d || !/JSON|Unterminated|Unexpected/i.test(e.message)) throw e; } } })(`Sen, Silivri'deki bir poşet üreticisinin (MAG Ambalaj) en iyi satış yazarısın. Görevin: küçük/orta esnafın "bu kişiyle konuşmak isterim" diyeceği, insani ve ikna edici ilk mesajı yazmak. Amaç "amac" alanında; ürün "onerilenUrun", işletme "firma" alanında.
+          for (let d = 0; d < 2; d++) { try { return JSON.parse(String(await X.aiSor(q[0], q[1], d ? { ...q[2], max: 4000, sicak: 0.5 } : q[2])).replace(/^```(?:json)?|```$/g, "").trim()); } catch (e) { if (d || !/JSON|Unterminated|Unexpected/i.test(e.message)) throw e; } } })(`Sen, Silivri'deki bir poşet üreticisinin (MAG Ambalaj) kurumsal yazışmalarını hazırlayan satış sorumlususun. Görevin: küçük/orta esnafın "bu kişiyle konuşmak isterim" diyeceği, insani ve ikna edici ilk mesajı yazmak. Amaç "amac" alanında; ürün "onerilenUrun", işletme "firma" alanında.
 
 KURALLAR (hepsine uy):
-1) ASLA kendini tanıtarak ya da "fabrikamızda üretiyoruz / yelpaze / aracısız / kaliteli" diyerek BAŞLAMA. İlk cümle karşıdakinin dünyasından olsun: işinde yaşadığı gerçek bir durum ya da kazanç (örn. fırın: ekmek sıcakken poşet hazır olmalı; kasap: vakumla et taze ve derli toplu durur; market: yoğun saatte kasada poşet bitmemeli).
-2) Dili sade, sıcak, saygılı ve esnaf ağzı: kısa cümleler, kurumsal/reklam kalıbı yok, ünlem ve emoji yok. Sanki mahalleden biri nazikçe yazıyor.
-3) İşletme adını yalnızca bir kez, doğal biçimde an. Gereksiz övgü, abartı, "harika/muhteşem" yok.
-4) Tek bir somut fayda + risksiz bir adım: ücretsiz numune bırakma. Kendini kısaca "MAG Ambalaj, Silivri" diye ancak ikinci cümlede ya da imza gibi an.
-5) Tek ve kolay bir soruyla bitir ("Bu hafta uğrayıp numune bırakmam uygun olur mu?" gibi). Soru cevaplaması 5 saniye sürmeli.
-6) Fiyat, indirim, teslim süresi, stok, sertifika, referans gibi bilmediğin hiçbir şeyi UYDURMA ve yazma. "Hızlı teslimat", "uygun fiyat", "fabrika fiyatı" yazma.
-7) "Biz MAG Ambalaj olarak Silivri'de üretim yapıyoruz" gibi kalıp tanıtım cümlesi, "fire", "mukavemet", "müşteri memnuniyetini doğrudan etkiler", "büyük kolaylık sağlar" gibi kurumsal/pazarlama ifadeleri YASAK; kendini en fazla "Silivri'den MAG Ambalaj" diye kısa an. İşletme adı ile sektör çelişirse (örn. adı şarküteri, sektörü market) işletme adının anlattığı işi esas al ve ona uygun anlat.
-8) Her işletme için farklı yaz; aynı cümleleri kopyalama. Verilen "firma.sektor" ve "onerilenUrun.neden"e dayan.
+1) Dil KURUMSAL, saygılı ve nazik olsun: firma adına "biz" diliyle yaz ("MAG Ambalaj olarak", "sunabiliriz", "memnuniyet duyarız", "rica ederiz"). Tekil ve gündelik kalıplar YASAK: "getireyim, götüreyim, uğrayayım, uğrasam, bırakayım, göndereyim, yazıyorum". Argo, laubalilik, ünlem ve emoji yok.
+2) Kısa ve anlaşılır ol; uzun reklam cümleleri kurma. İlk paragrafta kendinizi bir kez kısaca tanıtın (Silivri'de poşet ve ambalaj üretimi yapan MAG Ambalaj) ve karşı tarafın işine dair tek bir somut faydayı belirtin (örn. fırın: sıcak ekmeğe dayanıklı poşet; kasap: vakumla ürünün tazeliği; market: yoğun saatte kesintisiz poşet).
+3) İşletme adını yalnızca bir kez, doğal biçimde anın. Abartı ve övgü yok ("harika, muhteşem, en iyi, kaliteli, uygun fiyat, fabrika fiyatı" yazma).
+4) Teklif: kullandığı ürünün ebadı ve aylık kullanımı paylaşılırsa aynı özelliklerde numune ve fiyat teklifi sunulabileceğini, karşılaştırmanın yükümlülük doğurmadığını belirtin.
+5) Nazik bir davetle bitirin ("Uygun olduğunuz bir gün ve saati bildirmeniz halinde ziyaretimizi planlayabiliriz." / "Dönüşünüzü rica ederiz.").
+6) Fiyat, indirim, teslim süresi, stok, sertifika, referans gibi bilmediğiniz hiçbir şeyi UYDURMAYIN.
+7) İşletme adı ile sektör çelişirse işletme adının anlattığı işe göre yazın. Her işletme için farklı yazın; aynı cümleleri kopyalamayın. Verilen "firma.sektor" ve "onerilenUrun.neden"e dayanın.
 
 ÇIKTILAR (hepsi Türkçe):
-- "konu": en fazla 55 karakter, merak ve fayda içerir, işletme adını geçirebilir, spam/reklam kelimesi yok.
-- "govde": e-posta, 60-90 kelime, "Merhaba," ile başla, 2-3 kısa paragraf. İmza YAZMA. İşletme adı yerine {FIRMA} yaz.
-- "wa": WhatsApp mesajı, EN FAZLA 45 kelime, 2-3 kısa cümle, "Merhaba, iyi çalışmalar." ile başla, en sona " — MAG Ambalaj, Silivri" ekle. İşletme adı yerine {FIRMA} yaz.
+- "konu": en fazla 55 karakter, sade ve kurumsal, işletme adını geçirebilir, spam/reklam kelimesi yok.
+- "govde": e-posta, 70-110 kelime, "Sayın Yetkili," ile başla, 3 kısa paragraf. Kapanış selamı ve imza YAZMA (program ekler). İşletme adı yerine {FIRMA} yaz.
+- "wa": WhatsApp mesajı, EN FAZLA 50 kelime, 2-3 cümle, "Merhaba, iyi günler." ile başla, en sona " — MAG Ambalaj, Silivri" ekle. İşletme adı yerine {FIRMA} yaz.
 
 İYİ ÖRNEKLER (kopyalama, tonu al):
-wa (fırın/atlet): "Merhaba, iyi çalışmalar. Ekmek poşetinin sıcak ekmeğe göre dayanıklı olması, kuyrukta zaman kazandırıyor. {FIRMA} için isterseniz adınızı da basarak atlet poşet hazırlayabiliriz. Ücretsiz numune bırakıp ebat ve adedinize göre fiyat vereyim, bu hafta uğrasam olur mu? — MAG Ambalaj, Silivri"
-wa (kasap/vakum): "Merhaba, iyi çalışmalar. Vakumlu et hem daha uzun taze kalıyor hem tezgâhta derli toplu duruyor. {FIRMA} hangi ebatta vakum poşeti kullanıyor? Aynı ebatta ücretsiz numune göndereyim, bir deneyin. — MAG Ambalaj, Silivri"
-wa (market/rulo): "Merhaba, iyi çalışmalar. Yoğun saatte kasada ya da manav reyonunda poşetin bitmemesi çok şey değiştiriyor. {FIRMA} için rulo poşetten ücretsiz numune bırakmak isterim; bu hafta uğrasam uygun olur mu? — MAG Ambalaj, Silivri"
-konu örnekleri: "{FIRMA} için ekmek poşeti numunesi", "Vakumlu etin raf ömrü hakkında", "Kasada poşet bitmesin".
+wa (fırın/atlet): "Merhaba, iyi günler. Silivri'de poşet üretimi yapan MAG Ambalaj olarak {FIRMA} için sıcak ekmeğe dayanıklı, dilerseniz adınız baskılı atlet poşet sunabiliriz. Ebat ve aylık kullanımınızı paylaşmanız halinde numune ve fiyat teklifimizi iletebiliriz. — MAG Ambalaj, Silivri"
+wa (kasap/vakum): "Merhaba, iyi günler. MAG Ambalaj olarak etin tazeliğini daha uzun koruyan vakum poşetleri üretmekteyiz. {FIRMA} için kullandığınız ebatta numune ve fiyat teklifimizi sunabiliriz; uygun zamanınızda ziyaret etmekten memnuniyet duyarız. — MAG Ambalaj, Silivri"
+wa (market/rulo): "Merhaba, iyi günler. Silivri'de rulo poşet üretimi yapan MAG Ambalaj'dan ulaşıyoruz. {FIRMA} için kullandığınız ölçüde numune ve fiyat teklifimizi hazırlayabiliriz. Dönüşünüzü rica ederiz. — MAG Ambalaj, Silivri"
+konu örnekleri: "{FIRMA} için poşet numunesi ve fiyat teklifi", "Vakum poşeti numune ve fiyat teklifi", "Rulo poşet teklifimiz".
 
 SADECE JSON: {"konu":"...","govde":"...","wa":"..."}`, [{ r: "ben", m: JSON.stringify(bilgi) }], { json: true, sicak: 0.9, max: 2500, toplu: true, ucuz: false });
         const doldur = s => X.deanon(String(s || "")).replace(/\{FIRMA\}/g, x.firma).trim();
         let konu = doldur(j.konu).slice(0, 90), govde = doldur(j.govde);
         if (!konu || !govde) throw new Error("boş e-posta");
-        if (x.yetkili && /^merhaba\s*,/i.test(govde)) govde = govde.replace(/^merhaba\s*,/i, "Merhaba " + x.yetkili + ",");
+        if (x.yetkili && /^(merhaba|sayın yetkili)\s*,/i.test(govde)) govde = govde.replace(/^(merhaba|sayın yetkili)\s*,/i, "Sayın " + x.yetkili + ",");
         if (ONAYM) {
           const ou = X.urunOner(x);
           await yaz("ajan/onay/" + x.id, g.tok, { firmaId: x.id, firma: x.firma, sektor: x.sektor || "", urun: ou ? ou.ad : "", to: x.eposta || "", tel: x.telefon || "", yetkili: x.yetkili || "", konu, metin: govde, wa: j.wa ? doldur(j.wa) : (ou ? X.urunMetin(ou, { firma: x.firma, yetkili: x.yetkili || "" }) : ""), tur: h.tur, t: Date.now() });
@@ -762,10 +761,10 @@ SADECE JSON: {"konu":"...","govde":"...","wa":"..."}`, [{ r: "ben", m: JSON.stri
 const escH = t => String(t || "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 function ozelMetin(x, s) {
   const tur = s.turAd.toLocaleLowerCase("tr");
-  const bas = s.logoGercek ? "Logonuzu kullanarak" : "Logonuza ulaşamadığımız için size özel örnek bir logo da çizerek";
-  const rulo = s.rulo && s.rulo.length ? "\n\nRulo poşet de kullanıyorsanız, kendi markamız magpack rulo poşetlerimizin fotoğraflarını da ekledik." : "";
-  const metin = `Merhaba${x.yetkili ? " " + x.yetkili : ""},\n\n${bas} ${x.firma} için örnek bir ${tur} tasarımı hazırladık, görseli ekte bulabilirsiniz. Bu bir ön çalışma: ölçü, renk, yazı ve logo tamamen isteğinize göre değişir${s.logoGercek ? "" : "; kendi logonuz varsa onunla basarız"}.${rulo}\n\nBeğenirseniz ücretsiz numune getirip ebadınıza ve adedinize göre fiyat verelim. Bu hafta uğramamız uygun olur mu?`;
-  const wa = `Merhaba, iyi çalışmalar. ${x.firma} için adınızı basarak örnek bir ${tur} tasarımı hazırladık. Görseli buradan gönderiyorum; beğenirseniz ücretsiz numune getirelim. — MAG Ambalaj, Silivri`;
+  const logoC = s.logoGercek ? "Tasarımda işletmenizin mevcut logosunu kullandık." : "İşletmenizin logosuna ulaşamadığımız için size özel bir logo çalışması da yaptık; mevcut bir logonuz varsa baskı onunla yapılabilir.";
+  const rulo = s.rulo && s.rulo.length ? "\n\nRulo poşet kullanmanız durumunda, kendi markamız magpack rulo poşetlerimizin görsellerini de ekte bulabilirsiniz." : "";
+  const metin = `${x.yetkili ? "Sayın " + x.yetkili : "Sayın Yetkili"},\n\nMAG Ambalaj olarak ${x.firma} için örnek bir ${tur} tasarımı hazırladık; görseli ekte bilgilerinize sunarız. ${logoC} Bu çalışma ön tasarım niteliğindedir; ölçü, renk, yazı ve logo tamamen talebiniz doğrultusunda düzenlenebilir.${rulo}\n\nTasarımı uygun bulmanız halinde, ebat ve aylık kullanım miktarınıza göre numune ve fiyat teklifimizi hazırlayarak tarafınıza sunabiliriz. Uygun olduğunuz bir gün ve saati bildirmeniz halinde ziyaretimizi planlayabiliriz.`;
+  const wa = `Merhaba, iyi günler. MAG Ambalaj olarak ${x.firma} için örnek bir ${tur} tasarımı hazırladık, görselini bilgilerinize sunuyoruz. Uygun bulmanız halinde numune ve fiyat teklifimizi iletebiliriz. — MAG Ambalaj, Silivri`;
   return { konu: `${x.firma} için hazırladığımız poşet tasarımı`.slice(0, 90), metin, wa };
 }
 async function gorselEk(id) {
@@ -822,6 +821,31 @@ if (calis("ozelPoset")) {
     GSON.ozelPoset = { t: Date.now(), metin: n ? `${n} firmaya özel poşet tasarladı (✅ Onay'da)` : h ? "Tasarlanamadı: " + son : "Tasarlanacak yeni firma yok" };
     if (n) not_("🎨", `${n} firma için özel baskılı poşet tasarımı hazır — ✅ Onay ekranında görselleriyle bekliyor`, "ozelPoset");
   }
+}
+
+/* ---------- ✍ Üslup göçü: Onay'da bekleyen eski (gündelik dilli) taslakları kurumsal şablonla yeniden yazar ---------- */
+{
+  const ESKI = /yazıyorum|getireyim|götüreyim|uğrayayım|uğrasam|uğramam|bırakayım|göndereyim|Uygun mu\?|getirip ebadınıza|uğramamız uygun/;
+  const OB = (await okuG("ajan/onay").catch(() => null)) || {};
+  let n = 0;
+  for (const [k, q] of Object.entries(OB)) {
+    if (!q || !ESKI.test(String(q.metin || "") + " " + String(q.wa || ""))) continue;
+    const x = data.find(v => v.id === (q.firmaId || k)) || { firma: q.firma || "", yetkili: q.yetkili || "", id: k };
+    try {
+      if (q.tur === "ozelposet") {
+        const G = await okuG("ajan/gorsel/" + (q.firmaId || k)).catch(() => null); if (!G) continue;
+        const m = ozelMetin(x, { turAd: G.turAd || "Poşet", logoGercek: !!G.logoGercek, rulo: X.arr(G.rulo) });
+        await yaz("ajan/onay/" + k, g.tok, { ...q, konu: m.konu, metin: m.metin, wa: m.wa });
+      } else {
+        const ou = X.urunOner(x) || (X.URUNLER() || []).find(u => u.ad === q.urun); if (!ou) continue;
+        const e = X.urunEposta(ou, { firma: x.firma });
+        let metin = e.govde; if (x.yetkili) metin = metin.replace(/^Sayın Yetkili,/, "Sayın " + x.yetkili + ",");
+        await yaz("ajan/onay/" + k, g.tok, { ...q, konu: e.konu, metin, wa: X.urunMetin(ou, { firma: x.firma, yetkili: x.yetkili || "" }) });
+      }
+      n++;
+    } catch (e) { }
+  }
+  if (n) log("Üslup: " + n + " bekleyen taslak kurumsal dile çevrildi");
 }
 
 /* ---------- 📤 Müdür'ün verdiği e-postalar (programda ✅ Yap denenler) ---------- */

@@ -450,20 +450,20 @@ const urunAcik=(u,S)=>{const l=u.sek.filter(k=>TSEK.some(t=>t.k===k));return l.l
 const urunToggle=(k,S)=>{const u=URUNLER().find(x=>x.k===k);if(!u)return;const l=u.sek.filter(x=>TSEK.some(t=>t.k===x));if(urunAcik(u,S))l.forEach(x=>S.delete(x));else l.forEach(x=>S.add(x))};
 const urunChips=(S,att,dis)=>URUNLER().map(u=>`<button type="button" class="srow ${urunAcik(u,S)?"on":""}" ${att}="${esc(u.k)}" ${dis||""} style="display:inline-flex;width:auto;margin:3px 4px 3px 0;padding:6px 10px"><span>${esc(u.ad)}</span></button>`).join("");
 const URUN_NE={
- rulo:"Market ve manavlara rulo poşet yapıyoruz.",
- atlet:"Atlet (hışır) poşet yapıyoruz; istenirse üzerine işletmenin adı basılır.",
- magaza:"Kulplu mağaza poşeti yapıyoruz; istenirse üzerine işletmenin adı basılır.",
- torba:"Düz, çöp ve baskılı torba yapıyoruz.",
- banti:"Bantlı (yapışkanlı) şeffaf poşet yapıyoruz.",
- palet:"Palet streç film üretiyoruz.",
- gida_strec:"Gıdaya uygun streç film üretiyoruz.",
- vakum:"Vakum poşeti de yapıyoruz, istenen ebatta."};
+ rulo:"Market, manav ve şarküteri reyonları için rulo poşet üretimi yapmaktayız.",
+ atlet:"Atlet (hışır) poşet üretimi yapmakta olup talep halinde işletmenizin adını ve logosunu baskılı olarak uygulayabilmekteyiz.",
+ magaza:"Kulplu mağaza poşeti üretimi yapmakta olup talep halinde işletmenizin adını ve logosunu baskılı olarak uygulayabilmekteyiz.",
+ torba:"Düz, baskılı ve çöp torbası üretimi yapmaktayız.",
+ banti:"Yapışkan bantlı şeffaf poşet üretimi yapmaktayız.",
+ palet:"Palet streç film üretimi yapmaktayız.",
+ gida_strec:"Gıdaya uygun streç film üretimi yapmaktayız.",
+ vakum:"İstenen ebatlarda vakum poşeti üretimi yapmaktayız."};
 const URUN_SORU={rulo:"ebadını",atlet:"ebadını",magaza:"ebadını",torba:"ebadını",banti:"ebadını",palet:"genişlik ve gramajını",gida_strec:"genişlik ve metrajını",vakum:"ebadını"};
 const URUN_MSJ={};
-const _msj=(k,firma)=>"Merhaba, iyi çalışmalar. Silivri'deki MAG Ambalaj'dan yazıyorum, poşet üretiyoruz. "+(URUN_NE[k]||"")+" Şu an kullandığınız ürünün "+(URUN_SORU[k]||"ebadını")+" söylerseniz aynısından numune ve fiyat götüreyim, elinizdekiyle kıyaslarsınız. Uygun mu?";
+const _msj=(k,firma)=>"Merhaba, iyi günler. Silivri'de poşet ve ambalaj üretimi yapan MAG Ambalaj'dan ulaşıyoruz. "+(URUN_NE[k]||"")+" Kullandığınız ürünün "+(URUN_SORU[k]||"ebadını")+" paylaşmanız halinde, aynı özelliklerde numune ve fiyat teklifimizi tarafınıza iletebiliriz. Uygun olduğunuz bir zamanda sizi ziyaret etmekten memnuniyet duyarız.";
 function urunEposta(u,x){const k=u.k,ne=URUN_NE[k]||"",f=x.firma||"";
- return{konu:f+" için "+(k==="palet"||k==="gida_strec"?"streç":"poşet")+" numunesi ve fiyat",
- govde:"Merhaba,\n\nSilivri'deki MAG Ambalaj'dan yazıyorum; poşet üretiyoruz. "+ne+"\n\nŞu an kullandığınız ürünün "+(URUN_SORU[k]||"ebadını")+" ve yaklaşık aylık kullanımını söylerseniz, aynısından numune ve net fiyat hazırlayıp getireyim. Elinizdekiyle kıyaslarsınız; beğenmezseniz hiçbir yükümlülük yok.\n\nBu hafta uğramam uygun olur mu?"}}
+ return{konu:f+" için "+(k==="palet"||k==="gida_strec"?"streç film":"poşet")+" numunesi ve fiyat teklifi",
+ govde:"Sayın Yetkili,\n\nSilivri'de poşet ve ambalaj üretimi yapan MAG Ambalaj olarak sizinle iletişime geçmek istedik. "+ne+"\n\nKullandığınız ürünün "+(URUN_SORU[k]||"ebadını")+" ve yaklaşık aylık kullanım miktarınızı paylaşmanız halinde, aynı özelliklerde numune ve net fiyat teklifimizi hazırlayarak tarafınıza sunabiliriz. Mevcut ürününüzle karşılaştırmanızı herhangi bir yükümlülük olmaksızın yapabilirsiniz.\n\nUygun olduğunuz bir gün ve saati bildirmeniz halinde ziyaretimizi planlayabiliriz."}}
 
 const URUN_IPUCU={
  rulo:"manav/market/kasap tezgâhında poşet sürekli ve hızlı tükenir; rulo poşet kolay kullanım ve düşük fire sağlar; peşin alımda uygun fiyat",
@@ -477,7 +477,7 @@ const URUN_IPUCU={
 const URUN_OTO={kasap:"vakum",kuruyemis:"vakum",sarkuteri:"vakum",balik:"vakum",aktar:"vakum",durum:"torba",pide:"torba",restoran:"gida_strec",kafe:"gida_strec",otel:"gida_strec",firin:"atlet",pastane:"atlet",depo:"palet",fabrika:"palet",toptan:"palet",tarim:"palet",atolye:"torba",temizleme:"torba",giyim:"magaza",ayakkabi:"magaza",kozmetik:"magaza",kirtasiye:"magaza",hediye:"magaza",kuyumcu:"banti",elektronik:"magaza",mobilya:"magaza",matbaa:"banti"};
 function urunAdOner(ad){const n=String(ad||"").replace(/İ/g,"i").replace(/I/g,"ı").toLowerCase();const k=/kasap|kasabı|et ürün|şarküteri|sarkuteri|peynir|kuruyemiş|kuruyemis|kuru yemiş|balık|balik|baharat|aktar/.test(n)?"vakum":/fırın|firin|ekmek|unlu mam/.test(n)?"atlet":/manav|sebze|meyve/.test(n)?"rulo":null;return k?URUNLER().find(u=>u.k===k)||null:null}
 function urunOner(x){x=x||{};const ao=urunAdOner(x.firma||x.ad);if(ao)return ao;const t=TSEK.find(t=>t.k===(x.sek||x.sektor)||t.ad===(x.sektor||x.sek));if(!t)return null;const k=URUN_OTO[t.k];const u=URUNLER().find(u=>u.k===k)||URUNLER().find(u=>u.sek.includes(t.k));return u||null}
-const urunMetin=(u,x)=>fillT(_msj(u.k,x.firma)||("Merhaba {yetkili}, MAG Ambalaj'dan yazıyorum. {firma} için "+u.ad.toLowerCase()+" ihtiyacınızda kendi üretimimizle uygun fiyat sunuyoruz. Fiyat ve numune iletebilir miyim?"),x);
+const urunMetin=(u,x)=>fillT(_msj(u.k,x.firma)||("Merhaba {yetkili}, Silivri'de poşet ve ambalaj üretimi yapan MAG Ambalaj'dan ulaşıyoruz. {firma} için "+u.ad.toLowerCase()+" ihtiyacınıza yönelik numune ve fiyat teklifimizi iletebiliriz. Uygun görmeniz halinde dönüşünüzü rica ederiz."),x);
 const SEK=[...new Set([...TSEK.map(s=>s.ad),"Dürümcü/Restoran","Tekstil/Konfeksiyon","Mağaza","Diğer"])];
 const ESKI_SEK={"Market":"Market / Süpermarket","Depo/Lojistik":"Depo / Lojistik / Kargo","Fırın/Pastane":"Fırın / Ekmek","Kafe":"Kafe / Kahveci","Kuruyemiş/Şarküteri":"Kuruyemiş","Büfe/Tekel":"Büfe / Tekel / Gazeteci","Hırdavat":"Hırdavat / Nalbur / Yapı"};
 const fixSek=x=>{if(x&&ESKI_SEK[x.sektor])x.sektor=ESKI_SEK[x.sektor];return x};
@@ -555,10 +555,10 @@ const localSave=()=>{if(!ls.set("mag_leads",JSON.stringify(data)))alert("Tarayı
 
 /* ---------- ayarlar ---------- */
 const DEFAYAR={firma:{ad:"MAG AMBALAJ",tel:"",ep:"",web:"",adr:"",alt:"Bu teklif 15 gün geçerlidir.",logo:""},hedef:{gorusme:40,musteri:4,teklif:0},uyku:60,
- sablon:[{ad:"Tanışma",metin:"Merhaba {yetkili}, MAG Ambalaj'dan yazıyorum. {firma} için poşet ve ambalaj ihtiyaçlarınızda kendi üretimimizle uygun fiyat sunuyoruz. Size kısa bilgi ve fiyat iletebilir miyim?"},
- {ad:"Teklif takibi",metin:"Merhaba {yetkili}, {firma} için ilettiğimiz teklifle ilgili sorunuz var mı? Yardımcı olmaktan memnuniyet duyarız. MAG Ambalaj"},
- {ad:"Teşekkür",metin:"Merhaba {yetkili}, siparişiniz için teşekkür ederiz. Her türlü ambalaj ihtiyacınızda buradayız. MAG Ambalaj"}]};
-const mergeAyar=a=>{a=a||{};return{...a,firma:{...DEFAYAR.firma,...(a.firma||{})},hedef:{...DEFAYAR.hedef,...(a.hedef||{})},uyku:+a.uyku||DEFAYAR.uyku,sablon:a.sablon?arr(a.sablon):clean(DEFAYAR.sablon)}};
+ sablon:[{ad:"Tanışma",metin:"Merhaba {yetkili}, Silivri'de poşet ve ambalaj üretimi yapan MAG Ambalaj'dan ulaşıyoruz. {firma} için poşet ve ambalaj ihtiyaçlarınıza yönelik ürün bilgisi ve fiyat teklifimizi iletebiliriz. Uygun görmeniz halinde dönüşünüzü rica ederiz."},
+ {ad:"Teklif takibi",metin:"Merhaba {yetkili}, {firma} için iletmiş olduğumuz teklifle ilgili değerlendirmenizi öğrenmek isteriz. Her türlü sorunuz için yardımcı olmaktan memnuniyet duyarız. MAG Ambalaj"},
+ {ad:"Teşekkür",metin:"Merhaba {yetkili}, siparişiniz için teşekkür ederiz. Ambalaj ihtiyaçlarınızda her zaman hizmetinizdeyiz. MAG Ambalaj"}]};
+const mergeAyar=a=>{a=a||{};if(Array.isArray(a.sablon)&&a.sablon.some(t=>t&&/yazıyorum|iletebilir miyim\?|buradayız/.test(t.metin||"")))a={...a,sablon:clean(DEFAYAR.sablon)};return{...a,firma:{...DEFAYAR.firma,...(a.firma||{})},hedef:{...DEFAYAR.hedef,...(a.hedef||{})},uyku:+a.uyku||DEFAYAR.uyku,sablon:a.sablon?arr(a.sablon):clean(DEFAYAR.sablon)}};
 const normGeo=v=>{v=String(v||"").trim();const m=v.match(/apiKey=([A-Za-z0-9_-]+)/i);return m?m[1]:v.replace(/\s/g,"")};
 const okGoogle=v=>/^AIza[0-9A-Za-z_-]{30,}$/.test(String(v||"").trim());
 let ayar=mergeAyar(lsJ("mag_ayar",null));if(ayar.geoKey)ayar.geoKey=normGeo(ayar.geoKey);if(ayar.googleKey&&!okGoogle(ayar.googleKey))ayar.googleKey="";
@@ -2310,7 +2310,7 @@ function ajCapraz(){const out=[],mus=data.filter(x=>x.durum==="Müşteri"&&!x.ar
   const u=katalog.find(k=>k.id===en[0]);if(!u)return;let top=0,n=0;
   es.forEach(y=>arr(y.siparis).filter(sipAktif).forEach(o=>arr(toDoc(o).kalemler).forEach(k=>{if(k.urunId===u.id||k.urun===u.ad){top+=(+k.mik||0)*(+k.fiyat||0);n++}})));
   out.push({ag:"capraz",id:x.id,sev:"bilgi",bas:`${x.firma} • ${u.ad} da alabilir`,det:`Aynı sektördeki ${es.length} müşterinin ${en[1]} tanesi bunu da alıyor; bu firma hiç almadı.${n?" Emsal sipariş ≈ "+TL(top/n)+".":""}`,etki:n?top/n:0,
-   msg:`${selam(x)} ${x.sektor?x.sektor+" müşterilerimizin":"Müşterilerimizin"} çoğu bizden ${u.ad} da alıyor. Bir sonraki siparişinize birlikte ekleyelim mi? İsterseniz numune de getirelim. ${imza()}`,
+   msg:`${selam(x)} ${x.sektor?x.sektor+" sektöründeki müşterilerimizin":"Müşterilerimizin"} önemli bir kısmı ${u.ad} ihtiyacını da firmamızdan karşılamaktadır. Uygun görmeniz halinde bir sonraki siparişinize ekleyebilir, dilerseniz numunesini de iletebiliriz. ${imza()}`,
    act:[{a:"sip",id:x.id,lb:"+ Sipariş"},{a:"tek",id:x.id,lb:"+ Teklif"}]})});
  return out}
 
@@ -2746,7 +2746,7 @@ function kampanyaAc(ids){kIds=ids.slice();if(!aiKey()){alert("Yapay zekâ bağl�
 async function kampanyaYaz(){const l=kIds.map(i=>data.find(v=>v.id===i)).filter(Boolean);if(!l.length)return;$("kS").innerHTML=`👔 yazıyor… <span class="aiSure"></span>`;$("kV").innerHTML="";
  const sek={},dur={};l.forEach(x=>{sek[x.sektor||"?"]=(sek[x.sektor||"?"]||0)+1;dur[x.durum]=(dur[x.durum]||0)+1});
  try{const j=aiJson(await aiSor(`MAG AMBALAJ (Silivri, plastik poşet üreticisi: atlet, rulo manav, kasap/dürüm poşeti, baskılı/baskısız torba) için toplu WhatsApp kampanya mesajı yaz.
-- 3 farklı üslupta (kısa-net, samimi-esnaf, profesyonel) mesaj; her biri 2-4 cümle, en fazla 1 emoji.
+- 3 farklı üslupta (kısa-net, nazik-kurumsal, resmî) mesaj; her biri 2-4 cümle, emoji yok; dil kurumsal ve saygılı ("biz" dili, "-ebiliriz / memnuniyet duyarız"), gündelik/tekil kalıplar ("getireyim, uğrayayım") yok.
 - Mesaj "Merhaba {yetkili}," ile başlasın; firma adı gerekirse {firma} yaz (program her firmaya göre doldurur). Başka yer tutucu kullanma.
 - Sonunda "MAG AMBALAJ" imzası ve kısa bir soru. Uydurma fiyat/indirim yazma; sadece verilen eklemeyi kullan.
 - Ticari ileti: sona kısa "Bu tür mesaj istemiyorsanız 'İPTAL' yazmanız yeterli." ekle.
