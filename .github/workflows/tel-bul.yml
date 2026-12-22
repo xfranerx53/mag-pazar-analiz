@@ -1,0 +1,29 @@
+# MAG Pazar — 📞 Telefonu olmayan adaylara Google Haritalar'dan telefon bul (ücretsiz kota içinde, en çok SINIR kayıt)
+name: Telefon bul
+on:
+  workflow_dispatch:
+    inputs:
+      sinir:
+        description: "En çok kaç kayıt aransın"
+        default: "60"
+permissions:
+  contents: read
+concurrency:
+  group: tel-bul
+jobs:
+  bul:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Paketler
+        run: npm install --no-save --no-audit --no-fund sharp@0.33 opentype.js@1
+      - name: Telefon bul
+        run: node .github/tel-bul.mjs
+        env:
+          SINIR: ${{ github.event.inputs.sinir }}
+          FB_EMAIL: ${{ secrets.FB_EMAIL }}
+          FB_PASSWORD: ${{ secrets.FB_PASSWORD }}
