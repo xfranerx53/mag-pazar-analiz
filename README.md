@@ -290,3 +290,9 @@ GitHub → depo → Add file → Upload files → değişen dosyaları sürükle
 - **Deneme aracı:** Actions → "Özel poşet tasarımı" (varyant `cf` = normal akış, `goster` + kayıt no = kayıttaki görseli özel depoya yazar). Sonuçlar `mag-yonetim/tasarim-test/`.
 - **Ücretsiz sınırlar:** Gemini görsel modelleri bu anahtarda ücretsiz değil (kota 0) → kullanılmıyor. Cloudflare anahtarına (id 20411d…) Workers AI izni eklendi; günlük 10.000 nöron ≈ çok sayıda ikon. Gemini Google Arama kotası dolunca web araştırması o turda atlanır.
 - **Zincir koruması:** zincir marketlere (ZINCIR listesi; Anpagross vb. eklendi) tasarım/mesaj yapılmaz.
+
+## v27 — 📞 Telefon bulucu (22 Aralık 2026)
+- Sorun: taramayla bulunan "Yeni" adayların neredeyse hiçbirinde telefon/e-posta yok (OSM verisi) → mesajla ulaşılamıyor.
+- `.github/tel-bul.mjs` + workflow **Telefon bul** (her gün 11:23, ya da elle): telefonu olmayan Yeni / İletişim kuruldu / İlgileniyor kayıtlarını arar; `telefon`, `web`, `gUrl`, `gPuan`, `adres` (boşsa) yazar, `telDenendi` ile tekrar aramaz, kalıcı kapananları `kapandi:true` işaretler. Sonuç sayıları `ajan/telBul`.
+- Kaynak: `ayar.googleKey` varsa Google Haritalar (Places, ücretsiz kota); yoksa Gemini + Google Arama (ücretsiz kota, günde az). **Google Haritalar anahtarı girilince asıl verim gelir.**
+- Saha ziyaret listesi ve broşür üreticisi özel depoda: `mag-yonetim/saha/`.

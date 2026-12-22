@@ -1,6 +1,8 @@
 # MAG Pazar — 📞 Telefonu olmayan adaylara Google Haritalar'dan telefon bul (ücretsiz kota içinde, en çok SINIR kayıt)
 name: Telefon bul
 on:
+  schedule:
+    - cron: "23 8 * * *"   # 11:23 TR — Gemini arama kotası yenilendikten sonra
   workflow_dispatch:
     inputs:
       sinir:
@@ -24,7 +26,7 @@ jobs:
       - name: Telefon bul
         run: node .github/tel-bul.mjs
         env:
-          SINIR: ${{ github.event.inputs.sinir }}
+          SINIR: ${{ github.event.inputs.sinir || '20' }}
           FB_EMAIL: ${{ secrets.FB_EMAIL }}
           FB_PASSWORD: ${{ secrets.FB_PASSWORD }}
           GEMINI_KEY: ${{ secrets.GEMINI_KEY }}
