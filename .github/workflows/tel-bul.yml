@@ -27,3 +27,4 @@ jobs:
           SINIR: ${{ github.event.inputs.sinir }}
           FB_EMAIL: ${{ secrets.FB_EMAIL }}
           FB_PASSWORD: ${{ secrets.FB_PASSWORD }}
+          GEMINI_KEY: ${{ secrets.GEMINI_KEY }}

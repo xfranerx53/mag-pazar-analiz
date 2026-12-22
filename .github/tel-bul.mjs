@@ -10,7 +10,9 @@ const r0 = await fetch("https://identitytoolkit.googleapis.com/v1/accounts:signI
 const j0 = await r0.json(); if (!r0.ok) throw new Error("Firebase girişi: " + (j0.error && j0.error.message));
 const tok = j0.idToken, U = p => DB + "/mag_pazar/" + p + ".json?auth=" + encodeURIComponent(tok);
 const ayar = await (await fetch(U("ayar"))).json() || {};
-if (!ayar.googleKey) { console.log("Google anahtarı yok; ayar alanı:", Object.keys(ayar).length, ayar.error ? "okuma izni yok" : ""); process.exit(1); }
+const GK = String(ayar.googleKey || ""), AK = String(ayar.aiKey || env("GEMINI_KEY") || "");
+if (!GK && !AK) { console.log("Ne Google Haritalar ne yapay zekâ anahtarı var"); process.exit(1); }
+console.log("Kaynak:", GK ? "Google Haritalar" : "Gemini + Google Arama (yedek)");
 const leads = await (await fetch(U("leads"))).json() || {};
 const SINIR = +env("SINIR") || 60, DURUM = new Set(["Yeni", "İletişim kuruldu", "İlgileniyor"]);
 const liste = Object.entries(leads).filter(([, x]) => x && DURUM.has(x.durum) && !x.telefon && !x.telDenendi && x.konum).slice(0, SINIR);
@@ -19,7 +21,8 @@ for (const [id, x] of liste) {
   say.aranan++;
   const yama = { telDenendi: Date.now() };
   try {
-    const g = await P.googleBilgi(ayar.googleKey, x, { foto: 0 });
+    let g = GK ? await P.googleBilgi(GK, x, { foto: 0 }) : null;
+    if (!GK) { const w = await P.webArastir(AK, x); g = w && w.eminlik !== "dusuk" && (w.tel || w.web) ? { tel: w.tel, web: w.web, kaynak: "web" } : { bulunamadi: true }; }
     if (!g || g.bulunamadi) say.yok++;
     else {
       if (g.tel) { yama.telefon = P.telBicim(g.tel); say.tel++; }
