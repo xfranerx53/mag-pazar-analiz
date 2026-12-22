@@ -10,7 +10,7 @@ const r0 = await fetch("https://identitytoolkit.googleapis.com/v1/accounts:signI
 const j0 = await r0.json(); if (!r0.ok) throw new Error("Firebase girişi: " + (j0.error && j0.error.message));
 const tok = j0.idToken, U = p => DB + "/mag_pazar/" + p + ".json?auth=" + encodeURIComponent(tok);
 const ayar = await (await fetch(U("ayar"))).json() || {};
-if (!ayar.googleKey) { console.log("Google anahtarı yok"); process.exit(1); }
+if (!ayar.googleKey) { console.log("Google anahtarı yok; ayar alanı:", Object.keys(ayar).length, ayar.error ? "okuma izni yok" : ""); process.exit(1); }
 const leads = await (await fetch(U("leads"))).json() || {};
 const SINIR = +env("SINIR") || 60, DURUM = new Set(["Yeni", "İletişim kuruldu", "İlgileniyor"]);
 const liste = Object.entries(leads).filter(([, x]) => x && DURUM.has(x.durum) && !x.telefon && !x.telDenendi && x.konum).slice(0, SINIR);
