@@ -2601,7 +2601,7 @@ const u8b64=s=>{s=String(s).replace(/-/g,"+").replace(/_/g,"/");s+="===".slice((
 let kur={kural:null,abone:null,ozel:null,test:""};
 async function kurKontrol(){
  if(root){try{await root.child("ajan/rapor/son").once("value");kur.kural=true;geceOkundu=0;geceYukle()}catch(e){kur.kural=false}}else kur.kural=null;
- try{const r=await navigator.serviceWorker.ready;const s=await r.pushManager.getSubscription();kur.abone=!!s&&Notification.permission==="granted"}catch(e){kur.abone=false}
+ try{const r=await Promise.race([navigator.serviceWorker.ready,new Promise((_,x)=>setTimeout(()=>x(new Error("zaman aşımı")),2500))]);const s=await r.pushManager.getSubscription();kur.abone=!!s&&Notification.permission==="granted"}catch(e){kur.abone=false}
  if(tab==="ajan")renderAjan()}
 function ajanHesabi(){return Object.entries(users).find(([,u])=>/ajan/i.test((u.ad||"")+" "+(u.email||"")))}
 function kurulumHtml(){const ok=v=>v===true?"✅":v===false?"❌":"⚪",adm=isAdmin(),ah=ajanHesabi(),bulut=!!root;
@@ -2610,7 +2610,7 @@ function kurulumHtml(){const ok=v=>v===true?"✅":v===false?"❌":"⚪",adm=isAd
  h+=adim(1,!!aiKey(),"🧠 Yapay zekâ anahtarı (Google Gemini)",`<div class="mu">1) <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a> sayfasını aç, Google hesabınla gir.<br>2) <b>Create API key</b> → anahtarı kopyala (<b>AQ.</b> ile başlar; eski anahtarlar AIza…).<br>3) Buraya yapıştır → <b>Kaydet ve dene</b>.</div>
   <div class="row"><input id="kurAi" placeholder="AQ.…" value="${esc(aiKey())}" style="flex:1" autocomplete="off"><button class="p" data-a="kurai">Kaydet ve dene</button></div><div class="mu" id="kurAiT">${esc(kur.test||(aiKey()?"Kayıtlı. Model: "+(ls.get("mag_aison")||"henüz denenmedi"):""))}</div>${aiKey()?`<div class="row"><button data-a="kurhiz">🩺 Hız testi (en hızlı modeli seç)</button><span class="mu aiSure"></span></div>${kur.hiz?`<div class="ajai">${kur.hiz}</div>`:""}`:""}
   <div class="mu">ℹ Ücretsiz katmanda Google gönderilen içeriği kendi ürünlerini geliştirmek için kullanabiliyor. Bu yüzden program firma adlarını kodlar (F12), telefon/e-posta/adres/kişi adı göndermez; tutarlar ve sektör gider.</div>`);
- h+=adim(2,bulut?kur.kural:null,"🔐 Bulut kuralını güncelle",bulut?`<div class="mu">Ajanların sabah raporu ve bildirim kaydı için kural güncellenmeli (bir kerelik).<br>1) ☁ (sağ üst) → <b>Kuralı kopyala</b><br>2) <a href="https://console.firebase.google.com/project/mag-pazar/database/mag-pazar-default-rtdb/rules" target="_blank" rel="noopener">Firebase → Realtime Database → Rules</a> → hepsini sil, yapıştır → <b>Publish</b><br>3) Buraya dön → <b>Kontrol et</b></div><div class="row"><button data-a="kurkural">☁ Kuralı kopyala</button><button data-a="kurkon">Kontrol et</button></div>`:`<div class="mu">Önce ☁ ile buluta giriş yap (sağ üst).</div>`);
+ h+=adim(2,bulut?kur.kural:null,"🔐 Bulut kuralını güncelle",bulut?`<div class="mu">Ajanların raporu, bildirimler ve 🚗 sürücü bağlantısı için kural güncel olmalı (yeni sürümde değişirse bir kez yenilenir).<br>1) ☁ (sağ üst) → <b>Kuralı kopyala</b><br>2) <a href="https://console.firebase.google.com/project/mag-pazar/database/mag-pazar-default-rtdb/rules" target="_blank" rel="noopener">Firebase → Realtime Database → Rules</a> → hepsini sil, yapıştır → <b>Publish</b><br>3) Buraya dön → <b>Kontrol et</b></div><div class="row"><button data-a="kurkural">☁ Kuralı kopyala</button><button data-a="kurkon">Kontrol et</button></div>`:`<div class="mu">Önce ☁ ile buluta giriş yap (sağ üst).</div>`);
  h+=adim(3,bulut?!!(ah&&ah[1].rol==="admin"):null,"🤖 Gece ajanının hesabı",`<div class="mu">Gece çalışan ajan buluttaki kayıtları okumak için kendi hesabını kullanır. Hesabı ajan ilk çalıştığında <b>kendisi açar</b> ("🤖 Ajan" adıyla, Onay bekliyor olarak düşer).<br>Sen sadece: Diğer → 🛡 Yönetim → "🤖 Ajan" → rolü <b>Yönetici</b> yap.</div>${ah?`<div class="mu">Bulundu: <b>${esc(ah[1].ad||ah[1].email)}</b> — rol: <b>${esc(ROLN[ah[1].rol]||ah[1].rol)}</b></div>`:`<div class="mu">Henüz yok (5. adımdaki ilk çalıştırmadan sonra görünür).</div>`}<div class="row">${adm?`<button data-a="ajgo" data-id="yonetim">🛡 Yönetim</button>`:""}</div>`);
  h+=adim(4,!!ayar.vapidPub,"🔔 Bildirim anahtarı (bir kerelik)",adm?`<div class="mu">Telefonuna "sabah raporu hazır" bildirimi gelmesi için anahtar çifti üretilir. Tek düğme: ikisi de programa (gizlisi yalnızca yöneticilerin görebileceği yere) kaydedilir; GitHub'a bir şey eklemen gerekmez.</div>
   ${kur.ozel?`<div class="mu"><b>Gizli anahtar</b> (bir kez gösterilir — kopyala, GitHub'a yapıştır):</div><div class="row"><input readonly id="kurPriv" value="${esc(kur.ozel)}" style="flex:1"><button data-a="kurkop">📋 Kopyala</button></div>`:""}
@@ -2895,7 +2895,7 @@ card=function(x,ck){const od=x.sonraki&&x.sonraki<=today(),wa=waNum(x.telefon)&&
 let listeN=60;
 
 /* --- 🛠 Kurulum: kural yazma kontrolü + 7. adım otonom ajan ayarları --- */
-{const _k=kurKontrol;kurKontrol=async function(){await _k();if(root&&isAdmin()){try{await root.child("ajan/durum/kontrol").set(Date.now());await root.child("ajan/durum/kontrol").remove()}catch(e){kur.kural=false}if(tab==="ajan")renderAjan()}}}
+{const _k=kurKontrol;kurKontrol=async function(){await _k();if(root&&isAdmin()){try{await root.child("ajan/durum/kontrol").set(Date.now());await root.child("ajan/durum/kontrol").remove();await root.child("surucu").limitToFirst(1).once("value");ZY.kural=true}catch(e){kur.kural=false}if(tab==="ajan")renderAjan()}}}
 const SEKV=()=>TSEK.filter(s=>tuk(s.k)>=20).map(s=>s.k);
 function otonomHtml(){const O=Object.assign({tarama:true,yaricap:10,yaricapMax:30,gunlukAday:15,taslakSayisi:12,eposta:"deneme",gunlukEposta:20},ayar.otonom||{}),adm=isAdmin();
  const sek=arr(O.sektorler).length?O.sektorler:SEKV();
@@ -4305,7 +4305,7 @@ let ZS=null; // sürücü sayfasında: {tok,ad,d,sonuc,sira}
 const zyGunAd=g=>{const d=new Date(g+"T12:00:00"),f=Math.round((d-new Date(today()+"T12:00:00"))/864e5);return({"0":"Bugün","1":"Yarın","-1":"Dün"}[f]||"")+(Math.abs(f)<2?" • ":"")+d.getDate()+" "+AYK[d.getMonth()]+" "+GUNK[d.getDay()]};
 const zyIds=g=>arr((ZY.L[g]||{}).ids),zyList=g=>zyIds(g).map(i=>data.find(x=>x.id===i)).filter(Boolean);
 async function zyYukle(zorla){if(!root||!isAdmin()||(!zorla&&Date.now()-ZY.t<60e3))return;ZY.t=Date.now();
- try{ZY.L=(await root.child("ajan/ziyaret").orderByKey().startAt(plus(-14)).once("value")).val()||{};await zySonucAl()}catch(e){console.warn("ziyaret",e)}
+ try{ZY.L=(await root.child("ajan/ziyaret").orderByKey().startAt(plus(-14)).once("value")).val()||{};try{await zySonucAl();ZY.kural=true}catch(e){if(/permission|denied/i.test(e.message+e.code))ZY.kural=false}}catch(e){console.warn("ziyaret",e)}
  if(tab==="ziyaret")renderZiyaret();else if(tab==="akis")renderAkis()}
 async function zyYaz(g,ids,ek){const o=ZY.L[g]={...(ZY.L[g]||{}),t:Date.now(),kim:me.ad||"",ids:[...new Set(ids)],...(ek||{})};
  if(root)try{await root.child("ajan/ziyaret/"+g).set(clean(o))}catch(e){tost("⚠ Liste buluta yazılamadı: "+e.message,5000)}
@@ -4415,7 +4415,7 @@ async function zyLinkYaz(g){const o=ZY.L[g]=ZY.L[g]||{},tok=o.tok||rastTok(22),F
  await root.child("surucu/"+tok).set(clean({gun:g,bitis:new Date(g+"T23:59:00").getTime()+2*864e5,firma:{ad:F.ad||"MAG AMBALAJ",tel:F.tel||""},urunler:zyUrunAd(),fiyat:fkListe().map(fkYaz),kdv:(ayar.fiyatKart||{}).kdv||"haric",duraklar:zyList(g).map(zyDurak),t:Date.now()}));
  if(o.tok!==tok){o.tok=tok;await root.child("ajan/ziyaret/"+g+"/tok").set(tok)}return tok}
 async function zyLinkAc(g){if(!root||!isAdmin()){alert("Önce giriş yap.");return}if(!zyList(g).length)return;let tok;
- try{tok=await zyLinkYaz(g)}catch(e){alert("Bağlantı hazırlanamadı: "+e.message);return}
+ try{tok=await zyLinkYaz(g)}catch(e){if(/permission|denied/i.test(e.message+e.code)){ZY.kural=false;if(confirm("Sürücü bağlantısı için bulut kuralının bir kez güncellenmesi gerekiyor.\n\nKurulum → 2. adım açılsın mı? (O zamana kadar listeyi 🖨 yazdırabilir ya da 🗺 rotayı paylaşabilirsin.)"))A.akkur()}else alert("Bağlantı hazırlanamadı: "+e.message);return}
  const u=location.origin+location.pathname+"?ziyaret="+tok,m=`🚗 ${zyGunAd(g).replace(/^.* • /,"")} ziyaret listesi (${zyList(g).length} durak). Şifre istemez; her durakta sonuca dokun: ${u}`;renderZiyaret();
  $("slB").innerHTML=`<p class="mu">Bu bağlantı yalnız ${esc(zyGunAd(g))} listesini gösterir, 2 gün sonra kendiliğinden kapanır. Sürücü girdikçe sonuçlar kayıtlarına işlenir.</p><input readonly value="${esc(u)}" onclick="this.select()"><div class="row"><a class="btn p2" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(m)}">💬 WhatsApp'tan gönder</a><button type="button" data-a="kopyala" data-id="${esc(m)}">📋 Kopyala</button><a class="btn" target="_blank" rel="noopener" href="${esc(u)}">👁 Aç, gör</a></div>`;$("slT").textContent="🔗 Sürücü bağlantısı";dlgL.showModal()}
 A.kopyala=t=>navigator.clipboard.writeText(t).then(()=>tost("📋 Kopyalandı"),()=>prompt("Kopyala:",t));
@@ -4543,6 +4543,7 @@ function bekListe(){const B=[],K=ayar.fiyatKart||{};
  const tl=Object.values(window.__talep||{}).filter(t=>t&&!t.islendi).length;if(tl)B.push({ik:"📥",b:tl+" sipariş / fiyat isteği geldi",m:"Web sitesi, müşteri bağlantısı, e-posta ya da ziyaretten.",bt:"Aç",go:"siparis"});
  const gc=lateOrders().length;if(gc)B.push({ik:"🚚",b:gc+" siparişin teslimi gecikti",m:"Teslim edildiyse durumunu değiştir.",bt:"Aç",go:"siparis"});
  const dp=dupGroups().length;if(dp&&isAdmin())B.push({ik:"🔗",b:dp+" firma iki kez kayıtlı olabilir",m:"Birleştir ya da ayrı şube de.",bt:"Bak",go:"arac"});
+ if(ZY.kural===false)B.push({ik:"🔐",b:"Bulut kuralını bir kez güncelle",m:"Sürücü bağlantısı bunu bekliyor; Kurulum → 2. adım.",bt:"Kurulum",a:"akkur"});
  if(SONC&&SONC.ok===false)B.push({ik:"⚠",b:"Ajanın son çalışması yarım kaldı",m:String(SONC.mesaj||"").slice(0,140),bt:"Kurulum",a:"akkur"});
  return B}
 const hatirL=()=>{const t=today(),y=addDays(t,1);return Object.entries((typeof OF!=="undefined"&&OF.takvim)||{}).filter(([,h])=>h&&!h.bitti&&h.tarih<=y).sort((a,b)=>(a[1].tarih+a[1].saat).localeCompare(b[1].tarih+b[1].saat))};
