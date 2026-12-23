@@ -292,6 +292,7 @@ GitHub → depo → Add file → Upload files → değişen dosyaları sürükle
 - **Zincir koruması:** zincir marketlere (ZINCIR listesi; Anpagross vb. eklendi) tasarım/mesaj yapılmaz.
 
 ## v27 — 📞 Telefon bulucu (22 Aralık 2026)
+> v29 ile kaldırıldı: telefon artık kendi işletme verimizden geliyor (📇 İletişim bilgisini tamamla görevi). Aşağısı yalnız tarihçe.
 - Sorun: taramayla bulunan "Yeni" adayların neredeyse hiçbirinde telefon/e-posta yok (OSM verisi) → mesajla ulaşılamıyor.
 - `.github/tel-bul.mjs` + workflow **Telefon bul** (her gün 11:23, ya da elle): telefonu olmayan Yeni / İletişim kuruldu / İlgileniyor kayıtlarını arar; `telefon`, `web`, `gUrl`, `gPuan`, `adres` (boşsa) yazar, `telDenendi` ile tekrar aramaz, kalıcı kapananları `kapandi:true` işaretler. Sonuç sayıları `ajan/telBul`.
 - Kaynak: `ayar.googleKey` varsa Google Haritalar (Places, ücretsiz kota); yoksa Gemini + Google Arama (ücretsiz kota, günde az). **Google Haritalar anahtarı girilince asıl verim gelir.**
@@ -308,3 +309,18 @@ GitHub → depo → Add file → Upload files → değişen dosyaları sürükle
 - **Mobil tablolar:** Ürünler tablosu telefonda kart görünümü.
 - **Ajan:** Sabah bildirimi "mesaj hazır" ise uygulamayı doğrudan ✅ Onay'da açar (`?git=onay`).
 - **Hâlâ senin kararın:** Google Cloud faturalandırma hesabı (kart girişi sende) → ardından Places anahtarı + bütçe uyarısı + günlük kota; e-posta modu "deneme" kalır, sen onaylamadan firmalara hiçbir şey gitmez.
+
+## v29 — Satışa çıkan program (23 Aralık 2026)
+**Neden:** Adayların telefonu yoktu, Onay'daki mesajlar gönderilemiyordu; sahaya çıkmak için kâğıt liste gerekiyordu; fiyat hiçbir yerde hazır değildi.
+- **Telefonlu işletme verisi:** `mag-veri` artık OpenStreetMap + **Overture Maps** (anahtarsız, ücretsiz; CDLA-Permissive-2.0). Fabrikanın 12 km çevresinde telefonu bilinen işletme 98 → 1.241. Tarama, ajan ve ziyaret aynı veriyi kullanır; satırda yeni alanlar: `[10] sosyal` (`i:`/`f:`), `[11] güven`.
+- **🚗 Ziyaret (alt menüde):** Gün gün durak listesi. "✨ Listeyi hazırla" kayıtlar + çevredeki uygun işletmelerden birbirine yakın, poşet tüketimi yüksek 12 durak seçer, en kısa sıraya dizer. Durakta: yol tarifi, ara, fiyat gönder ve tek dokunuşla sonuç (sipariş / ilgileniyor / numune / yetkili yoktu / istemedi / kapanmış). Sonuç kayda işler, tekrar tarihini koyar; ↩ geri alınır. "＋ Firma ekle": kayıtlardan, 📍 yakındakilerden ya da yeni dükkân. Yazdırılabilir. Kayıt: `ajan/ziyaret/<gün>` = `{ids,tok,kim,t}`.
+- **🔗 Sürücü bağlantısı:** `?ziyaret=<token>` — şifre istemez, yalnız o günün listesi, 2 gün sonra kapanır, internet yokken girilen sonuç telefonda bekler. `surucu/<token>` (liste) ve `surucuSonuc/<token>/<id>` (sonuç). Program açıksa programda, değilse gece ajanında işlenir; aynı sonuç iki kez işlenmez (`gorus[].zy`).
+- **💰 Peşin fiyat kartı (Diğer):** Maliyet Fabrika'dan gelir; peşin/vadeli fiyat, KDV, koli kg ve canlı kâr. **Sahip onaylamadan hiçbir mesajda, teklifte fiyat geçmez.** Onaylanınca: yeni teklif/sipariş satırı, "💰 Fiyat gönder" (WhatsApp), ziyaret kartı, sürücü listesi, fiyat listesi çıktısı. Kayıt: `ayar.fiyatKart`.
+- **🏠 Bugün:** 4 kutu özet, "Senden beklenen" (karar listesi), hatırlatmalar, bugünün ziyareti, ilk 5 iş, haftanın sayıları ve hedef. Ajanın yaptıkları ve ayarları kapalı durur.
+- **✅ Onay:** v28 ekranı; ulaşılabilen kanal önce gelir. Telefonu da e-postası da olmayanlar için 📇 iletişim bilgisi ara, 🚗 ziyarete ekle, taslağı toplu kaldır.
+- **Satış:** Teklif 💬 WhatsApp'tan gönderilir; sipariş 🏭 Fabrikaya iş emri taslağı olarak gider (`talep`, kaynak `program`; fiyat gitmez).
+- **Müşteriler:** hızlı süzgeçler; kartta 🚗 Ziyarete ekle, 📇 Bilgisini tamamla, sosyal hesap. Araçlar'da mükerrer için "Ayrı firma". "Görüşme" sayısı artık ajanın iç notlarını, "yeni müşteri" fabrikadan aktarılan eski müşterileri saymaz.
+- **Ajan görevleri:** 🚗 Günün ziyaret listesi (`rota`), 📇 İletişim bilgisini tamamla (`iletisim`), 🚚 Sürücü sonuçlarını işle (`surucu`). İlk mesaj yalnız telefonu (cep) ya da e-postası olan firmaya yazılır. Müşterilerin adres/telefon/konumu Fabrika'nın adres defterinden tamamlanır.
+- **Müdür:** "yarın şu firmalara gidelim" → `ziyaret` eylemi; bugünkü ziyareti, haftanın işini ve onaylı fiyatları bilir.
+- **Kod:** saf işlevler `v29 ÇEKİRDEK` bloğunda, ajan bu bloğu AYNEN kullanır (`/* ================= v29 ÇEKİRDEK` … `/* --- v29 ekran --- */`; bu işaretleri değiştirme). **Firebase kuralı değişti** (`surucu`, `surucuSonuc`): `rulesText` → yönetim deposundan `kural-yayinla`.
+- **Test:** `mag-yonetim/test-duzenegi/` ve `test-duzenegi/v29/` (her ekranda her düğme, sürücü uçtan uca, gece ajanı sahte Firebase ile, güvenlik kuralı 21 durum).

@@ -43,7 +43,7 @@ function blok(bas, son) {
   return html.slice(a, b);
 }
 const YARDIMCI = ["fillT", "arr", "pad", "fmt", "today", "plus", "fd", "fdt", "ym", "tsDay", "daysSince", "PARA", "TL", "TL2", "NUM", "esc", "digits", "ulkeKod", "waNum",
-  "toDoc", "calc", "docTop", "docAra", "sipAktif", "ciro", "odenen", "bakiye", "alimT", "lastBuy", "kalemOzet", "TUK_DEF", "tuk", "oner", "hamL", "TSEK", "sleepers", "reorderList", "EPRE", "epCikar", "hav", "ZINCIR", "zRe", "isChain", "isMobile", "isRival", "adayPuan", "normF", "tel10", "uid_", "bolgeler", "bolgeOf", "VERI_DEF"];
+  "toDoc", "calc", "docTop", "docAra", "sipAktif", "ciro", "odenen", "bakiye", "alimT", "lastBuy", "kalemOzet", "TUK_DEF", "tuk", "oner", "hamL", "TSEK", "sleepers", "reorderList", "EPRE", "epCikar", "hav", "ZINCIR", "zRe", "isChain", "isMobile", "isRival", "adayPuan", "normF", "tel10", "uid_", "bolgeler", "bolgeOf", "VERI_DEF", "optOrder", "telSec"];
 const goruldu = new Set(), kodlar = [];
 for (const ad of YARDIMCI) { const p = parca(ad); if (!goruldu.has(p.i)) { goruldu.add(p.i); kodlar.push([p.i, p.kod]); } }
 kodlar.sort((a, b) => a[0] - b[0]);
@@ -52,6 +52,7 @@ let AI = blok("/* ================= v12 — 🧠 YAPAY ZEKÂ BEYNİ", "/* --- �
 const URUNB = blok("/* ===== ÜRÜN ODAKLI ARAMA", "const SEK=[...new Set");
 const V16 = blok("/* ================= v16 ÇEKİRDEK", "/* --- v16 ekran --- */");
 const TF = blok("/* ================= v18 TARAMA FİLTRESİ", "/* --- v18 ekran --- */"); // sahibin tarama talimatı (programdaki önizlemeyle aynı kod)
+const V28 = blok("/* ================= v29 ÇEKİRDEK", "/* --- v29 ekran --- */"); // ziyaret listesi, iletişim tamamlama, fiyat kartı (programla aynı kod)
 if (env("AI_BASE_URL")) AI = AI.replace("https://generativelanguage.googleapis.com/v1beta/", env("AI_BASE_URL"));
 
 /* ---------- Firebase (REST) ---------- */
@@ -120,7 +121,8 @@ ${CEKIRDEK}
 ${AI}
 ${V16}
 ${TF}
-globalThis.__api={urunEposta,urunOner,urunMetin,URUNLER,URUN_IPUCU,tfAyar,tfMerkezler,tfTara,tfImza,malOzet,SEVK_CFG,KOTU_AD,firmaEsle,riskAnaliz,firsatAra,icerikPlani,ajStok,ajRisk,ajCalistir,ajRapor,ajMasada,AJAD,aiSor,AISYS,deanon,aiKey,epCikar,anon,aiKodla,ciro,bakiye,sipAktif,docTop,daysSince,today,plus,fmt,fd,arr,reorderList,sleepers,vadeDurum,aiMesajYaz,ajKey,hav,isChain,isRival,isMobile,adayPuan,normF,tel10,uid_,bolgeOf,VERI_DEF,TSEK,tuk,kodOf,selam,imza,kalemOzet,docAra,AJ,setR:r=>{tara.r=r}};`;
+${V28}
+globalThis.__api={digits,ZY_SONUC,zySec,zyKm,zyMerkez,zyKonum,zyAday,zyKayit,zyUygula,zyDukkan,zyTalep,zyYapildi,ilKel,ilBul,ilDoldur,veriCevre,sektorTahmin,fkListe,fkNet,urunEposta,urunOner,urunMetin,URUNLER,URUN_IPUCU,tfAyar,tfMerkezler,tfTara,tfImza,malOzet,SEVK_CFG,KOTU_AD,firmaEsle,riskAnaliz,firsatAra,icerikPlani,ajStok,ajRisk,ajCalistir,ajRapor,ajMasada,AJAD,aiSor,AISYS,deanon,aiKey,epCikar,anon,aiKodla,ciro,bakiye,sipAktif,docTop,daysSince,today,plus,fmt,fd,arr,reorderList,sleepers,vadeDurum,aiMesajYaz,ajKey,hav,isChain,isRival,isMobile,adayPuan,normF,tel10,uid_,bolgeOf,VERI_DEF,TSEK,tuk,kodOf,selam,imza,kalemOzet,docAra,AJ,setR:r=>{tara.r=r}};`;
 Object.assign(ctx, { bellek, __ayar: ayar, __data: data, __katalog: Array.isArray(katalog) ? katalog : Object.values(katalog || {}), __users: users || {} });
 vm.runInContext(kaynak, ctx, { filename: "ajan-cekirdek.js" });
 const X = ctx.__api;
@@ -139,7 +141,7 @@ const ilkCalisma = D.tarih !== BUGUN || env("TAM") === "1" || env("GITHUB_EVENT_
 if (D.tarih !== BUGUN) D = { tarih: BUGUN, epN: 0, taramaEk: D.taramaEk || 0, taramaImza: D.taramaImza || "", sonGelen: D.sonGelen || 0 };
 const sabahTuru = D.sabah !== BUGUN;
 /* ---------- 🎛 Görev seçimi: programdaki "Görevler" ekranı (ayar.otonom.gorevler) + elle çalıştırmada seçilenler (ajan/istek) ---------- */
-const GOREV_VARS = { tarama: { acik: true, zaman: "sabah" }, epbul: { acik: true, zaman: "sabah" }, takip: { acik: true, zaman: "sabah" }, rota: { acik: false, zaman: "sabah" },
+const GOREV_VARS = { tarama: { acik: true, zaman: "sabah" }, epbul: { acik: true, zaman: "sabah" }, takip: { acik: true, zaman: "sabah" }, rota: { acik: true, zaman: "sabah" }, iletisim: { acik: true, zaman: "sabah" }, surucu: { acik: true, zaman: "her" },
   gelen: { acik: true, zaman: "her" }, talep: { acik: true, zaman: "her" }, rapor: { acik: true, zaman: "sabah" }, taslak: { acik: true, zaman: "sabah" },
   tanitim: { acik: true, zaman: "sabah", hedef: "hepsi" }, takipEp: { acik: true, zaman: "sabah", hedef: "hepsi" }, teklifEp: { acik: true, zaman: "sabah", hedef: "hepsi" },
   numuneEp: { acik: false, zaman: "sabah", hedef: "hepsi" }, tekrarEp: { acik: false, zaman: "sabah", hedef: "hepsi" }, caprazEp: { acik: false, zaman: "sabah", hedef: "hepsi" },
@@ -167,6 +169,10 @@ const GUN = ((await okuG("ajan/gunluk/" + BUGUN)) || {}).isler || [];
 const GUN0 = GUN.length; // bu turdan önceki kayıtlar
 const not_ = (ik, metin, k) => { GUN.push(k ? { ik, metin, t: Date.now(), k } : { ik, metin, t: Date.now() }); if (k) GSON[k] = { t: Date.now(), metin }; };
 const SICAK = []; // hemen bildirilecek sıcak gelişmeler
+const veriBellek = new Map(); // mag-veri karesi bir turda bir kez iner
+const veriYukle = u => { if (!veriBellek.has(u)) veriBellek.set(u, (async () => { const r = await fetch(u); if (!r.ok) { const e = new Error(u.split("/").pop() + " " + r.status); e.status = r.status; throw e; }
+  const buf = Buffer.from(await r.arrayBuffer()); return JSON.parse((buf[0] === 0x1f && buf[1] === 0x8b ? zlib.gunzipSync(buf) : buf).toString("utf8")); })()); return veriBellek.get(u); };
+const SAHIP = () => ({ uid: ayar.ownerUid || "", ad: (users && users[ayar.ownerUid] && users[ayar.ownerUid].ad) || "" });
 const durumYaz = () => yaz("ajan/durum", g.tok, D).catch(e => log("durum yazılamadı:", e.message));
 async function guncelle(x, alan) {
   x.u = Date.now(); Object.assign(x, alan);
@@ -277,6 +283,13 @@ if (calis("sevkiyat")) {
         const gecGun = acik.filter(e => e.spTarih && X.daysSince(e.spTarih) > 10).map(e => e.no);
         // 2) sevkiyat günü rotası (fabrika → sevk edilecekler + talimatlar + tahsilat talepleri)
         const adrHarita = {}; for (const a of Object.values(sevA || {})) if (a && a.ad) adrHarita[nfx(a.ad)] = a;
+        // müşterinin adresi, telefonu, konumu fabrikanın adres defterinde varsa eksikleri oradan tamamla
+        let adrN = 0;
+        for (const x of data) { if (x.durum !== "Müşteri") continue; const a = adrHarita[nfx(x.firma)] || X.arr(x.sevkAd).map(n => adrHarita[nfx(n)]).find(Boolean); if (!a) continue; const ch = {};
+          const kn = a.konum && +a.konum.lat && +a.konum.lon ? { lat: +a.konum.lat, lon: +a.konum.lon } : (m => m ? { lat: +m[1], lon: +m[2] } : null)(String(a.haritaUrl || "").match(/(-?\d{1,2}\.\d{3,})(?:,|%2C|\s)+(-?\d{1,3}\.\d{3,})/i));
+          if (!X.digits(x.telefon) && X.digits(a.tel).length >= 10) ch.telefon = String(a.tel).slice(0, 30); if (!x.adres && a.adres) ch.adres = String(a.adres).slice(0, 200); if (!x.il && a.sehir) ch.il = String(a.sehir).slice(0, 60); if (!x.yetkili && a.yetkili) ch.yetkili = String(a.yetkili).slice(0, 80); if (!X.zyKonum(x) && kn) ch.konum = kn;
+          if (Object.keys(ch).length) { await guncelle(x, ch).catch(() => { }); adrN++; } }
+        if (adrN) log("Adres defteri:", adrN, "müşterinin bilgisi tamamlandı");
         const durak = [];
         for (const u of Object.values(sevE || {})) if (u) durak.push({ tur: "sevk", ad: u.musteri || "", adres: u.adres || ((adrHarita[nfx(u.musteri)] || {}).adres) || "", harita: u.haritaUrl || ((adrHarita[nfx(u.musteri)] || {}).haritaUrl) || "", not: `${u.kg || ""} kg ${String(u.urun || "").split("\n")[0]}`.trim() });
         for (const t of Object.values(tal || {})) if (t) durak.push({ tur: "talimat", ad: t.adresAd || "", adres: t.adres || "", harita: t.haritaUrl || "", not: String(t.metin || "").slice(0, 80) });
@@ -376,16 +389,15 @@ if (calis("tarama")) {
   const ek = Math.max(0, +D.taramaEk || 0), ms = X.tfMerkezler(O, F, ek);
   if (!ms.length) { log("Otomatik tarama atlandı: tarama bölgesi yok"); not_("⚠", "Otomatik tarama için fabrika konumu ya da bölge seçilmemiş (Ajanlar → 🎯 Tarama talimatı)"); }
   else try {
-    const tfYukle = async u => { const r = await fetch(u); if (!r.ok) { const e = new Error(u.split("/").pop() + " " + r.status); e.status = r.status; throw e; }
-      const buf = Buffer.from(await r.arrayBuffer()); return JSON.parse((buf[0] === 0x1f && buf[1] === 0x8b ? zlib.gunzipSync(buf) : buf).toString("utf8")); };
     const gorulen = (await okuG("ajan/gorulen")) || {};
-    const T = await X.tfTara(O, F, tfYukle, { ek, gorulen });
+    const T = await X.tfTara(O, F, veriYukle, { ek, gorulen });
     const owner = ayar.ownerUid, sekAd = k => (X.TSEK.find(t => t.k === k) || {}).ad || "Diğer";
     const yeniG = {};
     for (const { p, s: sc } of T.sec) {
       const bo = X.bolgeOf(p.lat, p.lon), sahip = (bo && bo.uid) || owner || "", sahipAd = (bo && bo.uad) || (users && users[sahip] && users[sahip].ad) || "";
       const L = { id: X.uid_(), c: Date.now(), u: Date.now(), aday: Math.max(0, Math.min(100, sc)), firma: p.ad, yetkili: "", sektor: sekAd(p.sek), il: p.il, adres: p.adres, telefon: p.tel, eposta: p.ep, web: p.web,
-        durum: "Yeni", izin: "Yok", oncelik: sc >= 70 ? "Sıcak" : sc >= 50 ? "Ilık" : "", kaynak: "🤖 Gece ajanı (otomatik tarama)", konum: { lat: p.lat, lon: p.lon }, mesafe: Math.round(p.km * 100) / 100, sonraki: "", not: p.bolge ? "Tarama bölgesi: " + p.bolge : "" };
+        durum: "Yeni", izin: "Yok", oncelik: sc >= 70 ? "Sıcak" : sc >= 50 ? "Ilık" : "", kaynak: "🤖 Gece ajanı (otomatik tarama)", konum: { lat: p.lat, lon: p.lon }, mesafe: Math.round(p.km * 100) / 100, sonraki: "", not: "" };
+      if (p.sos) { if (p.sos.startsWith("i:")) L.instagram = p.sos.slice(2); else if (p.sos.startsWith("f:")) L.facebook = p.sos.slice(2); }
       if (sahip) { L.sahip = sahip; L.sahipAd = sahipAd; }
       try { await yaz("leads/" + L.id, g.tok, L); data.push(L); yeniG[p.id.replace(/[.#$/[\]]/g, "_")] = BUGUN; } catch (e) { log("aday eklenemedi:", e.message); }
     }
@@ -398,6 +410,21 @@ if (calis("tarama")) {
       : `${yer} içinde talimatına uyan yeni aday kalmadı${D.taramaEk > ek ? "; yarın alan 5 km büyüyecek" : F.genislet ? "" : " (otomatik genişletme kapalı)"}`, "tarama");
     log("Otomatik tarama:", ms.length, "bölge •", T.bakilan, "işletme •", T.toplam, "sektöre uyan •", T.gecen.length, "şarta uyan •", n, "yeni aday eklendi");
   } catch (e) { log("Otomatik tarama hatası:", e.message); not_("⚠", "Otomatik tarama bu gece yapılamadı: " + e.message); }
+}
+
+/* ---------- 📇 2b) Eksik telefon/e-posta/adres: kayıtları kendi işletme verimizle (OpenStreetMap + Overture) eşleyip doldurur ---------- */
+if (calis("iletisim")) {
+  try {
+    const eksik = data.filter(x => !x.aramayin && x.durum !== "İlgilenmiyor" && (!X.digits(x.telefon) || !x.eposta || !X.zyKonum(x) || !x.sektor || x.sektor === "Diğer") && (!x.ilT || X.daysSince(x.ilT) > 20)).slice(0, 400);
+    const M = X.zyMerkez(), konumlu = eksik.filter(x => X.zyKonum(x) && X.hav(M.lat, M.lon, x.konum.lat, x.konum.lon) < 150), konumsuz = eksik.filter(x => !X.zyKonum(x)), kume = [];
+    for (const x of konumlu) { let k = kume.find(k => X.hav(k.lat, k.lon, x.konum.lat, x.konum.lon) < 6); if (!k) kume.push(k = { lat: x.konum.lat, lon: x.konum.lon, km: 7, l: [] }); k.l.push(x); }
+    let n = 0, tel = 0, ep = 0; const isle = async (x, p) => { const ch = (p && X.ilDoldur(x, p)) || {}; if ((!x.sektor || x.sektor === "Diğer") && !ch.sektor) { const s = X.sektorTahmin(x.firma); if (s) ch.sektor = s; } const dolu = Object.keys(ch).length; if (ch.telefon) tel++; if (ch.eposta) ep++; if (dolu) n++; await guncelle(x, { ...ch, ilT: BUGUN }).catch(() => { }); };
+    for (const k of kume) { const P = await X.veriCevre([k], veriYukle); for (const x of k.l) await isle(x, X.ilBul(x, P)); }
+    if (konumsuz.length) { const P = await X.veriCevre([{ ...M, km: 95 }], veriYukle), ad = P.map(p => X.ilKel(p.ad).join(""));
+      for (const x of konumsuz) { const w = X.ilKel(x.firma).filter(w => w.length > 3).sort((a, b) => b.length - a.length)[0]; await isle(x, w ? X.ilBul(x, P.filter((p, i) => ad[i].includes(w))) : null); } }
+    if (n) not_("📇", `${eksik.length} eksik kayda baktı, ${n} tanesinin bilgisini tamamladı (${tel} telefon, ${ep} e-posta)`, "iletisim");
+    log("İletişim tamamlama:", eksik.length, "eksik •", n, "tamamlandı •", tel, "telefon •", ep, "e-posta");
+  } catch (e) { log("İletişim tamamlama atlandı:", String(e.message).slice(0, 80)); GSON.iletisim = { t: Date.now(), metin: "⚠ İşletme verisine ulaşılamadı: " + String(e.message).slice(0, 80) }; }
 }
 
 /* ---------- ✉ 3) Web sitelerinden e-posta bulur ---------- */
@@ -521,6 +548,25 @@ SADECE JSON: {"tur":"ilgileniyor"|"soru"|"iptal"|"olumsuz"|"otomatik","istek":"t
   }
 }
 
+/* ---------- 🚚 Sürücü bağlantısından girilen ziyaret sonuçları → kayıtlar (program açıksa orada, değilse burada işlenir; aynı sonuç iki kez işlenmez) ---------- */
+if (calis("surucu")) {
+  try {
+    const V = (await okuG("surucuSonuc")) || {}, sh = SAHIP(); let n = 0, sip = 0, yd = 0;
+    for (const [tok, L] of Object.entries(V)) for (const [id, s] of Object.entries(L || {})) {
+      if (!s || s.islendi || !X.ZY_SONUC[s.sonuc]) continue; let x;
+      try {
+        if (id.startsWith("yeni")) { const y = X.zyDukkan(s, sh); x = data.find(v => v.id === y.id); if (!x) { x = y; x.u = Date.now(); await yaz("leads/" + x.id, g.tok, x); data.push(x); yd++; n++; } else { const ch = X.zyUygula(x, s); if (ch) { await guncelle(x, ch); n++; } } }
+        else { x = data.find(v => v.id === id); if (!x) continue; const ch = X.zyUygula(x, s); if (ch) { await guncelle(x, ch); n++; } }
+        const tl = X.zyTalep(x, s); if (tl && !(await okuG("talep/" + tl.k))) { await yaz("talep/" + tl.k, g.tok, tl.v); sip++; }
+        await yaz("surucuSonuc/" + tok + "/" + id + "/islendi", g.tok, Date.now());
+      } catch (e) { log("sürücü sonucu işlenemedi:", String(e.message).slice(0, 60)); }
+    }
+    if (n) { not_("🚚", `Sürücüden ${n} ziyaret sonucu işledi${yd ? `, ${yd} yeni dükkân ekledi` : ""}${sip ? `, ${sip} sipariş aldı` : ""}`, "surucu"); log("Sürücü sonucu:", n, "• yeni", yd, "• sipariş", sip); }
+    // süresi 7 gün önce dolmuş bağlantılar kaldırılır (sonuçları kayıtlara işlenmiştir)
+    const S = (await okuG("surucu")) || {}; for (const [tok, o] of Object.entries(S)) if (o && (+o.bitis || 0) < Date.now() - 7 * 864e5 && !Object.values(V[tok] || {}).some(s => s && !s.islendi)) { await yaz("surucu/" + tok, g.tok, null).catch(() => { }); await yaz("surucuSonuc/" + tok, g.tok, null).catch(() => { }); }
+  } catch (e) { log("Sürücü sonuçları atlandı:", String(e.message).slice(0, 60)); }
+}
+
 /* ---------- 📥 v17.6 TALEPLER: müşteri portalı / web sitesi formu / e-posta → müşteri kaydı + fabrikaya iş emri taslağı + teklif taslağı ----------
    Hiçbir şey kendiliğinden müşteriye gitmez: teklif Gmail «Taslaklar»a konur, iş emri taslağı Fabrika Sevkiyat'ta «📥 Gelen siparişler»de onay bekler. */
 if (calis("talep")) {
@@ -530,9 +576,9 @@ if (calis("talep")) {
     D.vitrin = BUGUN; } catch (e) { log("vitrin yazılamadı"); }
   try {
     const T = (await okuG("talep")) || {};
-    const yeni = Object.entries(T).filter(([, t]) => t && !t.ajan && !t.islendi && !t.test && Date.now() - (+t.t || 0) < 30 * 864e5).sort((a, b) => (a[1].t || 0) - (b[1].t || 0)).slice(0, 15);
+    const yeni = Object.entries(T).filter(([, t]) => t && !t.ajan && (!t.islendi || t.kaynak === "program") && !t.test && Date.now() - (+t.t || 0) < 30 * 864e5).sort((a, b) => (a[1].t || 0) - (b[1].t || 0)).slice(0, 15);
     if (yeni.length) {
-      const KAD = { portal: "Müşteri portalı", site: "Web sitesi", eposta: "E-posta" };
+      const KAD = { portal: "Müşteri bağlantısı", site: "Web sitesi", eposta: "E-posta", ziyaret: "Ziyaret", program: "Program" };
       // Fabrika Sevkiyat girişi (iş emri taslağı için)
       let fab = null; const SK = String(GIZLI.sevkKul || "").trim(), SP = String(GIZLI.sevkSifre || "");
       if (SK && SP) try { const C = X.SEVK_CFG, DBS = (env("SEVK_DB_URL") || C.db).replace(/\/$/, "");
@@ -543,7 +589,7 @@ if (calis("talep")) {
       const gmailAc = async () => { if (cl !== null) return !!taslakKutu; cl = false; if (!gmailVar) return false;
         try { const { ImapFlow } = await import("imapflow"); cl = new ImapFlow({ host: "imap.gmail.com", port: 993, secure: true, auth: { user: GU, pass: GP }, logger: false }); await cl.connect();
           taslakKutu = ((await cl.list()).find(k => k.specialUse === "\\Drafts") || {}).path || null; } catch (e) { log("Gmail (taslak) açılamadı"); cl = false; } return !!taslakKutu; };
-      const KAT = (ctx.__katalog || []).filter(u => u && u.ad && +u.fiyat > 0).slice(0, 80).map(u => ({ ad: u.ad, birim: u.birim || "kg", fiyat: +u.fiyat, tip: u.tip || "", ebat: u.ebat || "" }));
+      const KAT = (ctx.__katalog || []).filter(u => u && u.ad && +u.fiyat > 0).slice(0, 80).map(u => ({ ad: u.ad, birim: u.birim || "kg", fiyat: X.fkNet(u) || +u.fiyat, tip: u.tip || "", ebat: u.ebat || "" })); // onaylı peşin fiyat varsa o
       const PB = ayar.para || "TRY", fiyatYaz = n => new Intl.NumberFormat("tr-TR", { style: "currency", currency: PB, maximumFractionDigits: 2 }).format(n);
       const nE = s => String(s || "").toLowerCase().trim();
       let nL = 0, nF = 0, nT = 0;
@@ -560,7 +606,7 @@ if (calis("talep")) {
         const ch = { ajan: { t: Date.now(), tur }, lead: x.id };
         const gx = { gorus: gorusEkle(x, "Not", `📥 ${KAD[kay] || kay}: ${tur === "teklif" ? "fiyat/teklif isteği" : "sipariş"} — ${ozet}`), oncelik: "Sıcak", sonraki: BUGUN };
         if (["Yeni", "İletişim kuruldu"].includes(x.durum)) gx.durum = "İlgileniyor"; if (!x.eposta && t.ep) gx.eposta = t.ep; if (!x.telefon && t.tel) gx.telefon = t.tel;
-        await guncelle(x, gx).catch(() => { });
+        if (kay !== "program" && kay !== "ziyaret") await guncelle(x, gx).catch(() => { }); // bu ikisinde kayıt ve görüşme zaten yazılı
         // 2) sipariş → Fabrika Sevkiyat «📥 Gelen siparişler» (iş emri formunu yapay zekâ doldurur, personel Kaydet der). Fiyat GİTMEZ.
         if (tur === "siparis" && fab) {
           try { const r = await istek(fab.DBS + "/aiTaslak/" + encodeURIComponent(k) + ".json?auth=" + encodeURIComponent(fab.tk), { method: "PUT", body: JSON.stringify({ t: Date.now(), kaynak: kay, firma: x.firma,
@@ -586,7 +632,7 @@ SADECE JSON: {"eslesen":[{"istek":"","katalog":"katalogdaki ad","birimFiyat":0,"
             } else if (kotu) log("teklif taslağında katalog dışı fiyat çıktı, taslak yazılmadı");
           } catch (e) { log("teklif taslağı yazılamadı:", String(e.message).slice(0, 60)); }
         }
-        SICAK.push(`📥 ${x.firma}: ${KAD[kay] || kay} ${tur === "teklif" ? "teklif isteği" : "siparişi"} — ${ozet}${ch.ajan.teklif ? " (teklif taslağı Gmail'de hazır)" : ch.ajan.fab ? " (fabrikada iş emri taslağı hazır)" : ""}`.slice(0, 220));
+        if (kay !== "program") SICAK.push(`📥 ${x.firma}: ${KAD[kay] || kay} ${tur === "teklif" ? "teklif isteği" : "siparişi"} — ${ozet}${ch.ajan.teklif ? " (teklif taslağı Gmail'de hazır)" : ch.ajan.fab ? " (fabrikada iş emri taslağı hazır)" : ""}`.slice(0, 220));
         await yaz("talep/" + k, g.tok, ch, "PATCH").catch(e => log("talep işaretlenemedi:", e.message));
       }
       if (cl) { try { await cl.logout(); } catch (e) { } }
@@ -660,6 +706,7 @@ if (gmailVar && EPT.length) {
     const hedef = [];
     for (const x of data) {
       if (!X.urunOner(x)) continue; // ürünlerimizi tüketmeyen sektöre mail yok
+      if (!x.eposta && !(X.digits(x.telefon) && X.isMobile(x.telefon))) continue; // ulaşım bilgisi olmayana mesaj yazılmaz (ziyaret listesine girer)
       if ((!x.eposta && mod === "acik" && !ONAYM) || (ONAYM && (ONAY[x.id] || x.epOnay)) || x.aramayin || x.izin === "Çıkış yaptı" || x.durum === "İlgilenmiyor" || X.isChain({ ad: x.firma })) continue;
       const gec = X.arr(x.epGonderim), son = gec[gec.length - 1], cevapVar = x.epCevap && (!son || x.epCevap.t > son.t);
       if (cevapVar) continue;
@@ -887,17 +934,22 @@ if (calis("hatirlat")) {
   if (n) GSON.hatirlat = { t: Date.now(), metin: `${n} hatırlatma telefona gönderildi` };
 }
 
-/* ---------- 🗺 Bugünün ziyaret rotası ---------- */
+/* ---------- 🚗 Günün ziyaret listesi: kayıtlar + çevredeki uygun işletmeler → birbirine yakın, en değerli 12 durak, en kısa sıra ---------- */
 if (calis("rota")) {
-  const M = O.merkez && isFinite(+O.merkez.lat) ? { lat: +O.merkez.lat, lon: +O.merkez.lon } : null;
-  const ad = data.filter(x => x.konum && isFinite(x.konum.lat) && !x.aramayin && x.durum !== "İlgilenmiyor" && ((x.sonraki && x.sonraki <= BUGUN) || (x.oncelik === "Sıcak" && ["Yeni", "İletişim kuruldu", "İlgileniyor"].includes(x.durum)) || (x.epCevap && Date.now() - x.epCevap.t < 3 * 864e5)));
-  if (M && ad.length) {
-    const sira = []; let c = M; const k = [...ad];
-    while (k.length && sira.length < 10) { k.sort((a, b) => X.hav(c.lat, c.lon, a.konum.lat, a.konum.lon) - X.hav(c.lat, c.lon, b.konum.lat, b.konum.lon)); const n = k.shift(); sira.push(n); c = n.konum; }
-    const url = "https://www.google.com/maps/dir/" + [M, ...sira.map(x => x.konum)].map(p => p.lat + "," + p.lon).join("/");
-    await yaz("ajan/rota", g.tok, { t: Date.now(), tarih: BUGUN, url, firmalar: sira.map(x => ({ id: x.id, firma: x.firma })) }).catch(() => { });
-    not_("🗺", `Bugünün ziyaret rotasını hazırladı: ${sira.length} firma (${sira.slice(0, 3).map(x => x.firma).join(", ")}${sira.length > 3 ? "…" : ""})`, "rota");
-  } else GSON.rota = { t: Date.now(), metin: M ? "Bugün ziyaret edilecek konumlu firma yok" : "Fabrika konumu seçilmemiş" };
+  try {
+    const LST = (await okuG("ajan/ziyaret")) || {}, n = Math.max(3, Math.min(30, +O.ziyaretN || 12));
+    if (X.arr((LST[BUGUN] || {}).ids).length) GSON.rota = { t: Date.now(), metin: `Bugünün listesi zaten hazır (${X.arr(LST[BUGUN].ids).length} durak)` };
+    else {
+      const M = X.zyMerkez(), O2 = O.merkez ? O : { ...O, merkez: { ...M, ad: "Fabrika" } }, F2 = X.tfAyar(O2); let L = data.slice(), G = {};
+      if (F2.sektorler.length) try { G = (await okuG("ajan/gorulen")) || {}; const T = await X.tfTara(O2, F2, veriYukle, { gorulen: G }); L = L.concat(T.gecen.slice(0, 800).map(({ p, s }) => X.zyAday(p, s))); } catch (e) { log("ziyaret: işletme verisi okunamadı"); }
+      const haric = Object.entries(LST).filter(([k]) => k > BUGUN).flatMap(([, o]) => X.arr(o && o.ids)), sec = X.zySec(L, BUGUN, n, M, haric), ids = [], yeniG = {}; let yn = 0;
+      for (const x of sec) { if (!x._p) { ids.push(x.id); continue; } const k = X.zyKayit(x, SAHIP()); try { await yaz("leads/" + k.id, g.tok, k); data.push(k); ids.push(k.id); yn++; if (k.veriId) yeniG[k.veriId.replace(/[.#$/[\]]/g, "_")] = BUGUN; } catch (e) { } }
+      if (yn) await yaz("ajan/gorulen", g.tok, yeniG, "PATCH").catch(() => { });
+      if (ids.length) { const l = ids.map(i => data.find(x => x.id === i)).filter(Boolean); await yaz("ajan/ziyaret/" + BUGUN, g.tok, { t: Date.now(), kim: "🤖 Ajan", ids });
+        not_("🚗", `Bugünün ziyaret listesini hazırladı: ${ids.length} durak, ≈ ${X.zyKm(l, M)} km${yn ? ` (${yn} yeni işletme)` : ""}`, "rota"); log("Ziyaret listesi:", ids.length, "durak •", yn, "yeni"); }
+      else GSON.rota = { t: Date.now(), metin: "Bugün gidilecek uygun işletme bulunamadı" };
+    }
+  } catch (e) { log("Ziyaret listesi atlandı:", String(e.message).slice(0, 80)); GSON.rota = { t: Date.now(), metin: "⚠ Liste hazırlanamadı: " + String(e.message).slice(0, 80) }; }
 }
 
 /* ---------- 📅 8) Haftalık strateji ---------- */

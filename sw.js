@@ -1,4 +1,4 @@
-const C="mag-v48",V="mag-veri-v1",F=["./","index.html","manifest.webmanifest","icon.svg","icon-192.png","icon-512.png","icon-maskable-512.png"];
+const C="mag-v49",V="mag-veri-v1",F=["./","index.html","manifest.webmanifest","icon.svg","icon-192.png","icon-512.png","icon-maskable-512.png"];
 const EXT=/^https:\/\/(www\.gstatic\.com\/firebasejs\/|cdnjs\.cloudflare\.com\/ajax\/libs\/(leaflet|xlsx)\/)/;
 const VERI=/\/mag-veri\/data\//;
 // kurulum: dosyalar tek tek önbelleğe alınır; biri eksik/ulaşılamaz olsa bile servis çalışanı kurulur (v28)
