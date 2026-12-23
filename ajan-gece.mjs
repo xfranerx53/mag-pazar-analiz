@@ -978,7 +978,7 @@ if (!priv || !pub) { log("Bildirim atlandı: " + (!pub ? "programda bildirim ana
 let webpush; try { webpush = (await import("web-push")).default; } catch (e) { log("web-push paketi yok, bildirim atlandı"); bitir(); }
 try { webpush.setVapidDetails("mailto:info@magambalaj.com", pub, priv); } catch (e) { dur("VAPID_PRIVATE hatalı: programdaki 4. adımda üretilen gizli anahtarı aynen yapıştır (" + e.message + ")"); }
 const bildirimler = [];
-if (sabahTuru || elle) { const oz = ozetSatir(), ilk = l.find(f => f.sev !== "bilgi"); bildirimler.push({ title: "🤖 Ajanlar gece çalıştı", body: `${oz ? oz + "\n" : ""}Bugün ${l.length} iş${acil ? " (" + acil + " acil)" : ""}${ilk ? " • önce: " + ilk.bas : ""}`.slice(0, 230), url: "./?git=akis" }); }
+if (sabahTuru || elle) { const oz = ozetSatir(), ilk = l.find(f => f.sev !== "bilgi"); bildirimler.push({ title: "🤖 Ajanlar gece çalıştı", body: `${oz ? oz + "\n" : ""}Bugün ${l.length} iş${acil ? " (" + acil + " acil)" : ""}${ilk ? " • önce: " + ilk.bas : ""}`.slice(0, 230), url: /mesaj hazır/.test(oz) ? "./?git=onay" : "./?git=akis" }); }
 for (const s of SICAK.slice(0, 6)) bildirimler.push({ title: s.startsWith("⏰") ? "⏰ Hatırlatma" : s.startsWith("🛡") ? "🛡 Ödeme riski" : "🔥 Sıcak gelişme", body: s.replace(/^(⏰|🛡) /, ""), url: "./?git=akis" });
 if (!bildirimler.length) { log("Gönderilecek bildirim yok"); bitir(); }
 let abone = (await okuG("ajan/abone")) || {};

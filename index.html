@@ -133,6 +133,16 @@ a.btn.p{background:var(--pr);color:var(--on);border-color:var(--pr)}
 #cqF button,#wbF button{padding:10px 6px;font-size:14px}
 details.card>summary{font-weight:600;color:var(--tx);font-size:14px}
 @media(max-width:620px){.g2,.g3{grid-template-columns:1fr}.kr{grid-template-columns:1fr 1fr 1fr}.kr .ku{grid-column:1/-1}.kh{display:none}}
+.onk{padding:0}details.onk>summary{position:relative;list-style:none;cursor:pointer;padding:10px 34px 10px 12px;font-weight:400;color:var(--tx);font-size:15px}details.onk>summary::-webkit-details-marker{display:none}
+details.onk>summary .mu{font-weight:400;margin-top:2px;word-break:break-word}details.onk>summary::after{content:"›";position:absolute;right:12px;top:8px;font-size:24px;line-height:1;color:var(--mu);transform:rotate(90deg)}details.onk[open]>summary::after{transform:rotate(-90deg)}
+.onk.hz{border-left:4px solid var(--gr)}.onk.yk{border-left:4px solid var(--br)}.onk .onb{padding:0 12px 12px}.onh{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.onh b{font-size:15px}.onh .tag{margin:0}
+.onfil{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}.onfil button{white-space:nowrap;padding:5px 10px;font-size:13px}.onfil button.on{background:var(--pr);color:var(--on);border-color:var(--pr)}.onfil i{font-style:normal;opacity:.85;margin-left:4px;font-weight:600}
+#ajL.onayEkr>.ajbar,#ajL.onayEkr>.ajbar+.mu{display:none}
+.bz{padding:10px 12px}.bzt{font-weight:700;margin-bottom:8px;text-transform:capitalize}.bzg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.bzk{display:flex;flex-direction:column;align-items:center;gap:0;padding:8px 2px;border-radius:10px;text-align:center;line-height:1.25}.bzk b{font-size:22px}.bzk span{font-size:12px;color:var(--mu)}.bzk small{font-size:11px;color:var(--rd);min-height:14px}.bzk.hot{border-color:var(--pr);background:var(--ac)}
+#yeniSur,#onayBekle{position:fixed;left:8px;right:8px;bottom:calc(66px + env(safe-area-inset-bottom));z-index:60;background:var(--pr);color:var(--on);border-radius:12px;padding:10px 12px;display:flex;gap:8px;align-items:center;justify-content:space-between;box-shadow:0 4px 16px rgba(0,0,0,.3)}
+@media(max-width:600px){.tb.mk{display:block}.tb.mk tbody{display:block}.tb.mk tr:first-child{display:none}.tb.mk tr{display:grid;grid-template-columns:repeat(4,1fr);gap:3px 8px;padding:10px 0;border-bottom:1px solid var(--br)}
+ .tb.mk td{display:block;border:0;padding:0;white-space:normal;text-align:left!important;font-size:13px;min-width:0}.tb.mk td:first-child{grid-column:1/-1;font-size:14px}.tb.mk td[data-l]::before{content:attr(data-l);display:block;font-size:11px;color:var(--mu)}.tb.mk td:last-child{grid-column:1/-1}}
 </style></head><body>
 <header><span>Mag Ambalaj • Pazar Analiz</span><span class="hb"><button id="cb" onclick="openCloud()">☁ Giriş yap</button></span></header>
 <main>
@@ -529,6 +539,8 @@ function waNum(t){const raw=String(t||"").trim(),K=ulkeKod();let d=digits(t);if(
  return d.length>=(K==="90"?12:K.length+7)?d:""}
 const normF=s=>String(s||"").toLocaleLowerCase("tr").replace(/[^a-z0-9çğıöşü]/g,"");
 const tel10=t=>{const d=digits(t);return d.length>=10?d.slice(-10):""};
+/* v28: «0212 …; 0532 …» gibi birden çok numara varsa WhatsApp için ilk cep numarasını, yoksa ilkini al */
+function telSec(t){const s=String(t||"").trim();if(!/[;,]|\sve\s/i.test(s))return s;const L=s.split(/\s*(?:;|,|\bve\b)\s*/i).map(x=>x.trim()).filter(x=>digits(x).length>=7);if(L.length<2)return L[0]||s;return L.find(x=>isMobile(x))||L[0]}
 const ILN={};Object.keys(IL).forEach(k=>ILN[normF(k)]=k);Object.entries(ILALIAS).forEach(([a,k])=>ILN[normF(a)]=k);
 function ilOf(s){const parts=String(s||"").split(/[\/,\-]/).map(p=>normF(p)).filter(Boolean);for(const p of parts)if(ILN[p])return ILN[p];for(const p of String(s||"").split(/\s+/))if(ILN[normF(p)])return ILN[normF(p)];return""}
 const city=s=>ilOf(s)||String(s||"").split(/[\/,\-]/)[0].trim();
@@ -949,7 +961,7 @@ function renderTahsilat(){
  $("plist").innerHTML=l.length?`<div class="card tw"><table class="tb"><tr><th>Firma</th><th class="n">Sipariş toplamı</th><th class="n">Ödenen</th><th class="n">Bakiye</th><th></th></tr>`+l.map(o=>`<tr><td><b>${esc(o.x.firma)}</b><br><span class="mu">${esc(o.x.telefon||"")}</span></td><td class="n">${TL2(o.c)}</td><td class="n">${TL2(o.o)}</td><td class="n ${o.b>0.5?"warn":"ok"}"><b>${TL2(o.b)}</b></td><td><button data-a="pay" data-id="${o.x.id}">+ Ödeme</button> ${waNum(o.x.telefon)&&o.b>0.5?`<button data-a="hatir" data-id="${o.x.id}">Hatırlat</button>`:""}</td></tr>`).join("")+`</table></div>`:`<div class="empty">Henüz sipariş veya ödeme yok.</div>`;
 }
 function renderUrun(){try{renderHam()}catch(e){}
- $("ulist").innerHTML=katalog.length?`<div class="card tw"><table class="tb"><tr><th>Ürün</th><th>Tür</th><th>Ebat</th><th>Mikron</th><th>Birim</th><th class="n">Fiyat</th><th class="n">Maliyet</th><th class="n">Marj</th><th class="n">Önerilen</th><th></th></tr>`+katalog.map((u,i)=>`<tr><td><b>${esc(u.ad)}</b></td><td>${esc(u.tip)}</td><td>${esc(u.ebat)}</td><td>${esc(u.kal||"")}</td><td>${esc(u.birim)}</td><td class="n">${TL2(u.fiyat)}</td><td class="n">${u.maliyet?TL2(u.maliyet):"—"}</td><td class="n">${u.maliyet&&u.fiyat?"%"+Math.round((u.fiyat-u.maliyet)/u.fiyat*100):"—"}</td><td class="n">${u.maliyet?TL2(oner(u.maliyet)):"—"}</td><td>${isAdmin()?`<button data-a="uedit" data-i="${i}">✎</button> <button data-a="udel" data-i="${i}">x</button>`:""}</td></tr>`).join("")+`</table></div>`:`<div class="empty">Ürün kataloğu boş. ${isAdmin()?'"+ Ürün ekle" ile poşet çeşitlerini ve fiyatlarını gir; tekliflerde seçince fiyat otomatik gelir.':"Yönetici ürün ekleyince burada görünür."}</div>`;
+ $("ulist").innerHTML=katalog.length?`<div class="card tw"><table class="tb mk"><tr><th>Ürün</th><th>Tür</th><th>Ebat</th><th>Mikron</th><th>Birim</th><th class="n">Fiyat</th><th class="n">Maliyet</th><th class="n">Marj</th><th class="n">Önerilen</th><th></th></tr>`+katalog.map((u,i)=>`<tr><td><b>${esc(u.ad)}</b></td><td data-l="Tür">${esc(u.tip)}</td><td data-l="Ebat">${esc(u.ebat)}</td><td data-l="Mikron">${esc(u.kal||"")}</td><td data-l="Birim">${esc(u.birim)}</td><td class="n" data-l="Fiyat">${TL2(u.fiyat)}</td><td class="n" data-l="Maliyet">${u.maliyet?TL2(u.maliyet):"—"}</td><td class="n" data-l="Marj">${u.maliyet&&u.fiyat?"%"+Math.round((u.fiyat-u.maliyet)/u.fiyat*100):"—"}</td><td class="n" data-l="Önerilen">${u.maliyet?TL2(oner(u.maliyet)):"—"}</td><td>${isAdmin()?`<button data-a="uedit" data-i="${i}">✎</button> <button data-a="udel" data-i="${i}">x</button>`:""}</td></tr>`).join("")+`</table></div>`:`<div class="empty">Ürün kataloğu boş. ${isAdmin()?'"+ Ürün ekle" ile poşet çeşitlerini ve fiyatlarını gir; tekliflerde seçince fiyat otomatik gelir.':"Yönetici ürün ekleyince burada görünür."}</div>`;
 }
 function bars(title,rows,fmtN){
  const m=Math.max(1,...rows.map(r=>r[1]));
@@ -1729,7 +1741,7 @@ async function geoapifySearch(c,rKm,secs,kw){
    return{id:"a"+(raw.osm_id||p.place_id),ad:p.name,sek:s?s.k:"ozel",lat:p.lat,lon:p.lon,
     adres:[p.suburb,p.street&&(p.street+(p.housenumber?" No:"+p.housenumber:""))].filter(Boolean).join(", "),
     il:[p.city||p.county||p.district,p.state].filter((v,i,a)=>v&&a.indexOf(v)===i).join(" / "),
-    tel:(p.contact&&p.contact.phone)||raw.phone||raw["contact:phone"]||raw["contact:mobile"]||"",web:p.website||raw.website||raw["contact:website"]||"",ep:(p.contact&&p.contact.email)||raw.email||raw["contact:email"]||"",src:["OSM"]}}).filter(Boolean);
+    tel:[p.contact&&p.contact.phone,raw.phone,raw["contact:phone"],raw["contact:mobile"],raw.mobile,raw["phone:mobile"],raw["contact:whatsapp"],raw.whatsapp].filter(Boolean).join(";"),web:p.website||raw.website||raw["contact:website"]||"",ep:(p.contact&&p.contact.email)||raw.email||raw["contact:email"]||"",src:["OSM"]}}).filter(Boolean);
 }
 const geoToday=()=>+ls.get("mag_geo_"+today())||0;
 function geoCount(){ls.set("mag_geo_"+today(),String(geoToday()+1))}
@@ -1770,7 +1782,7 @@ async function osmSearch(c,rKm,secs,kw){
   const sokak=[t["addr:street"],t["addr:housenumber"]].filter(Boolean).join(" No:");
   return{id:"o"+e.type[0]+e.id,ad:t.name,sek:s?s.k:"ozel",lat,lon,adres:[t["addr:neighbourhood"]||t["addr:quarter"],sokak].filter(Boolean).join(", "),
    il:[t["addr:district"]||t["addr:suburb"],t["addr:city"]||t["addr:province"]].filter(Boolean).join(" / "),
-   tel:t.phone||t["contact:phone"]||t["contact:mobile"]||t.mobile||"",web:t.website||t["contact:website"]||"",ep:t.email||t["contact:email"]||"",src:["OSM"]}}).filter(Boolean);
+   tel:[t.phone,t["contact:phone"],t["contact:mobile"],t.mobile,t["phone:mobile"],t["contact:whatsapp"],t.whatsapp].filter(Boolean).join(";"),web:t.website||t["contact:website"]||"",ep:t.email||t["contact:email"]||"",src:["OSM"]}}).filter(Boolean);
 }
 /* --- Google Haritalar (Maps JavaScript API, Places) --- */
 const gMon=()=>ym(today()).replace("-","");
@@ -1833,7 +1845,7 @@ async function doScan(){
   else if(!geoOk)bilgi.push("Geoapify anahtarı yok → yavaş ücretsiz sunucu kullanıldı");
   if(!geoOk){try{$("tstat").textContent="OpenStreetMap'te aranıyor…";const n0=all.length;all.push(...await osmSearch(tara.c,rKm,secs,kw));bilgi.push(`Yedek sunucu ✓ ${all.length-n0} sonuç`)}catch(e){hata.push("OpenStreetMap: "+e.message)}}}
  if(root){try{const n0=all.length;all.push(...await ortakAra(tara.c,rKm,secs,kw));if(all.length>n0)bilgi.push(`Ekip ✓ ${all.length-n0} firma`)}catch(e){}}
- all.forEach(p=>p.km=hav(tara.c.lat,tara.c.lon,p.lat,p.lon));
+ all.forEach(p=>{p.tel=telSec(p.tel);p.km=hav(tara.c.lat,tara.c.lon,p.lat,p.lon)});
  tara.res=mergeRes(all.filter(p=>p.km<=rKm*1.02&&inSekil(p))).sort((a,b)=>a.km-b.km);markNew(ks,rKm);tara.t=Date.now();tSel.clear();saveTara();
  $("tbtn").disabled=false;
  $("tstat").textContent=(hata.length&&!tara.res.length?"⚠ Tarama yapılamadı. ":`✔ ${tara.res.length} işletme bulundu (${tara.sekil?(tara.sekil.tip==="alan"?"çizilen alanın":"çizilen yolun")+" içinde":kmTxt(rKm)+" içinde"})`)+(bilgi.length?" • "+bilgi.join(" • "):"")+(gLimitHit?" • Google aylık sınırına ulaşıldı":"")+(hata.length?" • ⚠ "+hata.join(" | "):"");
@@ -2847,7 +2859,7 @@ let tostT=null;function tost(m,ms){const e=$("tost");e.textContent=m;e.hidden=fa
 
 /* --- ekran, alt menü, Diğer menüsü --- */
 {const m=document.querySelector("main"),s=document.createElement("div");s.className="sec";s.id="s-akis";s.innerHTML=`<div id="akisL"></div>`;m.insertBefore(s,m.querySelector(".sec"))}
-{const n=document.querySelector("nav.bnav");if(n)n.innerHTML=`<button data-go="akis"><b>🏠</b>Bugün<span class="badge" id="bdA" hidden></span></button><button data-go="tara"><b>🔍</b>Tara</button><button data-go="liste"><b>📋</b>Müşteriler</button><button data-go="mudur"><b>💬</b>Müdür</button><button data-go="diger"><b>☰</b>Diğer</button><span id="bd2" hidden></span>`}
+{const n=document.querySelector("nav.bnav");if(n)n.innerHTML=`<button data-go="akis"><b>🏠</b>Bugün<span class="badge" id="bdA" hidden></span></button><button data-go="tara"><b>🔍</b>Tara</button><button data-go="liste"><b>📋</b>Müşteriler</button><button data-go="mudur"><b>💬</b>Müdür</button><button data-go="diger"><b>☰</b>Diğer</button><span id="bd2" hidden style="display:none"></span>`}
 {const g=document.querySelector("#s-diger .menu-grid");if(g){const a=g.querySelector(".ajm");if(a){a.textContent="🤖 Ajanlar — rapor, ayrıntılar, kurulum";a.dataset.go="ajan"}
  g.insertAdjacentHTML("afterbegin",`<button data-a="akkur">🛠<br>Kurulum ve ajan ayarları</button><button data-go="teklif">💼<br>Satış (teklif, sipariş, tahsilat)</button><button data-go="bugun">📅<br>Planlı aramalar</button>`);
  const k=g.querySelector(".ajm");if(k)g.insertBefore(k,g.firstChild)}}
@@ -3956,34 +3968,91 @@ function talimatHtml(){if(!tfT)tfT=tfTaslakAl();const F=tfT.filtre,adm=isAdmin()
 window.ajOzel.talimat=talimatHtml;
 /* ===== v22 ✅ ONAY KUYRUĞU: ajan mesajları yazar, sen programda okuyup onaylarsın; onaylananlar e-posta kuyruğuna (mod: deneme/açık) ya da WhatsApp'a gider ===== */
 let ONAY=null,ONAYY=0;
-async function onayYukle(){if(!root||ONAYY)return;ONAYY=1;try{ONAY=(await root.child("ajan/onay").once("value")).val()||{}}catch(e){ONAY={}}ONAYY=0;if(ajFiltre==="onay")renderAjan()}
-function onayHtml(){if(ONAY===null){onayYukle();return`<div class="card"><div class="mu">⏳ Yükleniyor…</div></div>`}
- onayRozet();const L=Object.entries(ONAY).sort((a,b)=>(a[1].t||0)-(b[1].t||0)),acik=(ayar.otonom||{}).eposta==="acik";
- return `<div class="card"><h3>✅ Onay bekleyen mesajlar (${L.length})</h3><div class="mu">Senin görevin yalnızca burası: ajan firmaları buldu ve mesajları yazdı, sen okuyup onaylarsın. Tarama, firma bulma ve mesaj yazma işini ben (Claude) yönetiyorum. Ajan her firma için o sektöre uygun mesajı yazdı. Okuyup düzeltebilir, <b>Onayla</b> diyebilir ya da silebilirsin. E-posta modu: <b>${acik?"AÇIK — onayladığın mail firmaya gider":"Deneme — onayladığın mail önce sana gelir"}</b>. WhatsApp'ı sen dokunarak gönderirsin.</div>
- <div class="row"><button data-a="onyenile">↻ Yenile</button><button data-a="onist">🔍 Şimdi tara ve mesaj yaz</button><button data-a="ontasarla">🎨 Özel poşet tasarla</button>${L.some(([k,q])=>q.to)?`<button class="p" data-a="onhepsi">✅ E-postası olanların hepsini onayla</button>`:""}</div></div>`+
- (L.length?L.map(([k,q])=>`<div class="card"><b>${esc(q.firma)}</b> <span class="tag">${esc(q.sektor||"")}</span> <span class="tag">${esc(q.urun||"")}</span><div class="mu">${q.to?"📧 "+esc(q.to):"📧 e-posta yok"} ${q.tel?"• 📞 "+esc(q.tel):"• 📞 telefon yok"}</div>${q.gorsel?`<div class="ogrs" data-g="${k}">${typeof gorselHtml==="function"&&GORSEL[k]?gorselHtml(k):'<div class="mu">⏳ Tasarım görseli yükleniyor…</div>'}</div>`:""}
-  ${!q.to||!q.tel?`<div class="row" style="align-items:center">${!q.to?`<input id="one_${k}" type="email" placeholder="📧 E-posta adresi (biliyorsan yaz)" style="flex:1;min-width:200px">`:""}${!q.tel?`<input id="ont_${k}" type="tel" placeholder="📞 Telefon / WhatsApp" style="flex:1;min-width:160px">`:""}<button data-a="onharita" data-id="${k}">🔎 Haritada bul</button></div>`:""}
-  <label>E-posta konusu</label><input id="onk_${k}" value="${esc(q.konu||"")}"><label>E-posta metni</label><textarea id="onm_${k}" rows="7" style="width:100%">${esc(q.metin||"")}</textarea>
-  <label>WhatsApp metni</label><textarea id="onw_${k}" rows="4" style="width:100%">${esc(q.wa||"")}</textarea>
-  <div class="row"><button class="p" data-a="onok" data-id="${k}">✅ E-postayı onayla</button><button data-a="onwa" data-id="${k}">💬 WhatsApp'ta aç</button><button data-a="onkop" data-id="${k}">📋 WhatsApp metnini kopyala</button><button data-a="onsil" data-id="${k}">🗑 Sil</button></div></div>`).join(""):`<div class="empty">Onay bekleyen mesaj yok. "Şimdi tara ve mesaj yaz" ile ajanı başlatabilirsin.</div>`)}
-async function onayOk(k){const q=(ONAY||{})[k];if(!q)return;
- if(!q.to){const e=String(($("one_"+k)||{}).value||"").trim();if(!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(e)){alert("Önce bu firmanın e-posta adresini kutuya yaz (bilmiyorsan 🔎 Haritada bul ya da WhatsApp'ı kullan).");return}
-  q.to=e;try{await root.child("ajan/onay/"+k+"/to").set(e)}catch(_){}const x=data.find(v=>v.id===q.firmaId);if(x&&!x.eposta)put({...x,eposta:e})}const kon=($("onk_"+k)||{}).value||q.konu,met=($("onm_"+k)||{}).value||q.metin;
- try{const m=await kuyrugaEkle({firmaId:q.firmaId,to:q.to,konu:kon,metin:met,gorsel:q.gorsel?(q.firmaId||k):null});await root.child("ajan/onay/"+k).remove();delete ONAY[k];tost("✅ "+m,4000)}catch(e){alert(e.message)}renderAjan()}
+/* ===== v28 ✅ Onay ekranı: kısa satırlar (dokununca açılır), hazır olanlar önce, yazılanlar yeniden çizimde kaybolmaz ===== */
+const ONEDIT={},ONAC=new Set(),ONK="mag_onayErtele",ONFK="mag_onayF";
+let ONF=ls.get(ONFK)||"hazir",ONN=20;
+const ONMAIL=/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i,onayErt=()=>lsJ(ONK,{});
+/* bir taslağın güncel iletişim bilgisi: önce elle yazılan, sonra taslak, sonra müşteri kaydı (telefon bulucu kayda yazar) */
+function onayDurum(k,q){const x=data.find(v=>v.id===q.firmaId)||{},E=ONEDIT[k]||{};
+ const t0=String(E.to||q.to||x.eposta||"").trim(),p0=telSec(String(E.tel||q.tel||x.telefon||"").trim()),to=ONMAIL.test(t0)?t0:"",tel=digits(p0).length>=10?p0:"";
+ return{k,q,x,to,tel,cep:!!tel&&isMobile(tel),ert:(onayErt()[k]||0)>Date.now()}}
+const onayHaz=o=>!o.ert&&!!(o.to||o.tel);
+function onayListe(){return Object.entries(ONAY||{}).map(([k,q])=>onayDurum(k,q)).sort((a,b)=>(+!!(b.to||b.tel)-+!!(a.to||a.tel))||((a.q.t||0)-(b.q.t||0)))}
+function onaySay(L){const a=L.filter(o=>!o.ert);return{hazir:a.filter(o=>o.to||o.tel).length,tum:a.length,ep:a.filter(o=>o.to).length,tel:a.filter(o=>o.tel).length,yok:a.filter(o=>!o.to&&!o.tel).length,ert:L.length-a.length}}
+const ONFIL=[["hazir","Hazır"],["tum","Tümü"],["yok","🔎 Bilgisi yok"],["ert","💤 Ertelenen"]];
+const onaySuz=(L,f)=>L.filter(o=>f==="ert"?o.ert:!o.ert&&(f==="tum"||(f==="hazir"&&(o.to||o.tel))||(f==="ep"&&o.to)||(f==="tel"&&o.tel)||(f==="yok"&&!o.to&&!o.tel)));
+async function onayYukle(){if(!root||ONAYY)return;ONAYY=1;try{ONAY=(await root.child("ajan/onay").once("value")).val()||{}}catch(e){ONAY={}}ONAYY=0;if(tab==="ajan"&&ajFiltre==="onay")renderAjan()}
+function onayGovde(o){const{k,q,x,to,tel,cep}=o,E=ONEDIT[k]||{},V=(a,b)=>esc(E[a]!=null?E[a]:(b||"")),
+  eksikTo=!(q.to||x.eposta),eksikTel=!(q.tel||x.telefon),ara=encodeURIComponent([q.firma,x.il||"",x.adres||""].filter(Boolean).join(" "));
+ return `${q.gorsel?`<div class="ogrs" data-g="${k}">${typeof gorselHtml==="function"&&GORSEL[k]?gorselHtml(k):'<div class="mu">⏳ Tasarım görseli yükleniyor…</div>'}</div>`:""}
+  ${eksikTo||eksikTel?`<div class="row" style="align-items:center">${eksikTo?`<input id="one_${k}" type="email" inputmode="email" placeholder="📧 E-posta adresi (biliyorsan yaz)" value="${V("to")}" style="flex:1;min-width:200px">`:""}${eksikTel?`<input id="ont_${k}" type="tel" placeholder="📞 Telefon / WhatsApp" value="${V("tel")}" style="flex:1;min-width:160px">`:""}</div><div class="mu">Yazdığın bilgi müşteri kaydına da işlenir.</div>`:""}
+  <label>E-posta konusu</label><input id="onk_${k}" value="${V("konu",q.konu)}"><label>E-posta metni</label><textarea id="onm_${k}" rows="7" style="width:100%">${V("metin",q.metin)}</textarea>
+  <label>WhatsApp metni</label><textarea id="onw_${k}" rows="4" style="width:100%">${V("wa",q.wa)}</textarea>
+  ${tel&&!cep?`<div class="mu">☎ Bu numara sabit hat gibi görünüyor; WhatsApp olmayabilir, aramak daha güvenli.</div>`:""}
+  <div class="row"><button class="p" data-a="onok" data-id="${k}">✅ E-postayı onayla</button><button data-a="onwa" data-id="${k}">💬 WhatsApp'ta aç</button>${tel?`<a class="btn" href="tel:${digits(tel)}" data-a="onara" data-id="${k}">📞 Ara</a>`:""}<button data-a="onkop" data-id="${k}">📋 WhatsApp metnini kopyala</button></div>
+  <div class="row"><button data-a="onharita" data-id="${k}">🔎 Haritada bul</button><a class="btn" target="_blank" rel="noopener" href="https://www.google.com/search?q=${ara}%20telefon">🌐 Web'de ara</a>${/^https?:/i.test(x.web||"")?`<a class="btn" target="_blank" rel="noopener" href="${esc(x.web)}">🔗 Sitesi</a>`:""}<button data-a="onkayit" data-id="${k}">📋 Kayıt</button>${o.ert?`<button data-a="onertgeri" data-id="${k}">↩ Ertelemeyi kaldır</button>`:`<button data-a="onert" data-id="${k}">💤 7 gün ertele</button>`}<button class="d" data-a="onsil" data-id="${k}">🗑 Sil</button></div>`}
+function onaySatir(o){const{k,q,to,tel,cep,ert}=o,ac=ONAC.has(k);
+ return `<details class="card onk ${to||tel?"hz":"yk"}" data-k="${k}" ${ac?"open":""}><summary><div class="onh"><b>${esc(q.firma)}</b><span class="tag">${esc(q.sektor||"")}</span></div><div class="mu">${q.urun?esc(q.urun)+" • ":""}${to||tel?(to?"📧 "+esc(to):"")+(to&&tel?" • ":"")+(tel?(cep?"💬 ":"☎ ")+esc(tel):""):"🔎 telefon/e-posta aranıyor"}${ert?" • 💤":""}</div></summary><div class="onb"${ac?"":' data-bos="1"'}>${ac?onayGovde(o):""}</div></details>`}
+const BOOT_T=Date.now();
+function onayHtml(){if(ONAY===null){onayYukle();return(!root&&Date.now()-BOOT_T>6000)?`<div class="card"><h3>☁ Bulut girişi gerekli</h3><div class="mu">Ajanların yazdığı mesajlar bulutta duruyor. Görmek için hesabına giriş yap (sağ üstteki ☁ düğmesi).</div><div class="row"><button class="p" onclick="openCloud()">☁ Giriş yap</button><button data-a="onyenile">↻ Tekrar dene</button></div></div>`:`<div class="card"><div class="mu">⏳ Yükleniyor…</div></div>`}
+ onayRozet();const L=onayListe(),S=onaySay(L),acik=(ayar.otonom||{}).eposta==="acik";
+ let f=ONFIL.some(a=>a[0]===ONF)?ONF:"hazir";if(f==="hazir"&&!S.hazir&&S.tum)f="tum";
+ const V=onaySuz(L,f);
+ return `<div class="card"><h3>✅ Onay bekleyen mesajlar</h3><div class="mu"><b>${S.hazir}</b> mesaj göndermeye hazır${S.yok?` • ${S.yok} firmanın telefon/e-postası aranıyor`:""}${S.ert?` • ${S.ert} ertelendi`:""}.<br>Satıra dokun, mesajı oku, gerekirse düzelt; sonra <b>Onayla</b> (e-posta) ya da <b>WhatsApp'ta aç</b> de. E-posta modu: <b>${acik?"AÇIK — onayladığın mail firmaya gider":"Deneme — onayladığın mail önce sana gelir"}</b>.</div>
+ <div class="row"><button data-a="onyenile">↻ Yenile</button><button data-a="onist">🔍 Şimdi tara ve mesaj yaz</button><button data-a="ontasarla">🎨 Özel poşet tasarla</button>${S.ep?`<button class="p" data-a="onhepsi">✅ E-postalı ${S.ep} mesajı onayla</button>`:""}</div>
+ <div class="onfil">${ONFIL.map(([k,ad])=>`<button class="${f===k?"on":""}" data-a="onfil" data-id="${k}">${ad}<i>${S[k]}</i></button>`).join("")}</div>
+ ${S.yok&&(f==="tum"||f==="yok")?`<div class="mu" style="margin-top:8px">ℹ Ajan bu firmaların telefonunu her gün aramaya devam ediyor; bulununca satır kendiliğinden <b>Hazır</b>'a geçer. İstersen satırı açıp 🔎 Haritada bul ile bakıp numarayı kendin de yazabilirsin.</div>`:""}</div>`+
+ (V.length?V.slice(0,ONN).map(onaySatir).join("")+(V.length>ONN?`<button class="tam" data-a="ondaha">${V.length-ONN} mesaj daha göster</button>`:""):
+  `<div class="empty">${L.length?"Bu filtrede mesaj yok.":"Onay bekleyen mesaj yok."}<br><span class="mu">"Şimdi tara ve mesaj yaz" ile ajanı başlatabilirsin.</span></div>`)}
+function onayTemizle(k){delete ONAY[k];delete ONEDIT[k];ONAC.delete(k)}
+/* WhatsApp açıldıktan sonra uygulamaya dönünce «gönderdin mi?» sorulur; evet denirse kayda işlenir ve taslak kalkar (yanlışlıkla kaybolmasın) */
+const ONB="mag_onayBekle";
+async function onayWaBitir(k){const q=(ONAY||{})[k];if(!q)return;const o=onayDurum(k,q),x=o.x;
+ if(x&&x.id){const y={...x};if(!y.telefon&&o.tel)y.telefon=o.tel;y.gorus=[...arr(y.gorus),{t:Date.now(),tip:"WhatsApp",not:"Onaylı ürün mesajı",kim:me.ad||""}];if(y.durum==="Yeni")y.durum="İletişim kuruldu";put(y)}
+ try{await root.child("ajan/onay/"+k).remove()}catch(_){}onayTemizle(k);if(tab==="ajan"&&ajFiltre==="onay")renderAjan()}
+function onayBekleGoster(){const b=lsJ(ONB,null),el=$("onayBekle");
+ if(!b||Date.now()-b.t>6*36e5||(ONAY!==null&&!ONAY[b.k])){if(b&&(Date.now()-b.t>6*36e5||ONAY!==null))ls.del(ONB);if(el)el.remove();return}
+ if(el||ONAY===null)return;document.body.insertAdjacentHTML("beforeend",`<div id="onayBekle"><span>💬 <b>${esc(b.firma)}</b> — mesajı gönderdin mi?</span><span><button type="button" class="p" data-a="onwaok">✔ Gönderdim</button> <button type="button" data-a="onwahayir">Henüz değil</button></span></div>`)}
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)setTimeout(onayBekleGoster,500)});
+setTimeout(onayBekleGoster,5000);
+async function onayOk(k,sessiz){const q=(ONAY||{})[k];if(!q)return;const o=onayDurum(k,q),E=ONEDIT[k]||{};
+ if(!o.to){const e=String(($("one_"+k)||{}).value||"").trim();if(!ONMAIL.test(e)){alert("Önce bu firmanın e-posta adresini kutuya yaz (bilmiyorsan 🔎 Haritada bul ya da WhatsApp'ı kullan).");return}o.to=e}
+ if(o.to!==q.to){q.to=o.to;try{await root.child("ajan/onay/"+k+"/to").set(o.to)}catch(_){}if(o.x&&o.x.id&&!o.x.eposta)put({...o.x,eposta:o.to})}
+ const kon=($("onk_"+k)||{}).value||E.konu||q.konu,met=($("onm_"+k)||{}).value||E.metin||q.metin;
+ let ok=false;try{const m=await kuyrugaEkle({firmaId:q.firmaId,to:q.to,konu:kon,metin:met,gorsel:q.gorsel?(q.firmaId||k):null});await root.child("ajan/onay/"+k).remove();onayTemizle(k);ok=true;if(!sessiz)tost("✅ "+m,4000)}catch(e){alert(e.message)}if(!sessiz)renderAjan();return ok}
 Object.assign(A,{
  onyenile:()=>{ONAY=null;renderAjan()},
  onok:(k)=>onayOk(k),
- onhepsi:async()=>{const ks=Object.entries(ONAY||{}).filter(([k,q])=>q.to).map(([k])=>k);if(!confirm(ks.length+" e-posta onaylansın mı? "+(((ayar.otonom||{}).eposta==="acik")?"Firmalara GİDECEK.":"(Deneme modu: sana gelecek)")))return;for(const k of ks)await onayOk(k)},
- onsil:async(k)=>{if(!confirm("Bu mesaj silinsin mi?"))return;await root.child("ajan/onay/"+k).remove();delete ONAY[k];renderAjan()},
- onwa:async(k)=>{const q=(ONAY||{})[k];if(!q)return;const t=($("onw_"+k)||{}).value||q.wa;
-  if(!q.tel){const tl=String(($("ont_"+k)||{}).value||"").trim();if(digits(tl).length<10){alert("Önce firmanın telefon numarasını kutuya yaz (bilmiyorsan 🔎 Haritada bul).");return}q.tel=tl;const x0=data.find(v=>v.id===q.firmaId);if(x0&&!x0.telefon)put({...x0,telefon:tl})}window.open("https://wa.me/"+waNum(q.tel)+"?text="+encodeURIComponent(t),"_blank");
-  const x=data.find(v=>v.id===q.firmaId);if(x){const o={...x};o.gorus=[...arr(o.gorus),{t:Date.now(),tip:"WhatsApp",not:"Onaylı ürün mesajı",kim:me.ad||""}];if(o.durum==="Yeni")o.durum="İletişim kuruldu";put(o)}
-  await root.child("ajan/onay/"+k).remove();delete ONAY[k];renderAjan()},
- onkop:async(k)=>{const q=(ONAY||{})[k];if(!q)return;const t=($("onw_"+k)||{}).value||q.wa||($("onm_"+k)||{}).value||q.metin||"";try{await navigator.clipboard.writeText(t);tost("📋 Kopyalandı",2500)}catch(e){prompt("Kopyala:",t)}},
+ onfil:f=>{ONF=f;ONN=20;ls.set(ONFK,f);renderAjan()},
+ ondaha:()=>{ONN+=20;renderAjan()},
+ onhepsi:async()=>{const ks=onayListe().filter(o=>o.to&&!o.ert).map(o=>o.k);if(!ks.length)return;if(!confirm(ks.length+" e-posta onaylansın mı? "+(((ayar.otonom||{}).eposta==="acik")?"Firmalara GİDECEK.":"(Deneme modu: sana gelecek)")))return;
+  let n=0;for(const k of ks){if(!(ONAY||{})[k])continue;if(!await onayOk(k,true))break;n++}tost("✅ "+n+" e-posta sıraya alındı",4000);renderAjan()},
+ onsil:async(k)=>{if(!confirm("Bu mesaj silinsin mi?"))return;await root.child("ajan/onay/"+k).remove();onayTemizle(k);renderAjan()},
+ onert:k=>{const m=onayErt();m[k]=Date.now()+7*864e5;ls.set(ONK,JSON.stringify(m));ONAC.delete(k);renderAjan();tost("💤 7 gün sonra tekrar önüne gelir",3000)},
+ onertgeri:k=>{const m=onayErt();delete m[k];ls.set(ONK,JSON.stringify(m));renderAjan()},
+ onara:k=>{const q=(ONAY||{})[k];if(!q)return;const x=onayDurum(k,q).x;if(x&&x.id)setTimeout(()=>openG(x.id,"Arama"),800)},
+ onwa:async(k)=>{const q=(ONAY||{})[k];if(!q)return;const o=onayDurum(k,q),E=ONEDIT[k]||{};let tl=o.tel;
+  if(!tl){const v=String(($("ont_"+k)||{}).value||"").trim();if(digits(v).length<10){alert("Önce firmanın telefon numarasını kutuya yaz (bilmiyorsan 🔎 Haritada bul).");return}tl=v}
+  const t=($("onw_"+k)||{}).value||E.wa||q.wa||"";window.open("https://wa.me/"+waNum(tl)+"?text="+encodeURIComponent(t),"_blank");
+  if(o.x&&o.x.id&&!o.x.telefon)put({...o.x,telefon:tl});
+  ls.set(ONB,JSON.stringify({k,firma:q.firma,tel:tl,t:Date.now()}));setTimeout(onayBekleGoster,3000)},
+ onwaok:async()=>{const b=lsJ(ONB,null);ls.del(ONB);const el=$("onayBekle");if(el)el.remove();if(b)await onayWaBitir(b.k)},
+ onwahayir:()=>{ls.del(ONB);const el=$("onayBekle");if(el)el.remove()},
+ onkop:async(k)=>{const q=(ONAY||{})[k];if(!q)return;const E=ONEDIT[k]||{},t=($("onw_"+k)||{}).value||E.wa||q.wa||($("onm_"+k)||{}).value||E.metin||q.metin||"";try{await navigator.clipboard.writeText(t);tost("📋 Kopyalandı",2500)}catch(e){prompt("Kopyala:",t)}},
+ onkayit:k=>{const q=(ONAY||{})[k];if(!q)return;go("liste");const f=$("q");if(f){f.value=q.firma;render()}},
  onharita:(k)=>{const q=(ONAY||{})[k];if(!q)return;const x=data.find(v=>v.id===q.firmaId)||{},kn=x.konum||{};const lat=+(kn.lat),lon=+(kn.lon??kn.lng);
+  if(/^https:\/\/(www\.)?google\.[a-z.]+\/maps|^https:\/\/maps\.google|^https:\/\/maps\.app\.goo\.gl/i.test(x.gUrl||"")){window.open(x.gUrl,"_blank");return}
   window.open("https://www.google.com/maps/search/"+encodeURIComponent(q.firma)+(isFinite(lat)&&isFinite(lon)&&lat?"/@"+lat+","+lon+",17z":""),"_blank")},
  onist:async()=>{try{await root.child("ajan/istek").set({t:Date.now(),gorevler:["tarama","epbul","tanitim"],kim:me.ad||""});ajanlariCalistir();tost("Ajan başlatıldı; birkaç dakika sonra ↻ Yenile",5000)}catch(e){alert(e.message)}}
 });
+/* satır açılınca içeriği o an çizilir (görseller yalnız açılan satırlar için indirilir) ve açık satırlar yeniden çizimde korunur */
+document.addEventListener("toggle",e=>{const d=e.target;if(!d||!d.matches||!d.matches("details.onk"))return;const k=d.dataset.k,q=(ONAY||{})[k];if(!q)return;
+ if(d.open){ONAC.add(k);const b=d.querySelector(".onb");if(b&&b.dataset.bos){b.innerHTML=onayGovde(onayDurum(k,q));delete b.dataset.bos}}else ONAC.delete(k)},true);
+/* yazılanlar bellekte tutulur; e-posta/telefon geçerliyse müşteri kaydına da işlenir (ekran yeniden çizilmez) */
+document.addEventListener("input",e=>{const t=e.target,m=t&&/^on([kmwet])_(.+)$/.exec(t.id||"");if(!m)return;(ONEDIT[m[2]]=ONEDIT[m[2]]||{})[{k:"konu",m:"metin",w:"wa",e:"to",t:"tel"}[m[1]]]=t.value});
+document.addEventListener("change",e=>{const t=e.target,m=t&&/^on([et])_(.+)$/.exec(t.id||"");if(!m)return;const k=m[2],q=(ONAY||{})[k];if(!q)return;const v=t.value.trim(),mail=m[1]==="e";
+ if(mail?!ONMAIL.test(v):digits(v).length<10)return;const x=data.find(z=>z.id===q.firmaId);if(x&&!(mail?x.eposta:x.telefon))put({...x,[mail?"eposta":"telefon"]:v});
+ try{root&&root.child("ajan/onay/"+k+"/"+(mail?"to":"tel")).set(v)}catch(_){}q[mail?"to":"tel"]=v});
 /* ===== v26 🎨 ÖZEL POŞET: ajan firmaya kendi logosuyla poşet görseli hazırlar; görsel Onay kartında görünür, e-postaya eklenir ===== */
 const GORSEL={};let gorselYuk=new Set();
 function gorselHtml(k){const G=GORSEL[k];if(!G)return'<div class="mu">Görsel bulunamadı.</div>';const b=G.bilgi||{};
@@ -4012,9 +4081,14 @@ window.ajOzel.onay=onayHtml;
 {const n=document.querySelector("nav.bnav");if(n){const b=document.createElement("button");b.dataset.go="onay";b.id="navOnay";b.innerHTML='<b>✅</b>Onay<span class="badge" id="bdO" hidden></span>';n.insertBefore(b,n.firstChild)}}
 {const _g=go;go=function(t){const on=t==="onay";if(on){ajFiltre="onay";t="ajan"}_g(t);if(t==="ajan"){renderAjan();if(on&&typeof ONAY!=="undefined"&&ONAY===null)onayYukle()}
  document.querySelectorAll(".bnav button").forEach(x=>{if(x.dataset.go==="onay")x.classList.toggle("on",on||(t==="ajan"&&ajFiltre==="onay"));else if(on||(t==="ajan"&&ajFiltre==="onay"))x.classList.remove("on")})}}
-function onayRozet(){const n=Object.keys(ONAY||{}).length,e=$("bdO");if(e){e.textContent=n;e.hidden=!n}}
-{let ilk=true;const _t=async()=>{if(!root||ONAYY)return;try{ONAYY=1;ONAY=(await root.child("ajan/onay").once("value")).val()||{}}catch(e){}ONAYY=0;onayRozet();
- if(ilk){ilk=false;if(isAdmin())go("onay")}else if(tab==="ajan"&&ajFiltre==="onay"&&!document.activeElement.matches("textarea,input"))renderAjan()};setTimeout(_t,3500);setInterval(_t,20000)}
+function onayRozet(){const S=onaySay(onayListe()),e=$("bdO");if(e){e.textContent=S.hazir;e.hidden=!S.hazir}try{ls.set("mag_onayN",String(S.hazir))}catch(_){}}
+document.addEventListener("click",e=>{if(e.target.closest&&e.target.closest("[data-go],[data-t]"))window.__gezdi=1},true);
+/* v28: onay verisi hazır olur olmaz yüklenir; kullanıcı henüz gezinmediyse ve gönderime hazır mesaj varsa açılış ekranı Onay olur (gezindiyse ekranı değiştirilmez) */
+{let ilk=true,w=0;const imza=()=>onayListe().map(o=>o.k+":"+(o.q.t||0)+(o.to?"e":"")+(o.tel?"t":"")+(o.ert?"z":"")).join("|");
+ const _t=async()=>{if(!root||ONAYY)return;const yeni=ONAY===null,onceki=yeni?"":imza();try{ONAYY=1;ONAY=(await root.child("ajan/onay").once("value")).val()||{}}catch(e){if(ONAY===null)ONAY={}}ONAYY=0;onayRozet();try{onayBekleGoster()}catch(_){}
+  if(ilk){ilk=false;if(isAdmin()&&!window.__gezdi&&tab!=="ajan"&&onaySay(onayListe()).hazir)go("onay");else if(tab==="ajan"&&ajFiltre==="onay")renderAjan();return}
+  if(tab==="ajan"&&ajFiltre==="onay"&&(yeni||imza()!==onceki)&&!document.activeElement.matches("textarea,input"))renderAjan()};
+ const iv=setInterval(()=>{if(root||++w>40){clearInterval(iv);_t()}},500);setInterval(_t,20000)}
 
 
 const tfYeniden=()=>{if(ajFiltre==="talimat")renderAjan()};
@@ -4073,7 +4147,7 @@ Talimatta geçmeyen alanı DEĞİŞTİRME (mevcut değeri aynen yaz). "X istemiy
    Sahip uygulamayı kullanmaz, ajanları yönetir; Ofis → Görevler sekmesi buraya yönlendirir (aynı form iki yerde olmasın diye). */
 {const PK="mag_bgPanel";
  const bgHtml=()=>{if(!root||!isAdmin())return"";let h="";try{h=gorevHtml()}catch(e){return""}
-  const V=gvAl(),acik=Object.keys(V).filter(k=>V[k]&&V[k].acik).length,ac=ls.get(PK)!=="0",O=ayar.otonom||{};
+  const V=gvAl(),acik=Object.keys(V).filter(k=>V[k]&&V[k].acik).length,ac=ls.get(PK)==="1",O=ayar.otonom||{};
   const ms=Object.assign({gunler:[1,2,3,4,5,6],saatler:[8,13,18]},O.mesai||{});
   return`<details class="card ajg" id="bgPanelD" ${ac?"open":""}><summary style="cursor:pointer;font-weight:800;font-size:17px">🎛 Ajan yönetimi <span class="mu" style="font-weight:400">— ${O.durdur?"⏸ tatilde":ms.gunler.map(g=>GUNAD[g]).join(", ")+" • "+ms.saatler.map(x=>String(x).padStart(2,"0")+":00").join(", ")} • ${acik} görev açık</span></summary><div style="margin-top:8px">${h}</div></details>`};
  window.bgPanel=()=>{const p=$("bgPanel");if(p)p.innerHTML=bgHtml()};
@@ -4084,8 +4158,44 @@ Talimatta geçmeyen alanı DEĞİŞTİRME (mevcut değeri aynen yaz). "X istemiy
  document.addEventListener("toggle",e=>{if(e.target&&e.target.id==="bgPanelD")ls.set(PK,e.target.open?"1":"0")},true);
 }
 
+/* ===== v28 (23.12.2026): kullanıcı gözüyle son düzenleme =====
+   • Bugün ekranının başında özet kutucukları (Onay / Aranacak / Yeni aday / Müşteri)
+   • Onay ekranında üstteki ajan sekmeleri gizli (tek iş: onayla)
+   • Tara: merkez ve sektörler ilk açılışta fabrikadan/ajan ayarından gelir, 🏭 tek dokunuş
+   • Diğer: sürüm etiketi + «Uygulamayı güncelle»; yeni sürüm gelince uyarı */
+const SURUM="v28",SURUM_TAR="23.12.2026";
+function bzHtml(){const{a,b}=todayLists(),S=ONAY===null?null:onaySay(onayListe()),n=d=>data.filter(x=>x.durum===d).length;
+ const T=(at,say,ad,alt,hot)=>`<button type="button" class="bzk ${hot?"hot":""}" ${at}><b>${say}</b><span>${ad}</span><small>${alt||"&nbsp;"}</small></button>`;
+ return `<div class="card bz"><div class="bzt">${esc(new Date().toLocaleDateString("tr-TR",{weekday:"long",day:"numeric",month:"long"}))}</div><div class="bzg">`+
+  T('data-go="onay"',S?S.hazir:"…","✅ Onay",S&&S.yok?S.yok+" bilgisiz":S?"":"yükleniyor",S&&S.hazir>0)+
+  T('data-go="bugun"',a.length+b.length,"📞 Aranacak",a.length?a.length+" gecikti":"",a.length>0)+
+  T('data-a="bzliste" data-id="Yeni"',n("Yeni"),"🆕 Yeni aday")+T('data-a="bzliste" data-id="Müşteri"',n("Müşteri"),"🤝 Müşteri")+`</div></div>`}
+A.bzliste=d=>{go("liste");const f=$("fd");if(f){f.value=d;render()}};
+{const _r=renderAkis;renderAkis=function(){_r();const el=$("akisL");if(!el)return;let o=$("bzOzet");if(!o){el.insertAdjacentHTML("afterbegin",'<div id="bzOzet"></div>');o=$("bzOzet")}o.innerHTML=bzHtml()}}
+{const _r=renderAjan;renderAjan=function(){_r();const el=$("ajL");if(el)el.classList.toggle("onayEkr",ajFiltre==="onay")}}
+/* Tara: merkez + sektör varsayılanları (yalnız boşken, bir kez) ve 🏭 düğmesi */
+function tFabrika(){const m=(ayar.otonom||{}).merkez;if(!m||!isFinite(+m.lat)||!isFinite(+m.lon))return;setCenter(+m.lat,+m.lon,"🏭 Fabrika çevresi");$("tstat").textContent=""}
+function taraVarsayilan(){const O=ayar.otonom||{};let d=0;
+ if(!tara.c&&O.merkez&&isFinite(+O.merkez.lat)&&isFinite(+O.merkez.lon)){tara.c={lat:+O.merkez.lat,lon:+O.merkez.lon,ad:"🏭 Fabrika çevresi"};d=1}
+ if(!tara.sekOto&&!tSek.size&&!(tara.sek||[]).length&&Array.isArray(O.sektorler)&&O.sektorler.length){O.sektorler.forEach(k=>tSek.add(k));tara.sek=[...tSek];tara.sekOto=1;d=1}
+ if(d){saveTara();taraInitUI()}}
+{const _g=renderTaraG;renderTaraG=function(){_g();try{taraVarsayilan()}catch(e){}}}
+{const _f=renderFav;renderFav=function(){_f();const m=(ayar.otonom||{}).merkez;if(m&&isFinite(+m.lat)&&$("tfav"))$("tfav").insertAdjacentHTML("afterbegin",'<button type="button" onclick="tFabrika()">🏭 Fabrika çevresi</button>')}}
+/* Diğer: sürüm + güncelle */
+async function uygGuncelle(){tost("Güncelleniyor…",8000);try{if("serviceWorker" in navigator){const rs=await navigator.serviceWorker.getRegistrations();await Promise.all(rs.map(r=>r.update().catch(()=>{})))}if(window.caches){const ks=await caches.keys();await Promise.all(ks.filter(k=>/^mag-v\d+$/.test(k)).map(k=>caches.delete(k)))}}catch(e){}location.reload()}
+{const g=document.querySelector("#s-diger .menu-grid");if(g){g.insertAdjacentHTML("afterend",`<div class="row" id="surum" style="justify-content:center;margin:14px 0 4px"><span class="mu">Mag Pazar ${SURUM} • ${SURUM_TAR}</span><button type="button" onclick="uygGuncelle()">🔄 Uygulamayı güncelle</button></div>`)}}
+/* 📲 ana ekrana yükle (tarayıcı izin verdiğinde ve uygulama henüz yüklü değilken) */
+let __pwaEv=null;
+function pwaDugme(){const r=$("surum");if(!r)return;let b=$("pwaB");const st=(window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone;
+ if(__pwaEv&&!st){if(!b)r.insertAdjacentHTML("beforeend",'<button type="button" id="pwaB" class="p" onclick="pwaKur()">📲 Ana ekrana yükle</button>')}else if(b)b.remove()}
+async function pwaKur(){if(!__pwaEv)return;__pwaEv.prompt();try{await __pwaEv.userChoice}catch(e){}__pwaEv=null;pwaDugme()}
+window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();__pwaEv=e;pwaDugme()});window.addEventListener("appinstalled",()=>{__pwaEv=null;pwaDugme()});
+/* servis çalışanı yeni sürümü devralınca uyar (ilk kurulumda uyarma) */
+if("serviceWorker" in navigator){let ilkK=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener("controllerchange",()=>{if(!ilkK){ilkK=true;return}if($("yeniSur"))return;
+ document.body.insertAdjacentHTML("beforeend",'<div id="yeniSur"><span>🔔 Yeni sürüm hazır</span><span><button type="button" class="p" onclick="location.reload()">Yenile</button> <button type="button" onclick="this.closest(\'#yeniSur\').remove()">Sonra</button></span></div>')})}
+
 __baslat();
-if(!SIPT){const _g=new URLSearchParams(location.search).get("git");if(_g&&_g!=="ajan")setTimeout(()=>go(_g),300);else if(!_g)go("akis")}
+if(!SIPT){const _g=new URLSearchParams(location.search).get("git");if(_g)window.__gezdi=1;if(_g&&_g!=="ajan")setTimeout(()=>go(_g),300);else if(!_g)go(+ls.get("mag_onayN")>0?"onay":"akis")}
 /* eski adreste (pages.dev) yalnızca bu cihazda kayıt varsa: önce yedek, sonra yeni adres */
 if(window.__ESKI_ADRES){const T=window.__ESKI_ADRES;document.body.insertAdjacentHTML("afterbegin",`<div style="position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:16px"><div class="card" style="max-width:420px"><h3>📍 Programın adresi değişti</h3><p>Yeni ve tek adres:<br><b>xfranerx53.github.io/mag-pazar-analiz</b></p><p class="mu">Bu eski adreste bulutla eşitlenmemiş kayıtların var. Önce yedeği indir, yeni adreste ☁ Bulut / Araçlar → yedekten geri yükle ile aç.</p><div class="row"><button class="p" onclick="exportJson()">📥 Yedeği indir</button><button onclick="location.replace('${T}')">Yeni adrese git ›</button></div></div></div>`)}
 </script></body></html>
