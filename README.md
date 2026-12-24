@@ -332,3 +332,4 @@ GitHub → depo → Add file → Upload files → değişen dosyaları sürükle
 - **Ajan görevi `site`:** her sabah magambalaj.com açılıyor mu, teklif formu ve WhatsApp düğmesi yerinde mi; sorun varsa Bugün'de uyarı.
 - **Kısa bağlantılar:** `ajan/gorunurluk/yayin` doluysa karekodlar `magambalaj.com/k/<kod>` kullanır (tıklama sayılır); değilse doğrudan WhatsApp / Google adresi.
 - Paylaşım görsellerini üreten kod: `mag-yonetim/araclar/paylasim/`.
+- **v30.1 (24.12.2026):** Google Haritalar kaydı firmanın Google hesabıyla sahiplenildi ve dolduruldu (iş kolu: Plastik Poşet Toptancısı; ek: Plastik İmalat Şirketi, Plastik Torba Tedarikçisi, Paket Malzemeleri Mağazası). Google yalnız videoyla doğruluyor; ekrandaki adımlar ve Bugün'deki hatırlatma buna göre yazıldı.
