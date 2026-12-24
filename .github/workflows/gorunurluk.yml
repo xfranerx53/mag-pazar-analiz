@@ -3,17 +3,23 @@
 name: Görünürlük
 on:
   workflow_dispatch:
+    inputs:
+      is:
+        description: "hepsi | arama | hazirla"
+        default: hepsi
   push:
     branches: [main]
-    paths: ["gorunurluk/**", ".github/workflows/gorunurluk.yml"]
+    paths: ["gorunurluk/kur.mjs", "gorunurluk/sayfalar.mjs"]
   schedule:
-    - cron: "17 2 * * 1"
+    - cron: "17 2 * * 1"    # Pazartesi: rehber sayfalarını yenile
+    - cron: "52 3 * * *"    # her sabah: Google arama verisini oku
 permissions:
   contents: read
 concurrency:
   group: gorunurluk
 jobs:
   yayinla:
+    if: github.event.schedule != '52 3 * * *' && (github.event_name != 'workflow_dispatch' || github.event.inputs.is == 'hepsi')
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -28,3 +34,17 @@ jobs:
           DB_URL: https://mag-pazar-default-rtdb.europe-west1.firebasedatabase.app
           CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CF_ACCOUNT: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+  arama:
+    if: github.event_name != 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-save --no-audit --no-fund firebase-admin@12
+      - run: node gorunurluk/arama.mjs ${{ github.event.inputs.is }}
+        env:
+          SA: ${{ secrets.MAG_FIREBASE_SA }}
+          DB_URL: https://mag-pazar-default-rtdb.europe-west1.firebasedatabase.app
