@@ -4,9 +4,9 @@
    node kur.mjs yayinla                     → üretir, yükler, yolları bağlar, canlıda dener, arama motorlarına bildirir */
 import fs from "fs";
 import { SAYFALAR, EN } from "./sayfalar.mjs";
-export const KOK = "https://magambalaj.com", INDEXNOW = "7c1e5b0f9a344d2e8b6d0f7a2c95e813", GSC = (process.env.GSC || fs.readFileSync(new URL("./gsc.txt", import.meta.url), "utf8")).trim();
+export const KOK = "https://magambalaj.com", INDEXNOW = "7c1e5b0f9a344d2e8b6d0f7a2c95e813", BING = "3A1E4A9464F035A35F12ECB8B02A62C7", GSC = (process.env.GSC || fs.readFileSync(new URL("./gsc.txt", import.meta.url), "utf8")).trim();
 export const YORUM = "https://search.google.com/local/writereview?placeid=ChIJhef-C5YVtRQRYeUPxVffpnk";
-const YOLLAR = ["magambalaj.com/rehber*", "www.magambalaj.com/rehber*", "magambalaj.com/k/*", "magambalaj.com/k", "www.magambalaj.com/k/*", "magambalaj.com/sitemap-rehber.xml", `magambalaj.com/${INDEXNOW}.txt`, ...(GSC ? ["magambalaj.com/" + GSC] : [])];
+const YOLLAR = ["magambalaj.com/rehber*", "www.magambalaj.com/rehber*", "magambalaj.com/k/*", "magambalaj.com/k", "www.magambalaj.com/k/*", "magambalaj.com/sitemap-rehber.xml", `magambalaj.com/${INDEXNOW}.txt`, "magambalaj.com/BingSiteAuth.xml", ...(GSC ? ["magambalaj.com/" + GSC] : [])];
 const YAYIN = "2026-12-24", bugun = new Date().toISOString().slice(0, 10);
 const e = s => String(s).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;"), duz = s => String(s).replace(/<[^>]+>/g, "");
 const wa = (m, dil) => "https://wa.me/905306959767?text=" + encodeURIComponent((dil === "en" ? "Hello, " : "Merhaba, web sitenizdeki rehberden yazıyorum: ") + m + ".");
@@ -80,6 +80,7 @@ let p=u.pathname;
 if(p==="/"+IN+".txt")return yan(IN,"text/plain");
 if(GSC&&p==="/"+GSC)return yan("google-site-verification: "+GSC,"text/html");
 if(p==="/sitemap-rehber.xml")return yan(H,"application/xml");
+if(p==="/BingSiteAuth.xml")return yan('<?xml version="1.0"?>\\n<users>\\n\\t<user>${BING}</user>\\n</users>',"application/xml");
 if(p==="/k"||p==="/k/")return yan(BG,"text/html",{"x-robots-tag":"noindex"});
 if(p==="/k/_sayi"){if(!env.ANAHTAR||u.searchParams.get("a")!==env.ANAHTAR)return new Response("",{status:404});const o={},n=Math.min(60,+u.searchParams.get("g")||30);for(let i=0;i<n;i++){const d=new Date(Date.now()+108e5-i*864e5).toISOString().slice(0,10),v=await env.KV.get("t:"+d);if(v)o[d]=JSON.parse(v)}return new Response(JSON.stringify(o),{headers:{"content-type":"application/json","access-control-allow-origin":"*","cache-control":"no-store"}})}
 if(p.startsWith("/k/")){const k=p.slice(3).replace(/\\/$/,"").toLowerCase(),h=K[k];const bot=/bot|crawl|spider|preview|facebookexternalhit|whatsapp\\//i.test(q.headers.get("user-agent")||"");if(h&&!bot&&q.method==="GET")c.waitUntil(say(env,k));return new Response(null,{status:302,headers:{location:h||"/k/","cache-control":"no-store","x-robots-tag":"noindex"}})}
@@ -115,8 +116,8 @@ if (is === "yayinla") {
   await cf(`accounts/${A}/workers/scripts/${AD}`, { method: "PUT", body: fd }); log("✅ Sayfalar yüklendi:", Object.keys(D.sayfalar).length + 1);
   const Z = (await cf("zones?name=magambalaj.com"))[0].id, var_ = await cf(`zones/${Z}/workers/routes`);
   for (const y of YOLLAR) { const v = var_.find(r => r.pattern === y); if (v && v.script === AD) continue; if (v) { log("⚠ yol başka worker'da, dokunulmadı:", y); continue; } await cf(`zones/${Z}/workers/routes`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ pattern: y, script: AD }) }); log("✅ yol bağlandı:", y); }
-  await new Promise(r => setTimeout(r, 6000)); let kotu = 0; const U = ["/rehber/", ...HEPSI.map(s => `/rehber/${s.yol}/`), "/sitemap-rehber.xml", "/k/", `/${INDEXNOW}.txt`, "/", "/urunler/", "/iletisim/"];
-  for (const u of U) { let r, t; const bek = u.startsWith("/rehber/") ? /<main id="ust"/ : u.endsWith(".xml") ? /<urlset/ : u === "/k/" ? /class="bg"/ : u.endsWith(".txt") ? /^[0-9a-f]{32}$/ : /./; for (let i = 0; i < 6; i++) { if (i) await new Promise(q => setTimeout(q, 8000)); r = await fetch(KOK + u + (/\.(xml|txt)$/.test(u) ? "" : "?d=" + Date.now()), { redirect: "manual" }); t = await r.text(); if (r.status === 200 && bek.test(t)) break; } if (r.status !== 200 || !bek.test(t)) { kotu++; log("❌ canlıda açılmadı:", u, r.status); } }
+  await new Promise(r => setTimeout(r, 6000)); let kotu = 0; const U = ["/rehber/", ...HEPSI.map(s => `/rehber/${s.yol}/`), "/sitemap-rehber.xml", "/k/", `/${INDEXNOW}.txt`, "/BingSiteAuth.xml", "/", "/urunler/", "/iletisim/"];
+  for (const u of U) { let r, t; const bek = u.startsWith("/rehber/") ? /<main id="ust"/ : u === "/BingSiteAuth.xml" ? /<user>/ : u.endsWith(".xml") ? /<urlset/ : u === "/k/" ? /class="bg"/ : u.endsWith(".txt") ? /^[0-9a-f]{32}$/ : /./; for (let i = 0; i < 6; i++) { if (i) await new Promise(q => setTimeout(q, 8000)); r = await fetch(KOK + u + (/\.(xml|txt)$/.test(u) ? "" : "?d=" + Date.now()), { redirect: "manual" }); t = await r.text(); if (r.status === 200 && bek.test(t)) break; } if (r.status !== 200 || !bek.test(t)) { kotu++; log("❌ canlıda açılmadı:", u, r.status); } }
   for (const k of ["yorum", "koli", "whatsapp"]) { const r = await fetch(KOK + "/k/" + k, { redirect: "manual", headers: { "user-agent": "bot deneme" } }); if (r.status !== 302) { kotu++; log("❌ kısa bağlantı:", k, r.status); } }
   log(kotu ? "❌ canlı denemede sorun: " + kotu : `✅ Canlıda denendi: ${U.length} adres + kısa bağlantılar`);
   const sm = await al("/sitemap.xml").catch(() => ""), L = [...new Set([...U.slice(0, HEPSI.length + 1).map(u => KOK + u), ...[...sm.matchAll(/<loc>([^<]+)/g)].map(m => m[1])])];
