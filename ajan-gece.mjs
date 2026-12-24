@@ -429,13 +429,13 @@ if (calis("iletisim")) {
 
 /* ---------- 🌐 Web sitesi denetimi: açılıyor mu, teklif formu ve WhatsApp düğmesi yerinde mi (iki kez dener; anlık kopmada uyarmaz) ---------- */
 if (calis("site")) {
-  const bak = async () => { const S = [], al = async (u, sart) => { try { const r = await fetch("https://magambalaj.com" + u, { headers: { "user-agent": "Mozilla/5.0 (MAG site denetimi)" }, signal: AbortSignal.timeout(20000) }), t = await r.text(); if (!r.ok) S.push(`${u} açılmıyor (${r.status})`); else for (const [rx, ad] of sart) if (!rx.test(t)) S.push(`${u} sayfasında ${ad} yok`); } catch (e) { S.push(u + " sayfasına ulaşılamadı"); } };
+  const BOT = [], bak = async () => { BOT.length = 0; const S = [], al = async (u, sart) => { try { const r = await fetch("https://magambalaj.com" + u, { headers: { "user-agent": "Mozilla/5.0 (MAG site denetimi)" }, signal: AbortSignal.timeout(20000) }), t = await r.text(); if (r.ok && !/magambalaj|Mag Ambalaj/i.test(t)) { BOT.push(t.replace(/<(script|style)[\s\S]*?<\/\1>/g, "").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim().slice(0, 90)); return; } if (!r.ok) S.push(`${u} açılmıyor (${r.status})`); else for (const [rx, ad] of sart) if (!rx.test(t)) S.push(`${u} sayfasında ${ad} yok`); } catch (e) { S.push(u + " sayfasına ulaşılamadı"); } };
     await al("/", [[/id="teklif"/, "teklif formu"], [/wa\.me\/905306959767/, "WhatsApp düğmesi"]]); await al("/urunler/", []); await al("/iletisim/", [[/0212 652 66 45/, "telefon"]]); await al("/sitemap.xml", [[/<loc>/, "site haritası"]]);
     if (await okuG("ajan/gorunurluk/yayin").catch(() => 0)) await al("/rehber/", [[/<h1/, "başlık"]]); return S; };
-  let S = await bak(); if (S.length) { await new Promise(r => setTimeout(r, 25000)); S = await bak(); }
-  await yaz("ajan/gorunurluk/saglik", g.tok, { t: Date.now(), ok: !S.length, ...(S.length ? { sorun: S.slice(0, 6) } : {}) }).catch(() => { });
-  if (S.length) not_("🌐", "Web sitesinde sorun gördü: " + S.join(", "), "site"); else GSON.site = { t: Date.now(), metin: "Site çalışıyor; form ve WhatsApp düğmesi yerinde" };
-  log("Web sitesi denetimi:", S.length ? S.length + " sorun" : "sorun yok");
+  let S = await bak(); if (S.length || BOT.length) { await new Promise(r => setTimeout(r, 25000)); S = await bak(); }
+  await yaz("ajan/gorunurluk/saglik", g.tok, { t: Date.now(), ok: !S.length, ...(S.length ? { sorun: S.slice(0, 6) } : {}), ...(BOT.length ? { bot: BOT[0] || "boş sayfa" } : {}) }).catch(() => { });
+  if (S.length) not_("🌐", "Web sitesinde sorun gördü: " + S.join(", "), "site"); else GSON.site = { t: Date.now(), metin: BOT.length ? "Site açık; sunucunun robot koruması bu turda ayrıntılı denetime izin vermedi" : "Site çalışıyor; form ve WhatsApp düğmesi yerinde" };
+  log("Web sitesi denetimi:", S.length ? S.length + " sorun" : "sorun yok", BOT.length ? "• robot koruması: " + BOT[0] : "");
 }
 
 /* ---------- ✉ 3) Web sitelerinden e-posta bulur ---------- */
