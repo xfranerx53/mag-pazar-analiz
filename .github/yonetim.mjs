@@ -116,6 +116,18 @@ if (env("CF_TOKEN")) {
     }
   } catch (e) { hata++; log("❌ Cloudflare:", e.message); }
 }
+/* ---------------- 📣 canlı site kopyası → özel depo (şablon için; yalnız okur) ---------------- */
+if (islem === "site-kopya") {
+  const fs = await import("fs"), cp = await import("child_process"), T = env("YONETIM_TOKEN");
+  cp.execSync(`git clone -q --depth 1 "https://x-access-token:${T}@github.com/xfranerx53/mag-yonetim.git" yonk`, { stdio: "ignore" });
+  fs.mkdirSync("yonk/site-kopya", { recursive: true });
+  const al = async u => { const r = await fetch("https://magambalaj.com" + u, { headers: { "user-agent": "Mozilla/5.0 (MAG site denetimi)" } }); return [r.status, await r.text()]; };
+  let n = 0; const [, sm] = await al("/sitemap.xml"); fs.writeFileSync("yonk/site-kopya/sitemap.xml", sm);
+  for (const u of [...sm.matchAll(/<loc>https:\/\/magambalaj\.com([^<]*)/g)].map(m => m[1]).filter(u => !/\.pdf/.test(u))) { const [k, t] = await al(u); if (k === 200) { fs.writeFileSync("yonk/site-kopya/" + (u.replace(/^\/|\/$/g, "").replace(/\//g, "__") || "anasayfa") + ".html", t); n++; } else log("⚠", u, k); }
+  const [, h] = await al("/"); for (const m of h.matchAll(/(?:href|src)="(\/yeni\/(site\.(?:css|js))[^"]*)"/g)) { const [, t] = await al(m[1]); fs.writeFileSync("yonk/site-kopya/" + m[2], t); }
+  cp.execSync(`cd yonk && git config user.name mag-ajan && git config user.email "41898282+github-actions[bot]@users.noreply.github.com" && git add -A && (git diff --cached --quiet || git commit -qm "site kopyası") && git pull -q --rebase && git push -q`, { stdio: "ignore" });
+  log("✅ Site kopyası alındı:", n, "sayfa");
+}
 /* ---------------- 📣 magambalaj.com bölge erişimi (yalnız okur) ---------------- */
 if (islem === "site-kontrol" && env("CF_TOKEN")) {
   const H = { Authorization: "Bearer " + env("CF_TOKEN") }, c = async p => { const r = await fetch("https://api.cloudflare.com/client/v4/" + p, { headers: H }); const j = await r.json().catch(() => ({})); return j.success ? j.result : "HATA " + r.status + " " + ((j.errors || [])[0] || {}).message; };
