@@ -194,11 +194,14 @@ if (calis("sevkiyat")) {
     const sorgu = async (yolu, q) => { const r = await istek(DBS + "/" + yolu + ".json?auth=" + encodeURIComponent(tk) + "&" + q); if (!r.ok) throw new Error(yolu + " okunamadı (" + r.st + (r.st === 401 ? ": izin yok — ajan kullanıcısına Muhasebe rolü + Sevkiyat izni ver" : "") + ")"); return r.j || {}; };
     const Q = (alan, op, v) => `orderBy=${encodeURIComponent(JSON.stringify(alan))}&${op}=${encodeURIComponent(JSON.stringify(v))}`;
     const S = (await okuG("ajan/sevkSenk")) || {}, ilk = Date.now() - 365 * 864e5;
-    const [aktif, arsiv, tah, ise] = await Promise.all([
+    const [aktif, arsiv, tah, ise, fiy] = await Promise.all([
       sorgu("urunler", Q("durum", "equalTo", "sevk_edildi")),
       sorgu("dosyalar", Q("onayTarihi", "startAt", (S.dosya || ilk) - 2 * 864e5)),
       sorgu("tahsilatlar", Q("zaman", "startAt", S.dosya ? Date.now() - 30 * 864e5 : ilk)).catch(e => { log("tahsilat atlandı"); return null; }),
-      sorgu("isEmirleri", Q("eklenmeTarihi", "startAt", Date.now() - 120 * 864e5)).catch(e => { log("iş emirleri atlandı"); return null; })]);
+      sorgu("isEmirleri", Q("eklenmeTarihi", "startAt", Date.now() - 120 * 864e5)).catch(e => { log("iş emirleri atlandı"); return null; }),
+      sorgu("isFiyat", "orderBy=%22%24key%22").catch(e => { log("iş emri fiyatları atlandı"); return null; })]);
+    /* Fabrika Sevkiyat v238: iş emri fiyatı ayrı bölümde (isFiyat/{id}); kâr hesabı eskisi gibi e.fiyat okusun diye kayda eklenir */
+    for (const [id, e] of Object.entries(ise || {})) if (e && !(+e.fiyat > 0) && fiy && fiy[id]) Object.assign(e, fiy[id]);
     const gun = ts => +ts ? X.fmt(new Date(+ts)) : "", yeniler = [], O2 = new Map();
     const kayit = ad => { ad = String(ad || "").trim(); if (ad.length < 3 || X.KOTU_AD.test(ad) || yeniler.length > 300) return null; let x = X.firmaEsle(ad, data);
       if (!x) { x = { id: X.uid_(), c: Date.now(), firma: ad, durum: "Müşteri", sektor: "Diğer", kaynak: "🚚 Fabrika Sevkiyat", sevkAd: [ad], mt: Date.now() }; data.push(x); yeniler.push(x); }
