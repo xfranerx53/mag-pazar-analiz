@@ -1,4 +1,4 @@
-const C="mag-v54",V="mag-veri-v1",F=["./","index.html","manifest.webmanifest","icon.svg","icon-192.png","icon-512.png","icon-maskable-512.png"];
+const C="mag-v55",V="mag-veri-v1",F=["./","index.html","manifest.webmanifest","icon.svg","icon-192.png","icon-512.png","icon-maskable-512.png"];
 const EXT=/^https:\/\/(www\.gstatic\.com\/firebasejs\/|cdnjs\.cloudflare\.com\/ajax\/libs\/(leaflet|xlsx)\/)/;
 const VERI=/\/mag-veri\/data\//;
 // kurulum: dosyalar tek tek önbelleğe alınır; biri eksik/ulaşılamaz olsa bile servis çalışanı kurulur (v28)
@@ -9,7 +9,7 @@ self.addEventListener("fetch",e=>{
  // kendi veri parçalarımız: önce telefondaki kopya (anında), arkada güncelini indir
  if(VERI.test(r.url)){e.respondWith(caches.open(V).then(c=>c.match(r).then(h=>{const net=fetch(r).then(res=>{if(res.ok)c.put(r,res.clone());return res}).catch(()=>h);return h||net})));return}
  if(EXT.test(r.url)){e.respondWith(caches.match(r).then(h=>h||fetch(r).then(res=>{if(res.ok||res.type==="opaque"){const cp=res.clone();caches.open(C).then(c=>c.put(r,cp))}return res})));return}
- if(new URL(r.url).origin!==location.origin)return;
+ if(new URL(r.url).origin!==location.origin||/\.mp4$/.test(new URL(r.url).pathname))return; // videolar önbelleğe girmez
  e.respondWith(fetch(r,{cache:"no-cache"}).then(res=>{if(res.ok){const cp=res.clone();caches.open(C).then(c=>c.put(r,cp))}return res}).catch(()=>caches.match(r).then(h=>h||caches.match("index.html"))));
 });
 

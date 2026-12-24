@@ -333,3 +333,5 @@ GitHub → depo → Add file → Upload files → değişen dosyaları sürükle
 - **Kısa bağlantılar:** `ajan/gorunurluk/yayin` doluysa karekodlar `magambalaj.com/k/<kod>` kullanır (tıklama sayılır); değilse doğrudan WhatsApp / Google adresi.
 - Paylaşım görsellerini üreten kod: `mag-yonetim/araclar/paylasim/`.
 - **v30.1 (24.12.2026):** Google Haritalar kaydı firmanın Google hesabıyla sahiplenildi ve dolduruldu (iş kolu: Plastik Poşet Toptancısı; ek: Plastik İmalat Şirketi, Plastik Torba Tedarikçisi, Paket Malzemeleri Mağazası). Google yalnız videoyla doğruluyor; ekrandaki adımlar ve Bugün'deki hatırlatma buna göre yazıldı.
+- **v30.2 (24.12.2026):** `magambalaj.com/rehber` (15 sayfa) ve `/k` kısa adresleri yayında (`gorunurluk/kur.mjs`, iş akışı `gorunurluk.yml`; Pazartesi yenilenir). `gorunurluk/arama.mjs` her sabah Search Console'dan yalnız okur → `ajan/gorunurluk/arama`; ekranda 🔎 "Google'da nasıl bulunuyoruz?".
+- **v30.3:** 🎬 Kısa videolar kartı (`paylasim/video.json`, `paylasim/video/*.mp4`; üretici `mag-yonetim/araclar/video/`: `node katman.js <klasör>` → `python3 uret.py <klasör> <çıktı>`). `sw.js` mp4'leri önbelleğe almaz.
