@@ -1,0 +1,30 @@
+# 📣 magambalaj.com/rehber sayfaları + /k kısa bağlantıları: canlı sitenin güncel şablonuyla üretir, Cloudflare'e koyar, dener, arama motorlarına bildirir.
+# Siteye (Natro) dokunmaz. Pazartesi yenilenir: site menüsü/tasarımı değişirse rehber de değişir.
+name: Görünürlük
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["gorunurluk/**", ".github/workflows/gorunurluk.yml"]
+  schedule:
+    - cron: "17 2 * * 1"
+permissions:
+  contents: read
+concurrency:
+  group: gorunurluk
+jobs:
+  yayinla:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-save --no-audit --no-fund firebase-admin@12
+      - run: node gorunurluk/kur.mjs yayinla
+        env:
+          SA: ${{ secrets.MAG_FIREBASE_SA }}
+          DB_URL: https://mag-pazar-default-rtdb.europe-west1.firebasedatabase.app
+          CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CF_ACCOUNT: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
