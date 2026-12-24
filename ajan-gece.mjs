@@ -694,7 +694,7 @@ if (calis("rapor") || calis("taslak")) {
 /* ---------- 📧 7) E-postayı kendisi gönderir — Görevler ekranında seçilen türler ---------- */
 const EPT = ["teklifEp", "tahsilatEp", "tekrarEp", "numuneEp", "fiyatEp", "caprazEp", "uyuyanEp", "takipEp", "tanitim"].filter(k => calis(k));
 if (EPT.length && !gmailVar) for (const k of EPT) GSON[k] = { t: Date.now(), metin: "Gmail bağlı değil (Kurulum 7b)" };
-const TURA = { tanitim: ["tanitim", "ilk tanıtım e-postası: kendimizi tanıt, aracısız fabrika fiyatı ve hızlı teslimden bahset, numune bırakmayı teklif et"],
+const TURA = { tanitim: ["tanitim", "ilk tanıtım e-postası: kurumsal ve saygılı bir dille kendimizi tanıt; kendi tesisimizde işletmeye özel ölçü, renk ve baskıyla ürettiğimizi yaz (öz cümle: “Siz isteyin, biz üretelim.”), numune göndermeyi teklif et; “üretenden alın”, “aracısız”, “ucuz” gibi pazar ağzı kullanma"],
   takipEp: ["takip", "cevapsız tanıtımdan sonra kısa, nazik ikinci e-posta"], teklifEp: ["teklif", "verdiğimiz teklifin nazik hatırlatması; soru veya değişiklik varsa güncelleyelim"],
   tahsilatEp: ["tahsilat", "vadesi geçmiş ödeme için kibar, saygılı hatırlatma; verilen tutarı ve vade tarihini aynen yaz; baskı/tehdit yok; ödendiyse dikkate almayın de"],
   tekrarEp: ["tekrar", "mevcut müşteriye: sipariş aralığına göre stoğu azalmış olabilir; geçen seferki ürünleri hazırlayalım mı diye sor"],

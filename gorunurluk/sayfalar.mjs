@@ -28,14 +28,14 @@ export const SAYFALAR = [
  ilgili: ["market-manav-poseti", "baskili-poset-nasil-yaptirilir", "tek-kullanimlik-plastik-yasagi"], urun: ["atlet", "magaza", "rulo"], onem: 1
 },
 {
- yol: "silivri-poset-toptan", kisa: "Silivri ve çevresine fabrikadan poşet", ozet: "Fabrikadan doğrudan alım, numune ve teslim",
- baslik: "Silivri ambalaj firması: fabrikadan toptan poşet", h1: "Silivri’de ambalaj ve toptan poşet, doğrudan fabrikadan",
- aciklama: "Silivri ambalaj ve poşet üreticisi: rulo, atlet, baskılı ve vakum poşet, palet ve gıda streci. Market, manav, fırın ve mağazalara fabrikadan. Fiyat için yazın.",
- lead: "Ambalaj fabrikamız Silivri’de, E-5 üzerinde. Çevredeki market, manav, fırın, kasap ve mağazalar poşetini ve strecini aracı olmadan bizden alabilir.",
+ yol: "silivri-poset-toptan", kisa: "Silivri ve çevresi için poşet üretimi", ozet: "Kendi tesisimizde üretim, numune ve teslim",
+ baslik: "Silivri ambalaj firması: toptan ve baskılı poşet", h1: "Silivri’de ambalaj ve toptan poşet üretimi",
+ aciklama: "Silivri ambalaj ve poşet üreticisi: rulo, atlet, baskılı ve vakum poşet, palet ve gıda streci. Market, manav, fırın ve mağazalar için. Teklif isteyin.",
+ lead: "Tesisimiz Silivri’de, E-5 üzerinde. Çevredeki market, manav, fırın, kasap ve mağazalar için rulo, atlet, baskılı ve vakum poşet ile streç film üretiyoruz. Siz isteyin, biz üretelim.",
  gorsel: { g: "tesis", w: 1600, h: 810, genis: 1 }, alt: "Mag Ambalaj Silivri üretim tesisi", wa: "Silivri ve çevresi için toptan poşet fiyatı almak istiyorum",
  bolum: [
   bol("Hangi işletme ne alıyor?", tb(["İşletme", "En çok kullanılan"], [["Market, bakkal", `${a(U.rulo, "Rulo poşet")}, ${a(U.atlet, "atlet poşet")}, gıda streci`], ["Manav, pazarcı", `${a(U.rulo, "Rulo poşet")}, atlet poşet, ${a(U.end, "kasa torbası")}`], ["Fırın, pastane", `${a(U.atlet, "Baskılı ya da düz atlet poşet")}, kasa torbası`], ["Kasap, şarküteri", `${a(U.vakum, "Vakum poşet")}, gıda streci, atlet poşet`], ["Restoran, dönerci", `${a(U.torba, "Dürüm ve lavaş poşeti")}, atlet poşet`], ["Mağaza", `${a(U.magaza, "Kulplu ve el geçmeli poşet")}, ${a(U.bantli, "bantlı poşet")}`], ["Fabrika, depo", `${a(U.strec, "Palet streci")}, ${a(U.end, "ağır hizmet torbası")}`]])),
-  bol("Fabrikadan almak ne kazandırır?", `<div class="metin">${ul("<b>Aracı yok.</b> Teklifi üreten firma verir.", "<b>Ölçü sizin.</b> Hazır boyların yanında istediğiniz ölçüde üretim yapıyoruz.", "<b>Görüp karar verirsiniz.</b> Numuneyi elinize alıp kendi ürününüzle deneyebilirsiniz.", "<b>Aynı yer, aynı muhatap.</b> Tekrar siparişte ölçünüz ve baskınız kayıtlı kalır.")}</div>`, 1),
+  bol("Üreticiyle çalışmanın avantajı", `<div class="metin">${ul("<b>Doğrudan muhatap.</b> Teklifinizi üretimi yapan firma hazırlar.", "<b>Ölçü sizin.</b> Hazır boyların yanında istediğiniz ölçüde üretim yapıyoruz.", "<b>Görüp karar verirsiniz.</b> Numuneyi elinize alıp kendi ürününüzle deneyebilirsiniz.", "<b>Aynı yer, aynı muhatap.</b> Tekrar siparişte ölçünüz ve baskınız kayıtlı kalır.")}</div>`, 1),
   bol("Nasıl sipariş verilir?", `<ol class="steps"><li><h3>Yazın</h3><p>Hangi poşeti, ne için kullandığınızı ve ayda ne kadar gittiğini yazın. Elinizdeki poşetin fotoğrafı da yeter.</p></li><li><h3>Fiyatı görün</h3><p>Ölçü ve miktara göre teklif gönderiyoruz.</p></li><li><h3>Numuneye bakın</h3><p>Emin değilseniz önce numune isteyin.</p></li><li><h3>Teslim alın</h3><p>Teslim gününü siparişte birlikte belirliyoruz.</p></li></ol>`),
  ],
  sss: [["Az miktar alabilir miyim?", "Baskısız ve stokta olan ürünlerde koliyle başlayabilirsiniz. Baskılı poşette en az sipariş 200 kg’dır."], ["Fabrikanız nerede?", "Cumhuriyet Mah. Meclis Cad. No:62, Silivri. E-5 üzerindeyiz. Gelmeden önce 0212 652 66 45’ten arayın."], ["Hangi ilçelere veriyorsunuz?", "Silivri ve çevre ilçelere kendi aracımızla geliyoruz; yurt içine ve ihracata da çalışıyoruz. Adresinizi yazın, teslim şeklini ve gününü söyleyelim."]],
