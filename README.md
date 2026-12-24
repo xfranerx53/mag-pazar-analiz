@@ -324,3 +324,11 @@ GitHub → depo → Add file → Upload files → değişen dosyaları sürükle
 - **Müdür:** "yarın şu firmalara gidelim" → `ziyaret` eylemi; bugünkü ziyareti, haftanın işini ve onaylı fiyatları bilir.
 - **Kod:** saf işlevler `v29 ÇEKİRDEK` bloğunda, ajan bu bloğu AYNEN kullanır (`/* ================= v29 ÇEKİRDEK` … `/* --- v29 ekran --- */`; bu işaretleri değiştirme). **Firebase kuralı değişti** (`surucu`, `surucuSonuc`): `rulesText` → yönetim deposundan `kural-yayinla`.
 - **Test:** `mag-yonetim/test-duzenegi/` ve `test-duzenegi/v29/` (her ekranda her düğme, sürücü uçtan uca, gece ajanı sahte Firebase ile, güvenlik kuralı 21 durum).
+
+## v30 — 📣 Görünürlük (24 Aralık 2026)
+**Neden:** Sahibin isteği: müşteriler bizi bulsun, tamamen ücretsiz. Bulgu: site aramada iyi, ama Google Haritalar kaydı sahipsiz (iş kolu, telefon, site eksik).
+- **Ekran (Diğer → 📣 Görünürlük):** sıradaki paylaşım (24 hazır görsel + metin, `paylasim/`; haftada iki; `📤 Paylaş` telefonun paylaş penceresini açar) • ⭐ Google yorumu iste (müşteri başına bir kez; ödül vaadi yok) • 👋 "Bizi nereden buldunuz?" (`lead.nereden`, kanal raporu) • 🧭 9 kanal için adımlar ve kopyalanacak metinler • 🖨 karekodlu koli etiketi, fatura kartı, araç yazısı.
+- **Kayıt:** `ayar.gorunur = {kanal:{k:t}, pay:{id:t}}`, `lead.yorumT`, `lead.nereden`, `ajan/gorunurluk`.
+- **Ajan görevi `site`:** her sabah magambalaj.com açılıyor mu, teklif formu ve WhatsApp düğmesi yerinde mi; sorun varsa Bugün'de uyarı.
+- **Kısa bağlantılar:** `ajan/gorunurluk/yayin` doluysa karekodlar `magambalaj.com/k/<kod>` kullanır (tıklama sayılır); değilse doğrudan WhatsApp / Google adresi.
+- Paylaşım görsellerini üreten kod: `mag-yonetim/araclar/paylasim/`.

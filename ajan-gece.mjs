@@ -141,7 +141,7 @@ const ilkCalisma = D.tarih !== BUGUN || env("TAM") === "1" || env("GITHUB_EVENT_
 if (D.tarih !== BUGUN) D = { tarih: BUGUN, epN: 0, taramaEk: D.taramaEk || 0, taramaImza: D.taramaImza || "", sonGelen: D.sonGelen || 0 };
 const sabahTuru = D.sabah !== BUGUN;
 /* ---------- 🎛 Görev seçimi: programdaki "Görevler" ekranı (ayar.otonom.gorevler) + elle çalıştırmada seçilenler (ajan/istek) ---------- */
-const GOREV_VARS = { tarama: { acik: true, zaman: "sabah" }, epbul: { acik: true, zaman: "sabah" }, takip: { acik: true, zaman: "sabah" }, rota: { acik: true, zaman: "sabah" }, iletisim: { acik: true, zaman: "sabah" }, surucu: { acik: true, zaman: "her" },
+const GOREV_VARS = { tarama: { acik: true, zaman: "sabah" }, epbul: { acik: true, zaman: "sabah" }, takip: { acik: true, zaman: "sabah" }, rota: { acik: true, zaman: "sabah" }, iletisim: { acik: true, zaman: "sabah" }, surucu: { acik: true, zaman: "her" }, site: { acik: true, zaman: "sabah" },
   gelen: { acik: true, zaman: "her" }, talep: { acik: true, zaman: "her" }, rapor: { acik: true, zaman: "sabah" }, taslak: { acik: true, zaman: "sabah" },
   tanitim: { acik: true, zaman: "sabah", hedef: "hepsi" }, takipEp: { acik: true, zaman: "sabah", hedef: "hepsi" }, teklifEp: { acik: true, zaman: "sabah", hedef: "hepsi" },
   numuneEp: { acik: false, zaman: "sabah", hedef: "hepsi" }, tekrarEp: { acik: false, zaman: "sabah", hedef: "hepsi" }, caprazEp: { acik: false, zaman: "sabah", hedef: "hepsi" },
@@ -425,6 +425,17 @@ if (calis("iletisim")) {
     if (n) not_("📇", `${eksik.length} eksik kayda baktı, ${n} tanesinin bilgisini tamamladı (${tel} telefon, ${ep} e-posta)`, "iletisim");
     log("İletişim tamamlama:", eksik.length, "eksik •", n, "tamamlandı •", tel, "telefon •", ep, "e-posta");
   } catch (e) { log("İletişim tamamlama atlandı:", String(e.message).slice(0, 80)); GSON.iletisim = { t: Date.now(), metin: "⚠ İşletme verisine ulaşılamadı: " + String(e.message).slice(0, 80) }; }
+}
+
+/* ---------- 🌐 Web sitesi denetimi: açılıyor mu, teklif formu ve WhatsApp düğmesi yerinde mi (iki kez dener; anlık kopmada uyarmaz) ---------- */
+if (calis("site")) {
+  const bak = async () => { const S = [], al = async (u, sart) => { try { const r = await fetch("https://magambalaj.com" + u, { headers: { "user-agent": "Mozilla/5.0 (MAG site denetimi)" }, signal: AbortSignal.timeout(20000) }), t = await r.text(); if (!r.ok) S.push(`${u} açılmıyor (${r.status})`); else for (const [rx, ad] of sart) if (!rx.test(t)) S.push(`${u} sayfasında ${ad} yok`); } catch (e) { S.push(u + " sayfasına ulaşılamadı"); } };
+    await al("/", [[/id="teklif"/, "teklif formu"], [/wa\.me\/905306959767/, "WhatsApp düğmesi"]]); await al("/urunler/", []); await al("/iletisim/", [[/0212 652 66 45/, "telefon"]]); await al("/sitemap.xml", [[/<loc>/, "site haritası"]]);
+    if (await okuG("ajan/gorunurluk/yayin").catch(() => 0)) await al("/rehber/", [[/<h1/, "başlık"]]); return S; };
+  let S = await bak(); if (S.length) { await new Promise(r => setTimeout(r, 25000)); S = await bak(); }
+  await yaz("ajan/gorunurluk/saglik", g.tok, { t: Date.now(), ok: !S.length, ...(S.length ? { sorun: S.slice(0, 6) } : {}) }).catch(() => { });
+  if (S.length) not_("🌐", "Web sitesinde sorun gördü: " + S.join(", "), "site"); else GSON.site = { t: Date.now(), metin: "Site çalışıyor; form ve WhatsApp düğmesi yerinde" };
+  log("Web sitesi denetimi:", S.length ? S.length + " sorun" : "sorun yok");
 }
 
 /* ---------- ✉ 3) Web sitelerinden e-posta bulur ---------- */
