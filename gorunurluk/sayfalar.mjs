@@ -29,9 +29,9 @@ export const SAYFALAR = [
 },
 {
  yol: "silivri-poset-toptan", kisa: "Silivri ve çevresine fabrikadan poşet", ozet: "Fabrikadan doğrudan alım, numune ve teslim",
- baslik: "Silivri toptan poşet: fabrikadan doğrudan", h1: "Silivri ve çevresinde fabrikadan toptan poşet",
- aciklama: "Silivri’deki fabrikamızdan market, manav, fırın ve mağazalara toptan poşet. Rulo, atlet, baskılı poşet, streç ve vakum poşet. Numune ve fiyat için yazın.",
- lead: "Fabrikamız Silivri’de, E-5 üzerinde. Çevredeki market, manav, fırın, kasap ve mağazalar poşetini aracı olmadan bizden alabilir.",
+ baslik: "Silivri ambalaj firması: fabrikadan toptan poşet", h1: "Silivri’de ambalaj ve toptan poşet, doğrudan fabrikadan",
+ aciklama: "Silivri ambalaj ve poşet üreticisi: rulo, atlet, baskılı ve vakum poşet, palet ve gıda streci. Market, manav, fırın ve mağazalara fabrikadan. Fiyat için yazın.",
+ lead: "Ambalaj fabrikamız Silivri’de, E-5 üzerinde. Çevredeki market, manav, fırın, kasap ve mağazalar poşetini ve strecini aracı olmadan bizden alabilir.",
  gorsel: { g: "tesis", w: 1600, h: 810, genis: 1 }, alt: "Mag Ambalaj Silivri üretim tesisi", wa: "Silivri ve çevresi için toptan poşet fiyatı almak istiyorum",
  bolum: [
   bol("Hangi işletme ne alıyor?", tb(["İşletme", "En çok kullanılan"], [["Market, bakkal", `${a(U.rulo, "Rulo poşet")}, ${a(U.atlet, "atlet poşet")}, gıda streci`], ["Manav, pazarcı", `${a(U.rulo, "Rulo poşet")}, atlet poşet, ${a(U.end, "kasa torbası")}`], ["Fırın, pastane", `${a(U.atlet, "Baskılı ya da düz atlet poşet")}, kasa torbası`], ["Kasap, şarküteri", `${a(U.vakum, "Vakum poşet")}, gıda streci, atlet poşet`], ["Restoran, dönerci", `${a(U.torba, "Dürüm ve lavaş poşeti")}, atlet poşet`], ["Mağaza", `${a(U.magaza, "Kulplu ve el geçmeli poşet")}, ${a(U.bantli, "bantlı poşet")}`], ["Fabrika, depo", `${a(U.strec, "Palet streci")}, ${a(U.end, "ağır hizmet torbası")}`]])),
