@@ -116,6 +116,13 @@ if (env("CF_TOKEN")) {
     }
   } catch (e) { hata++; log("❌ Cloudflare:", e.message); }
 }
+/* ---------------- 📣 magambalaj.com bölge erişimi (yalnız okur) ---------------- */
+if (islem === "site-kontrol" && env("CF_TOKEN")) {
+  const H = { Authorization: "Bearer " + env("CF_TOKEN") }, c = async p => { const r = await fetch("https://api.cloudflare.com/client/v4/" + p, { headers: H }); const j = await r.json().catch(() => ({})); return j.success ? j.result : "HATA " + r.status + " " + ((j.errors || [])[0] || {}).message; };
+  const z = await c("zones?name=magambalaj.com"); log("🌐 Bölge:", Array.isArray(z) ? (z.length ? z[0].name + " " + z[0].status + " plan " + (z[0].plan || {}).name + " izin " + JSON.stringify(z[0].permissions || []) : "görünmüyor") : z);
+  if (Array.isArray(z) && z.length) { const id = z[0].id; const r = await c(`zones/${id}/workers/routes`); log("   yollar:", Array.isArray(r) ? r.map(x => x.pattern + "→" + x.script).join(", ") || "-" : r); }
+  const d = await c(`accounts/${env("CF_ACCOUNT")}/workers/domains`); log("   özel adresler:", Array.isArray(d) ? d.map(x => x.hostname + "→" + x.service).join(", ") || "-" : d);
+}
 /* ---------------- 🎯 KOMUT: Claude'un sahibin talimatını doğrudan uygulaması ----------------
    Talimat ÖZEL depo mag-yonetim/komut/<PROJE_AD>.json'dadır: {aciklama, islemler:[{tur:"yaz"|"birlestir"|"sil", yol, deger}]}
    Önce eski değerler komut/yedek/'e yedeklenir (geri alınabilir), sonra tek seferde uygulanır, Fabrika'da denetim kaydına düşülür.
