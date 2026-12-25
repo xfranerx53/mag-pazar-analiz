@@ -42,7 +42,7 @@ export const SAYFALAR = [
  ilgili: ["market-manav-poseti", "firin-pastane-poseti", "kac-kilo-poset-lazim"], urun: ["rulo", "atlet", "vakum", "strec"], onem: 1
 },
 {
- yol: "market-manav-poseti", kisa: "Market ve manav için poşet", ozet: "Reyon, kasa ve depo için doğru poşet",
+ yol: "market-manav-poseti", kisa: "Market ve manav için poşet", ozet: "Reyon, kasa ve depo için poşet çeşitleri",
  baslik: "Market ve manav poşeti: hangisini, nerede kullanmalı?", h1: "Market ve manav için hangi poşet?",
  aciklama: "Market ve manavda reyon için rulo poşet, kasa için atlet poşet, kasa içi torba ve streç seçimi. Ücretsiz verilebilen poşetin kalınlık ve boy kuralı.",
  lead: "Reyonda ince rulo poşet, kasada kalın taşıma poşeti gerekir. İkisinin kuralı farklıdır; karıştırılırsa ceza riski doğar.",
@@ -70,14 +70,14 @@ export const SAYFALAR = [
  ilgili: ["baskili-poset-nasil-yaptirilir", "poset-ucreti-2027", "restoran-paket-servis-poseti"], urun: ["atlet", "torba", "end"], onem: 2
 },
 {
- yol: "kasap-sarkuteri-vakum-poset", kisa: "Kasap ve şarküteri için vakum poşet", ozet: "13 hazır ölçü, doğru boyu seçme",
+ yol: "kasap-sarkuteri-vakum-poset", kisa: "Kasap ve şarküteri için vakum poşet", ozet: "13 hazır ölçü ve özel ölçü",
  baslik: "Kasap ve şarküteri için vakum poşet ölçüleri", h1: "Kasap ve şarküteri için vakum poşet",
- aciklama: "Et, sucuk, peynir ve dilimli ürün için PA/PE vakum poşet. 18×22’den 45×70 cm’ye 13 hazır ölçü, özel ölçü üretim ve doğru boyu seçme yöntemi.",
- lead: "Vakum poşet, çok katmanlı PA/PE filmden yapılır ve hava geçişini azaltır. Doğru boy, ürünün çevresinde kaynak payı bırakan boydur.",
+ aciklama: "Et, sucuk, peynir ve dilimli ürün için PA/PE vakum poşet. 18×22’den 45×70 cm’ye 13 hazır ölçü, özel ölçü üretim ve toptan sipariş.",
+ lead: "Vakum poşet, çok katmanlı PA/PE filmden yapılır ve hava geçişini azaltır. 13 hazır ölçünün yanında istediğiniz ölçüde de üretiyoruz.",
  gorsel: B("v2p"), alt: "Vakum poşette et", wa: "kasap / şarküteri için vakum poşet teklifi almak istiyorum",
  bolum: [
   bol("Hangi ürüne hangi ölçü?", tb(["Ürün", "Sık kullanılan ölçüler (en × boy, cm)"], [["Dilimli kaşar, salam, sucuk", "18×22, 20×25, 20×30"], ["Kıyma, kuşbaşı, köfte", "20×30, 25×35"], ["Biftek, pirzola, tavuk", "25×35, 27×37, 30×40"], ["Kalıp peynir, but", "30×45, 35×50, 40×60"], ["Toptan parça et", "45×45, 45×65, 45×70"], ["Uzun ürün (bonfile, pastırma)", "30×70"]]) + `<p class="gv">Tablo başlangıç içindir. Ürünü poşete koyup denemek en doğrusudur; numune isteyebilirsiniz.</p>`),
-  bol("Doğru boyu seçmek için üç adım", `<ol class="steps"><li><h3>Ürünü ölçün</h3><p>En geniş yerinden eni ve boyu alın.</p></li><li><h3>Kalınlığı ekleyin</h3><p>Ürün kalınsa kalınlığını ene de boya da ekleyin.</p></li><li><h3>Pay bırakın</h3><p>Kaynak için ağızda en az 5 cm boşluk kalsın. Makinenizin çenesi daha fazlasını isteyebilir.</p></li></ol>`, 1),
+  bol("Ölçü nasıl alınır?", `<ol class="steps"><li><h3>Ürünü ölçün</h3><p>En geniş yerinden eni ve boyu alın.</p></li><li><h3>Kalınlığı ekleyin</h3><p>Ürün kalınsa kalınlığını ene de boya da ekleyin.</p></li><li><h3>Pay bırakın</h3><p>Kaynak için ağızda en az 5 cm boşluk kalsın. Makinenizin çenesi daha fazlasını isteyebilir.</p></li></ol>`, 1),
   bol("Kasapta kullanılan diğer ürünler", `<div class="metin">${ul(`${a(U.strec, "Gıda streci")}: tabak kapatmak için 8 ve 9 mikron, 45 cm × 1500 m rulo.`, `${a(U.rulo, "Rulo poşet")}: tezgâhta günlük kullanım için.`, `${a(U.atlet, "Baskılı atlet poşet")}: dükkânın adı ve telefonu müşterinin elinde gitsin.`, "Tek kullanımlık önlük.")}</div>`),
  ],
  sss: [["Vakum poşetler gıdaya uygun mu?", "Evet, vakum poşetlerimiz gıda için üretilir. Firmamızın ISO 22000 gıda güvenliği yönetim belgesi ve gıda işletme kaydı vardır; belgeyi teklifle birlikte isteyebilirsiniz."], ["Listede olmayan ölçü yapılır mı?", "Evet. Eni ve boyu yazın, o ölçüde üretelim."], ["Vakum poşete baskı yapıyor musunuz?", "Vakum poşetimiz şeffaf ve baskısızdır. Üzerine etiket yapıştırabilirsiniz."]],

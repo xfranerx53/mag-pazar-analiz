@@ -9,7 +9,7 @@ on:
         default: hepsi
   push:
     branches: [main]
-    paths: ["gorunurluk/kur.mjs", "gorunurluk/sayfalar.mjs"]
+    paths: ["gorunurluk/kur.mjs", "gorunurluk/sayfalar.mjs", "gorunurluk/urunler.mjs"]
   schedule:
     - cron: "17 2 * * 1"    # Pazartesi: rehber sayfalarını yenile
     - cron: "52 3 * * *"    # her sabah: Google arama verisini oku
