@@ -3303,7 +3303,7 @@ function ajStok(){const out=[];hamL().forEach((h,i)=>{if(h.stok===""||h.stok==nu
  return l.concat(ek).sort((a,b)=>(SEVR[a.sev]-SEVR[b.sev])||((b.etki||0)-(a.etki||0)))}}
 
 /* --- 🚚 FABRİKA SEVKİYAT programı köprüsü (gece ajanı okur; yalnızca okuma) --- */
-const SEVK_CFG={apiKey:"AIzaSyA_ZyOtWAvaYQvU8KaJnAJZK1s4Qd80FtU",db:"https://sevkiyat-fc22b-default-rtdb.firebaseio.com",ep:k=>String(k).includes("@")?String(k).trim():String(k).trim()+"@mag-sevkiyat.com"};
+const SEVK_CFG={apiKey:"AIzaSyA_ZyOtWAvaYQvU8KaJnAJZK1s4Qd80FtU",db:"https://sevkiyat-fc22b-default-rtdb.firebaseio.com",ep:k=>{k=String(k).trim().replace(/@mag-sevkiyat\.com$/i,"");return k.includes("@")?k:k+"@mag-fabrika.invalid"}};
 const KOTU_AD=/^(etikete bak[ıi]n[ıi]z|-+|stok|numune|deneme|test)$/i;
 function firmaEsle(ad,L){const n=normF(ad);if(n.length<3)return null;L=L||data;
  return L.find(x=>normF(x.firma)===n||normF(x.unvan||"")===n||arr(x.sevkAd).some(a=>normF(a)===n))||L.find(x=>{const a=normF(x.firma);return a.length>=6&&n.length>=6&&(n.startsWith(a)||a.startsWith(n))})}

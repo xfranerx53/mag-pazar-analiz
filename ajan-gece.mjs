@@ -68,6 +68,12 @@ async function istek(url, o = {}) {
   const j = await r.json().catch(() => ({}));
   return { ok: r.ok, st: r.status, j };
 }
+/* 25.12.2026: Fabrika Sevkiyat'ın giriş adresi değişti; önce yenisi, olmazsa eskisi denenir */
+async function sevkGir(C, SK, SP) {
+  const g = email => istek((env("SEVK_AUTH_URL") || AUTH) + "accounts:signInWithPassword?key=" + C.apiKey, { method: "POST", body: JSON.stringify({ email, password: SP, returnSecureToken: true }) });
+  const r = await g(C.ep(SK)); if (r.ok || String(SK).includes("@")) return r;
+  const e = await g(String(SK).trim() + "@mag-sevkiyat.com"); return e.ok ? e : r;
+}
 async function giris() {
   const body = JSON.stringify({ email: env("FB_EMAIL"), password: env("FB_PASSWORD"), returnSecureToken: true });
   let r = await istek(AUTH + "accounts:signInWithPassword?key=" + API_KEY, { method: "POST", body });
@@ -188,7 +194,7 @@ if (calis("sevkiyat")) {
   if (!SK || !SP) GSON.sevkiyat = { t: Date.now(), metin: "Bağlantı kurulmamış (Kurulum 9)" };
   else try {
     const C = X.SEVK_CFG, DBS = (env("SEVK_DB_URL") || C.db).replace(/\/$/, "");
-    const lg = await istek((env("SEVK_AUTH_URL") || AUTH) + "accounts:signInWithPassword?key=" + C.apiKey, { method: "POST", body: JSON.stringify({ email: C.ep(SK), password: SP, returnSecureToken: true }) });
+    const lg = await sevkGir(C, SK, SP);
     if (!lg.ok) throw new Error("Fabrika Sevkiyat'a giriş olmadı (" + (((lg.j.error || {}).message) || lg.st) + ") — Kurulum 9'daki kullanıcı adı/şifreyi kontrol et");
     const tk = lg.j.idToken;
     const sorgu = async (yolu, q) => { const r = await istek(DBS + "/" + yolu + ".json?auth=" + encodeURIComponent(tk) + "&" + q); if (!r.ok) throw new Error(yolu + " okunamadı (" + r.st + (r.st === 401 ? ": izin yok — ajan kullanıcısına Muhasebe rolü + Sevkiyat izni ver" : "") + ")"); return r.j || {}; };
@@ -596,7 +602,7 @@ if (calis("talep")) {
       // Fabrika Sevkiyat girişi (iş emri taslağı için)
       let fab = null; const SK = String(GIZLI.sevkKul || "").trim(), SP = String(GIZLI.sevkSifre || "");
       if (SK && SP) try { const C = X.SEVK_CFG, DBS = (env("SEVK_DB_URL") || C.db).replace(/\/$/, "");
-        const lg = await istek((env("SEVK_AUTH_URL") || AUTH) + "accounts:signInWithPassword?key=" + C.apiKey, { method: "POST", body: JSON.stringify({ email: C.ep(SK), password: SP, returnSecureToken: true }) });
+        const lg = await sevkGir(C, SK, SP);
         if (lg.ok) fab = { DBS, tk: lg.j.idToken }; } catch (e) { }
       // teklif taslakları için Gmail (IMAP «Taslaklar»)
       let cl = null, taslakKutu = null;
