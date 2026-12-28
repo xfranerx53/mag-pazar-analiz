@@ -13,7 +13,7 @@ on:
     - cron: "33 6 * * *"    # 09:33 özel günler
     - cron: "37 8 * * *"    # 11:37 günün paylaşımı
     - cron: "41 11 * * *"   # 14:41 yedek deneme
-    - cron: "37 16 * * *"   # 19:37 Perşembe Reels, sonuçlar ve yorumlar
+    - cron: "7 18 * * *"    # 21:07 Perşembe Reels, sonuçlar ve yorumlar
 permissions:
   contents: read
 concurrency:
