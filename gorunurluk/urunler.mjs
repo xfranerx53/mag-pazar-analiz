@@ -24,7 +24,15 @@ export const FOTO = {
 /* filmler: kendi YouTube kanalımız */
 export const FILM = {
   kurumsal: { id: "y52Dn4k5Gpc", ad: "Mag Ambalaj tanıtım filmi", sn: 35, yatay: 1, p: "kurumsal-yatay" }, magpack: { id: "vFET0tndkTo", ad: "magpack rulo poşet filmi", sn: 20 }, baskili: { id: "RfgfOghjQpw", ad: "Markanıza özel baskılı poşet filmi", sn: 23 },
-  vakum: { id: "RRzl1WBQogU", ad: "Gıda için vakum poşet filmi", sn: 17 }, strec: { id: "vi0L21Q5EmE", ad: "Palet ve gıda streci filmi", sn: 17 }, endustriyel: { id: "vgiVMZrAoUw", ad: "Endüstriyel poşet filmi", sn: 23 }
+  vakum: { id: "RRzl1WBQogU", ad: "Gıda için vakum poşet filmi", sn: 17 }, strec: { id: "vi0L21Q5EmE", ad: "Palet ve gıda streci filmi", sn: 17 }, endustriyel: { id: "vgiVMZrAoUw", ad: "Endüstriyel poşet filmi", sn: 23 },
+  atlet: { id: "lY7CJmKcrG4", ad: "Atlet poşet filmi", sn: 14, t: "2026-12-28T22:30:00+03:00" },
+  bakliyat: { id: "PAaEdKaxOeg", ad: "Bakliyat ve kuruyemiş poşeti filmi", sn: 13, t: "2026-12-28T22:30:00+03:00" },
+  bantli: { id: "Sw5q34ofa2M", ad: "Bantlı poşet filmi", sn: 13, t: "2026-12-28T22:30:00+03:00" },
+  paletstreci: { id: "3qe-NNE-DAE", ad: "Palet streci filmi", sn: 15, t: "2026-12-28T22:30:00+03:00" },
+  gidastreci: { id: "7-1HmuGPf7M", ad: "Gıda streci filmi", sn: 13, t: "2026-12-28T22:30:00+03:00" },
+  kasa: { id: "syX2ufs9vro", ad: "Kasa torbası filmi", sn: 13, t: "2026-12-28T22:30:00+03:00" },
+  bardak: { id: "5Y3I9LsKFsM", ad: "Bardak poşeti filmi", sn: 13, t: "2026-12-28T22:30:00+03:00" },
+  agir: { id: "hxDPphLSVAI", ad: "Ağır hizmet torbası filmi", sn: 13, t: "2026-12-28T22:30:00+03:00" }
 };
 
 /* ---------- sitedeki sayfalara eklenenler ---------- */
@@ -47,7 +55,7 @@ export const EK = {
   ad: "Atlet poşet", form: "Atlet poşet", baslik: "Atlet Poşet: Baskılı ve Baskısız Market Poşeti | Mag Ambalaj",
   aciklama: "Baskılı ve baskısız atlet poşet üretimi. Hazır ölçüler 24×40, 27×50 ve 30×60 cm, özel ölçü yapılır. Market, fırın ve restoranlar için. Siz isteyin, biz üretelim.",
   alt: { a04: "Baskılı atlet poşet, restoran için yuvarlak logolu", a02: "Baskılı market poşeti, iki renk logolu", a06: "Baskılı atlet poşet, fırın için çok renkli", a08: "Baskılı atlet poşet, restoran için yeşil logolu", a12: "Baskılı atlet poşet, altın tonlu logolu", a01: "Baskısız beyaz atlet poşet, düz ağızlı", a10: "İhracat için baskılı atlet poşet", a14: "İnce form atlet poşet, fırınlar için baskılı ekmek poşeti", t_siyahatlet: "Baskılı siyah atlet poşet", a03: "Baskısız beyaz atlet poşet, dilli ağızlı", t_siyah: "Baskısız siyah atlet poşet" },
-  film: "baskili", filmMetin: "Baskılı poşetin tasarımdan teslimata yolculuğu.",
+  film: "atlet", filmMetin: "Market, fırın ve lokantalar için; beyaz, siyah ya da renkli.",
   bolum: [
     ["Atlet poşet nedir?", m(p("Atlet poşet, iki sapı ve yan körükleriyle atlet biçiminde kesilen taşıma poşetidir. Marketten restorana kasada en çok kullanılan <b>market poşeti</b> budur. HDPE’den üretilen ince ve hışırtılı türüne " + L("hisir-poset", "hışır poşet") + " denir; LDPE olanı daha yumuşak ve parlaktır."))],
     ["Atlet poşet ölçüleri", tb(["Ölçü", "Sık kullanıldığı yer"], [["24×40 cm", "Eczane, büfe, tatlıcı, küçük paket"], ["27×50 cm", "Fırın, manav, bakkal, paket servis"], ["30×60 cm", "Süpermarket ve restoran"], ["20×35, 22×50, 24×45, 28×55, 42×57 cm", "Ürettiğimiz diğer örnek ölçüler"], ["Size özel", "En, körük, boy ve kalınlık siparişe göre belirlenir"]], "Atlet poşet ölçüleri")],
@@ -82,6 +90,7 @@ export const EK = {
   ilgili: ["naylon-torba", "koruklu-poset", "durum-poseti", "lavas-poseti", "cop-torbasi", "tek-kullanimlik-onluk"]
 },
 "bantli-poset": {
+  film: "bantli", filmMetin: "Tekstil ve e-ticaret için, makine gerekmeden kapanan poşet.",
   ad: "Bantlı poşet", form: "Bantlı poşet", baslik: "Bantlı Poşet: Yapışkanlı Şeffaf Tekstil Poşeti | Mag Ambalaj",
   aciklama: "Yapışkan bantlı kapaklı poşet: şeffaf ya da markanızın deseniyle baskılı. Tişört, iç giyim, aksesuar ve e-ticaret paketlemesi için. Siz isteyin, biz üretelim.",
   alt: { b1: "Baskılı bantlı poşet, tüm yüzey desenli", b2: "Şeffaf bantlı poşet, yapışkan kapaklı", e5: "Yapışkanlı jelatin poşet, tekstil paketinde", e8: "Şeffaf jelatin poşet, küçük üründe" },
@@ -164,7 +173,7 @@ export const URUN = [
   sss: [["Baskılı poşet fiyatı neye göre belirlenir?", FIYAT], ["200 kilo poşet kaç adet eder?", "Ölçüye ve kalınlığa göre değişir; " + L("/rehber/kac-kilo-poset-lazim/", "hesaplayıcımızla") + " kendi ölçünüzü görebilirsiniz."], ["Rulo poşete baskı yapılıyor mu?", "Hayır, rulo poşet baskısız üretilir."], ["Poşetin iki yüzüne farklı baskı olur mu?", "Olur. Ücrete tabi poşette bir yüze Sıfır Atık logosu ve slogan, diğer yüze markanız gelebilir."]],
   ilgili: ["kulplu-poset", "el-gecmeli-poset", "takviyeli-poset", "durum-poseti"] },
 
-{ yol: "hisir-poset", ust: "atlet-poset", ad: "Hışır poşet", ozet: "HDPE, ince ve sağlam", form: "Atlet poşet",
+{ guncel: "2026-12-28", film: "atlet", filmMetin: "Market, fırın ve lokantalar için atlet poşet.", yol: "hisir-poset", ust: "atlet-poset", ad: "Hışır poşet", ozet: "HDPE, ince ve sağlam", form: "Atlet poşet",
   baslik: "Hışır Poşet: Toptan HDPE Atlet Poşet Üretimi | Mag Ambalaj", h1: "Hışır poşet",
   aciklama: "Hışır poşet üretimi: HDPE atlet poşet, beyaz, siyah ve renkli. 24×40, 27×50, 30×60 cm ve özel ölçü. Baskısız 20 kg, baskılı 200 kg’dan başlayan sipariş.",
   lead: "Dokununca hışırdadığı için bu adı alan HDPE atlet poşet. İncedir, hafiftir ve ağırlığına göre yüksek yük taşır.",
@@ -178,7 +187,7 @@ export const URUN = [
   sss: [["Hışır poşet ile naylon poşet farkı nedir?", "Hışır poşet HDPE’dir; ince, mat ve hışırtılıdır. Naylon poşet denince genellikle LDPE anlaşılır; daha yumuşak, parlak ve esnektir. Ayrıntısı " + L("/rehber/hdpe-ldpe-farki/", "HDPE ve LDPE farkı") + " yazımızda."], ["Hışır poşet kilo fiyatı neye göre değişir?", "Ölçü, kalınlık, renk, baskı ve sipariş miktarına göre değişir."], ["1 kilo hışır poşet kaç adettir?", "24×40 cm ince poşette kiloda yüzlerce adet çıkar; kesin sayı kalınlığa bağlıdır. " + L("/rehber/kac-kilo-poset-lazim/", "Hesaplayıcıyla") + " kendi ölçünüze bakabilirsiniz."]],
   ilgili: ["siyah-poset", "ekmek-poseti", "baskili-poset", "naylon-torba"] },
 
-{ yol: "ekmek-poseti", ust: "atlet-poset", ad: "Ekmek poşeti", ozet: "Fırınlar için ince form ve rulo", form: "Atlet poşet",
+{ guncel: "2026-12-28", film: "atlet", filmMetin: "Fırın, market ve lokantalar için atlet poşet.", yol: "ekmek-poseti", ust: "atlet-poset", ad: "Ekmek poşeti", ozet: "Fırınlar için ince form ve rulo", form: "Atlet poşet",
   baslik: "Ekmek Poşeti: Fırınlar için Baskılı ve Rulo | Mag Ambalaj", h1: "Ekmek poşeti",
   aciklama: "Fırın ve unlu mamul işletmeleri için ekmek poşeti: ince form atlet, fırıncı rulo ve fırın kasası torbası. Baskılı ya da düz, size özel ölçüde.",
   lead: "Ekmek ve simit için ince ve uzun kesilen saplı poşet, tezgâh için fırıncı rulo ve kasa için iç torba. Fırınınızın üç poşeti tek yerden.",
@@ -191,7 +200,7 @@ export const URUN = [
   sss: [["Ekmek poşeti hangi ölçüde olur?", "22×50 cm sık çalıştığımız ince formdur. Ekmeğinizin boyunu yazarsanız ölçüyü ona göre üretiriz."], ["Ekmek poşeti fiyatı neye göre belirlenir?", FIYAT], ["Bu poşetler fırında pişirme için mi?", "Hayır. Ekmeği taşımak ve korumak içindir; fırında pişirmeye uygun değildir."]],
   ilgili: ["hisir-poset", "kasa-torbasi", "baskili-poset", "lavas-poseti"] },
 
-{ yol: "siyah-poset", ust: "atlet-poset", ad: "Siyah poşet", ozet: "İçini göstermeyen atlet poşet ve torba", form: "Atlet poşet",
+{ guncel: "2026-12-28", film: "atlet", filmMetin: "Beyaz, siyah ya da renkli atlet poşet.", yol: "siyah-poset", ust: "atlet-poset", ad: "Siyah poşet", ozet: "İçini göstermeyen atlet poşet ve torba", form: "Atlet poşet",
   baslik: "Siyah Poşet: Atlet, Torba ve Kulplu, Toptan | Mag Ambalaj", h1: "Siyah poşet",
   aciklama: "Siyah poşet üretimi: içini göstermeyen siyah atlet poşet, siyah torba ve siyah kulplu mağaza poşeti. Baskısız ya da altın tonlu baskılı, size özel ölçüde.",
   lead: "İçindekini göstermeyen siyah film; baskısız atlet poşet ve torbada sade, yaldız baskılı mağaza poşetinde şık durur.",
@@ -233,7 +242,7 @@ export const URUN = [
   sss: [["El geçmeli poşet fiyatı neye göre belirlenir?", FIYAT], ["Tüm yüzeye baskı yapılabilir mi?", "Evet. Desen poşetin bütün yüzeyine basılabilir."], ["El geçmeli poşet ile kulplu poşet farkı nedir?", "El geçmelide tutma yeri poşetin üzerine kesilir. Kulpluda ağza ayrı kulp kaynaklanır, kolda da taşınır."]],
   ilgili: ["takviyeli-poset", "kulplu-poset", "baskili-poset", "jelatin-poset"] },
 
-{ yol: "takviyeli-poset", ust: "magaza-poseti", ad: "Takviyeli poşet", ozet: "El yeri güçlendirilmiş", form: "Mağaza poşeti",
+{ guncel: "2026-12-28", film: "baskili", filmMetin: "Mağazanızdan çıkan her poşet markanızı taşır.", yol: "takviyeli-poset", ust: "magaza-poseti", ad: "Takviyeli poşet", ozet: "El yeri güçlendirilmiş", form: "Mağaza poşeti",
   baslik: "Takviyeli Poşet: Baskılı ve Baskısız, Toptan | Mag Ambalaj", h1: "Takviyeli poşet",
   aciklama: "Takviyeli poşet üretimi: el yeri ek film katıyla güçlendirilmiş LDPE poşet. Baskılı ve baskısız, 40×50 cm ve size özel ölçülerde toptan sipariş.",
   lead: "El yeri ikinci bir film katıyla güçlendirilmiş, yumuşak ve tok LDPE poşet. Baskılı da baskısız da üretiliyor.",
@@ -247,7 +256,7 @@ export const URUN = [
   sss: [["Takviyeli poşet numaraları ne anlama gelir?", "Numara boyu gösterir, ancak üreticiden üreticiye değişir. Bu yüzden siparişte en × boy ölçüsünü cm olarak alıyoruz."], ["Takviyeli poşet fiyatı neye göre belirlenir?", FIYAT], ["Takviyeli poşet neden LDPE?", "LDPE yumuşak ve esnektir; ek kat bu film üzerinde düzgün kaynar, poşet tok durur."]],
   ilgili: ["el-gecmeli-poset", "kulplu-poset", "baskili-poset", "bantli-poset"] },
 
-{ yol: "palet-streci", ust: "strec-film", ad: "Palet streci", ozet: "17 ve 23 mikron, 300 m rulo", form: "Streç film", film: "strec", filmMetin: "Palet ve gıda streci 17 saniyede.",
+{ guncel: "2026-12-28", yol: "palet-streci", ust: "strec-film", ad: "Palet streci", ozet: "17 ve 23 mikron, 300 m rulo", form: "Streç film", film: "paletstreci", filmMetin: "Deponuzun günlük ihtiyacı, elle ve makineyle sarım için.",
   baslik: "Palet Streci: 17 ve 23 Mikron, 300 Metre | Mag Ambalaj", h1: "Palet streci",
   aciklama: "Palet streci üretimi: 17 mikron ve 23 mikron Süperpower, 300 metre rulo. El streci, makine streci ve jumbo rulo. Depo, fabrika ve lojistik için toptan.",
   lead: "Kolileri palete sabitleyen, toz ve neme karşı saran streç film. Elle sarım, makine ve yoğun kullanım için üç ayrı rulo.",
@@ -261,7 +270,7 @@ export const URUN = [
   sss: [["Palet streci kaç mikron olur?", "17 ve 23 mikron üretiyoruz. Hafif ve düzgün yükte 17, ağır ve köşeli yükte 23 mikron kullanılır."], ["Bir rulo palet streci kaç metre?", "300 metre."], ["Palet streci fiyatı neye göre belirlenir?", "Kalınlık, rulo ebadı ve rulo adedine göre teklif veriyoruz. Teklifleri karşılaştırırken net kiloya bakılması gerekir."], ["Palet streciyle gıda kapatılır mı?", "Hayır. Gıda için " + L("gida-streci", "gıda streci") + " üretiyoruz."]],
   ilgili: ["gida-streci", "agir-hizmet-torbasi", "kasa-torbasi", "koruklu-poset"] },
 
-{ yol: "gida-streci", ust: "strec-film", ad: "Gıda streci", ozet: "8 ve 9 mikron, 45 cm × 1500 m", form: "Streç film", film: "strec", filmMetin: "Palet ve gıda streci 17 saniyede.",
+{ guncel: "2026-12-28", yol: "gida-streci", ust: "strec-film", ad: "Gıda streci", ozet: "8 ve 9 mikron, 45 cm × 1500 m", form: "Streç film", film: "gidastreci", filmMetin: "Market, kasap ve endüstriyel mutfaklar için gıda streci.",
   baslik: "Gıda Streci: 45 cm × 1500 m Endüstriyel Rulo | Mag Ambalaj", h1: "Gıda streci",
   aciklama: "PE gıda streci üretimi: 8 ve 9 mikron, 45 cm × 1500 m rulo. Market, kasap, şarküteri, restoran ve toplu yemek mutfakları için toptan gıda streci.",
   lead: "Tabak, tepsi ve kabı kapatan ince PE streç. 45 cm genişliğinde, 1500 metrelik rulolarla mutfakta ve reyonda uzun süre yeter.",
@@ -275,7 +284,7 @@ export const URUN = [
   sss: [["Gıda streci PVC mi PE mi?", "Ürettiğimiz gıda streci PE’dir."], ["Gıda streci kaç metre?", "Rulolarımız 1500 metredir, genişliği 45 cm’dir."], ["Gıda streci fiyatı neye göre belirlenir?", "Kalınlık, rulo ölçüsü ve adede göre teklif veriyoruz."]],
   ilgili: ["palet-streci", "plast-kagit", "vakum-poset", "kasa-torbasi"] },
 
-{ yol: "bakliyat-poseti", ust: "endustriyel-poset", ad: "Bakliyat poşeti", ozet: "Yan körüklü, şeffaf, dik durur", form: "Endüstriyel poşet", film: "endustriyel", filmMetin: "Endüstriyel poşet çeşitlerimiz.",
+{ guncel: "2026-12-28", yol: "bakliyat-poseti", ust: "endustriyel-poset", ad: "Bakliyat poşeti", ozet: "Yan körüklü, şeffaf, dik durur", form: "Endüstriyel poşet", film: "bakliyat", filmMetin: "Bakliyat, makarna ve kuruyemiş için yan körüklü şeffaf poşet.",
   baslik: "Bakliyat Poşeti: Şeffaf, Yan Körüklü, Toptan | Mag Ambalaj", h1: "Bakliyat poşeti",
   aciklama: "Şeffaf bakliyat poşeti üretimi: yan körüklü PE poşet; pirinç, mercimek, nohut, makarna ve kuruyemiş için. 1 kg, 2 kg, 5 kg ve istediğiniz gramaja göre ölçü.",
   lead: "Ürünü gösteren şeffaf film ve dolunca dik duran yan körük. Pirinç, mercimek, makarna ve kuruyemiş paketleyen işletmeler için.",
@@ -289,7 +298,7 @@ export const URUN = [
   sss: [["1 kg bakliyat için poşet ölçüsü nedir?", "Ürünün hacmine göre değişir. Ürünü ve gramajı yazın, en + körük × boy olarak ölçüyü verelim."], ["Bakliyat poşeti fiyatı neye göre belirlenir?", FIYAT], ["Bakliyat poşeti kaynakla kapanır mı?", "Evet. PE film ağız kaynak makinesiyle kapatılır."]],
   ilgili: ["koruklu-poset", "naylon-torba", "jelatin-poset", "bardak-poseti"] },
 
-{ yol: "kasa-torbasi", ust: "endustriyel-poset", ad: "Kasa torbası", ozet: "Kasa ve koli içi astar", form: "Endüstriyel poşet", film: "endustriyel", filmMetin: "Endüstriyel poşet çeşitlerimiz.",
+{ guncel: "2026-12-28", yol: "kasa-torbasi", ust: "endustriyel-poset", ad: "Kasa torbası", ozet: "Kasa ve koli içi astar", form: "Endüstriyel poşet", film: "kasa", filmMetin: "Sebze, meyve ve fırın kasaları için, kasanıza uygun ölçüde.",
   baslik: "Kasa Torbası: Kasa ve Koli İçi Poşet | Mag Ambalaj", h1: "Kasa torbası",
   aciklama: "Kasa içi ve koli içi torba üretimi: HDPE kasa torbası; sebze, meyve, ekmek, et ve parça kasaları için. Kasanızın ölçüsüne göre toptan üretim.",
   lead: "Plastik kasanın ve kolinin içine serilen HDPE torba. Ürünü kasadan ayırır, kasayı temiz tutar, ağzı kapatılınca tozdan korur.",
@@ -302,7 +311,7 @@ export const URUN = [
   sss: [["Kasa torbası fiyatı neye göre belirlenir?", "Ölçü, kalınlık ve kilo miktarına göre teklif veriyoruz."], ["Koli içi torba da aynı ürün mü?", "Evet. Koli ölçüsüne göre üretildiğinde koli içi torba ya da koli astarı denir."], ["Daha kalın torba gerekiyorsa?", "Ağır yük için " + L("agir-hizmet-torbasi", "ağır hizmet torbası") + " üretiyoruz."]],
   ilgili: ["agir-hizmet-torbasi", "koruklu-poset", "ekmek-poseti", "palet-streci"] },
 
-{ yol: "bardak-poseti", ust: "endustriyel-poset", ad: "Bardak poşeti", ozet: "Karton ve plastik bardak paketleme", form: "Endüstriyel poşet", film: "endustriyel", filmMetin: "Endüstriyel poşet çeşitlerimiz.",
+{ guncel: "2026-12-28", yol: "bardak-poseti", ust: "endustriyel-poset", ad: "Bardak poşeti", ozet: "Karton ve plastik bardak paketleme", form: "Endüstriyel poşet", film: "bardak", filmMetin: "Karton ve plastik bardaklar için, kolon ölçünüze göre.",
   baslik: "Bardak Poşeti: Karton ve Plastik Bardak | Mag Ambalaj", h1: "Bardak poşeti",
   aciklama: "Bardak poşeti üretimi: karton ve plastik bardak, kapak ve kâse paketleme için şeffaf PE poşet. Bardak çapına ve kolon adedine göre ölçü.",
   lead: "İç içe dizilen bardakları kolon hâlinde saran dar ve uzun şeffaf poşet. Bardak, kapak ve kâse üreticileri için.",
@@ -344,7 +353,7 @@ export const URUN = [
   sss: [["Plast kağıt gıdaya temas eder mi?", "Et, balık ve peynir arası için kullanılan PE tabakadır. Kullanım yerinizi yazın, filmi ona göre üretelim. Tesisimiz ISO 22000 belgelidir."], ["Plast kağıt fiyatı neye göre belirlenir?", "Tabaka ölçüsü, kalınlık ve kilo miktarına göre teklif veriyoruz."], ["Baskılı plast kağıt var mı?", "Plast kağıt baskısız üretilir."]],
   ilgili: ["gida-streci", "vakum-poset", "kasa-torbasi", "naylon-torba"] },
 
-{ yol: "agir-hizmet-torbasi", ust: "endustriyel-poset", ad: "Ağır hizmet torbası", ozet: "Kalın PE, yan körüklü", form: "Endüstriyel poşet", film: "endustriyel", filmMetin: "Endüstriyel poşet çeşitlerimiz.",
+{ guncel: "2026-12-28", yol: "agir-hizmet-torbasi", ust: "endustriyel-poset", ad: "Ağır hizmet torbası", ozet: "Kalın PE, yan körüklü", form: "Endüstriyel poşet", film: "agir", filmMetin: "Granül, yem, tuz ve hırdavat için kalın filmden torba.",
   baslik: "Ağır Hizmet Torbası: Kalın Naylon Torba | Mag Ambalaj", h1: "Ağır hizmet torbası",
   aciklama: "Ağır hizmet torbası üretimi: kalın PE, yan körüklü naylon torba. Granül, gübre, yem, tuz, hırdavat ve ağır parça için istediğiniz ölçü ve kalınlıkta.",
   lead: "Ağır ve hacimli ürünler için kalın PE filmden üretilen, yan körüklü torba. Dolunca köşeli durur, palete düzgün dizilir.",
@@ -358,7 +367,7 @@ export const URUN = [
   sss: [["Ağır hizmet torbası kaç kilo taşır?", "Film kalınlığına ve ölçüye göre değişir. Hedef ağırlığı yazın, torbayı ona göre üretelim."], ["Kalın naylon torba fiyatı neye göre belirlenir?", FIYAT], ["Ağır hizmet çöp torbası var mı?", "Evet. " + L("cop-torbasi", "Çöp torbası") + " sayfamıza bakabilirsiniz."]],
   ilgili: ["koruklu-poset", "palet-streci", "kasa-torbasi", "cop-torbasi"] },
 
-{ yol: "koruklu-poset", ust: "torba", ad: "Körüklü poşet", ozet: "Yan körüklü torba, geniş hacim", form: "Torba",
+{ guncel: "2026-12-28", film: "bakliyat", filmMetin: "Yan körüklü şeffaf poşetin rafta duruşu.", yol: "koruklu-poset", ust: "torba", ad: "Körüklü poşet", ozet: "Yan körüklü torba, geniş hacim", form: "Torba",
   baslik: "Körüklü Poşet ve Körüklü Torba, Toptan | Mag Ambalaj", h1: "Körüklü poşet",
   aciklama: "Yan körüklü poşet ve torba üretimi: HDPE, LDPE, MDPE; şeffaf, beyaz, siyah ve renkli. 42+15+15×42’den 74+14+14×110 cm’ye örnek ölçüler ve özel ölçü.",
   lead: "İki yanındaki katlama açıldığında kutu gibi genişleyen torba. Hacimli ürün, koli içi ve tekstil için.",
