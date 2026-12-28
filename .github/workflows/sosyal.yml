@@ -1,0 +1,41 @@
+# 📅 Instagram + Facebook: takvimdeki paylaşımı yayınlar, beğeni/yorum/erişimi toplar. Sahip onayı (ajan/sosyal/ayar/durum = "acik") yoksa yayın yapmaz.
+name: Sosyal medya
+on:
+  workflow_dispatch:
+    inputs:
+      is:
+        description: "calis | dene"
+        default: dene
+  push:
+    branches: [main]
+    paths: ["sosyal/**", "paylasim/liste.json", "paylasim/video.json"]
+  schedule:
+    - cron: "33 6 * * *"    # 09:33 özel günler
+    - cron: "37 8 * * *"    # 11:37 günün paylaşımı
+    - cron: "41 11 * * *"   # 14:41 yedek deneme
+    - cron: "27 16 * * *"   # 19:27 sonuçlar ve yorumlar
+permissions:
+  contents: read
+concurrency:
+  group: sosyal
+jobs:
+  sosyal:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - if: github.event_name == 'push' || github.event.inputs.is == 'dene'
+        run: |
+          [ "${{ github.event_name }}" = push ] && sleep 150   # görseller yayına çıksın
+          node sosyal/yayin.mjs dene
+      - if: github.event_name != 'push' && github.event.inputs.is != 'dene'
+        run: npm install --no-save --no-audit --no-fund firebase-admin@12
+      - if: github.event_name != 'push' && github.event.inputs.is != 'dene'
+        run: node sosyal/yayin.mjs calis
+        env:
+          SA: ${{ secrets.MAG_FIREBASE_SA }}
+          DB_URL: https://mag-pazar-default-rtdb.europe-west1.firebasedatabase.app
+          META_TOKEN: ${{ secrets.META_TOKEN }}
