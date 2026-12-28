@@ -12,8 +12,8 @@ const R = "/rehber/";
 export const SAYFALAR = [
 {
  yol: "poset-ucreti-2027", kisa: "2027 poşet ücreti ve kuralları", ozet: "Yeni ücret, hangi poşet ücretsiz verilir, kalınlık ve baskı kuralları",
- baslik: "2027 poşet ücreti: 1,30 TL ve işletmeler için kurallar", h1: "2027 poşet ücreti ve işletmelerin uyacağı kurallar",
- aciklama: "2027 plastik poşet ücreti 1 Ocak’tan itibaren vergiler dahil 1,30 TL. Hangi poşet ücretsiz verilir, 15 ve 40 mikron kuralı, barkod ve Sıfır Atık logosu.",
+ baslik: "2027 Poşet Ücreti Ne Kadar? Poşet Parası 1,30 TL", h1: "2027 poşet ücreti ne kadar? İşletmeler için kurallar", guncel: "2026-12-28",
+ aciklama: "Market poşeti 1 Ocak 2027’den itibaren 1,30 TL (2026’da 1 TL). Hangi poşet ücretsiz, işletmeler neye uymalı: kalınlık, barkod ve Sıfır Atık logosu kuralları.",
  lead: "Plastik taşıma poşeti 1 Ocak 2027’den itibaren vergiler dahil adet başına 1,30 TL’den satılacak. Bu tutarın altında ya da üstünde ücret alınamaz.",
  gorsel: B("a08"), alt: "Baskısız beyaz atlet poşet", wa: "poşet ücreti yazınızı okudum, ücrete tabi poşet için bilgi almak istiyorum",
  bolum: [
@@ -29,7 +29,7 @@ export const SAYFALAR = [
 },
 {
  yol: "silivri-poset-toptan", kisa: "Silivri ve çevresi için poşet üretimi", ozet: "Kendi tesisimizde üretim, numune ve teslim",
- baslik: "Silivri ambalaj firması: toptan ve baskılı poşet", h1: "Silivri’de ambalaj ve toptan poşet üretimi",
+ baslik: "Silivri Ambalaj Firması: Toptan ve Baskılı Poşet Üretimi", h1: "Silivri’de ambalaj ve toptan poşet üretimi", guncel: "2026-12-28",
  aciklama: "Silivri ambalaj ve poşet üreticisi: rulo, atlet, baskılı ve vakum poşet, palet ve gıda streci. Market, manav, fırın ve mağazalar için. Teklif isteyin.",
  lead: "Tesisimiz Silivri’de, E-5 üzerinde. Çevredeki market, manav, fırın, kasap ve mağazalar için rulo, atlet, baskılı ve vakum poşet ile streç film üretiyoruz. Siz isteyin, biz üretelim.",
  gorsel: { g: "tesis", w: 1600, h: 810, genis: 1 }, alt: "Mag Ambalaj Silivri üretim tesisi", wa: "Silivri ve çevresi için toptan poşet fiyatı almak istiyorum",
