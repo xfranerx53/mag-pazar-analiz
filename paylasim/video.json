@@ -1,51 +1,22 @@
 [
- {
-  "id": "kurumsal",
-  "ad": "Mag Ambalaj: Siz isteyin, biz üretelim",
-  "sn": 35,
-  "m": "1993’ten beri plastik sektöründeyiz. Silivri’deki tesisimizden rulo poşet, mağaza poşeti, atlet poşet, vakum poşet, streç film ve endüstriyel poşet sunuyor; ölçüyü, rengi ve baskıyı işletmenize göre belirliyoruz.\n\nTelefon: 0212 652 66 45\nWhatsApp: 0530 695 97 67\nhttps://magambalaj.com",
-  "e": "\n\n#magambalaj #ambalaj #poşet #üretim #silivri"
- },
- {
-  "id": "kurumsal-yatay",
-  "ad": "Mag Ambalaj tanıtım filmi (yatay)",
-  "sn": 35,
-  "m": "1993’ten beri plastik sektöründeyiz. Silivri’deki tesisimizden rulo poşet, mağaza poşeti, atlet poşet, vakum poşet, streç film ve endüstriyel poşet sunuyor; ölçüyü, rengi ve baskıyı işletmenize göre belirliyoruz.\n\nTelefon: 0212 652 66 45\nWhatsApp: 0530 695 97 67\nhttps://magambalaj.com",
-  "e": "\n\n#magambalaj #ambalaj #poşet #üretim #silivri"
- },
- {
-  "id": "magpack",
-  "ad": "magpack rulo poşet: reyonda düzen, elde kolaylık",
-  "sn": 20,
-  "m": "Market, manav, şarküteri ve fırın reyonları için magpack rulo poşet. Standart ve EKO seride küçük, orta ve büyük boy; her kolide 20 rulo.\n\nhttps://magambalaj.com/urunler/rulo-poset/\n\nTelefon: 0212 652 66 45\nWhatsApp: 0530 695 97 67\nhttps://magambalaj.com",
-  "e": "\n\n#magambalaj #rulopoşet #market #manav #magpack"
- },
- {
-  "id": "baskili",
-  "ad": "Markanıza özel baskılı poşet",
-  "sn": 23,
-  "m": "Mağazanızdan çıkan her poşet markanızı taşır. 4 renge kadar baskı yapıyor, tasarımı üretimden önce onayınıza sunuyoruz. En az sipariş 200 kg, onaydan sonra ortalama teslim 10–15 iş günü.\n\nhttps://magambalaj.com/urunler/magaza-poseti/\n\nTelefon: 0212 652 66 45\nWhatsApp: 0530 695 97 67\nhttps://magambalaj.com",
-  "e": "\n\n#magambalaj #baskılıpoşet #mağaza #marka"
- },
- {
-  "id": "vakum",
-  "ad": "Gıda için vakum poşet",
-  "sn": 17,
-  "m": "Et, şarküteri ve kuru gıda için şeffaf vakum poşet. İstediğiniz ölçüde hazırlıyoruz.\n\nhttps://magambalaj.com/urunler/vakum-poset/\n\nTelefon: 0212 652 66 45\nWhatsApp: 0530 695 97 67\nhttps://magambalaj.com",
-  "e": "\n\n#magambalaj #vakumpoşet #şarküteri #gıda"
- },
- {
-  "id": "strec",
-  "ad": "Palet ve gıda streci",
-  "sn": 17,
-  "m": "Palet streci yükünüzü sevkiyat boyunca bir arada tutar. Gıda streci market ve mutfaklar için.\n\nhttps://magambalaj.com/urunler/strec-film/\n\nTelefon: 0212 652 66 45\nWhatsApp: 0530 695 97 67\nhttps://magambalaj.com",
-  "e": "\n\n#magambalaj #paletstreci #gıdastreci #lojistik"
- },
- {
-  "id": "endustriyel",
-  "ad": "İşinize göre endüstriyel poşet",
-  "sn": 23,
-  "m": "Bakliyat poşeti, kasa torbası, bardak poşeti, jelatin poşet ve ağır hizmet torbası. Malzemesini, biçimini ve ölçüsünü işinize göre belirliyoruz.\n\nhttps://magambalaj.com/urunler/endustriyel-poset/\n\nTelefon: 0212 652 66 45\nWhatsApp: 0530 695 97 67\nhttps://magambalaj.com",
-  "e": "\n\n#magambalaj #endüstriyelpoşet #bakliyat #ambalaj"
- }
+{"id": "kurumsal", "ad": "Mag Ambalaj: Siz isteyin, biz üretelim", "sn": 35, "m": "1993’ten beri plastik sektöründeyiz. Silivri’deki tesisimizden rulo poşet, mağaza poşeti, atlet poşet, vakum poşet, streç film ve endüstriyel poşet sunuyor; ölçüyü, rengi ve baskıyı işletmenize göre belirliyoruz.\n\nTelefon: 0212 652 66 45\nWhatsApp: 0530 695 97 67\nhttps://magambalaj.com", "e": "\n\n#magambalaj #ambalaj #poşet #üretim #silivri"},
+{"id": "kurumsal-yatay", "ad": "Mag Ambalaj tanıtım filmi (yatay)", "sn": 35, "m": "1993’ten beri plastik sektöründeyiz. Silivri’deki tesisimizden rulo poşet, mağaza poşeti, atlet poşet, vakum poşet, streç film ve endüstriyel poşet sunuyor; ölçüyü, rengi ve baskıyı işletmenize göre belirliyoruz.\n\nTelefon: 0212 652 66 45\nWhatsApp: 0530 695 97 67\nhttps://magambalaj.com", "e": "\n\n#magambalaj #ambalaj #poşet #üretim #silivri"},
+{"id": "magpack", "ad": "magpack rulo poşet: reyonda düzen, elde kolaylık", "sn": 20, "m": "Market, manav, şarküteri ve fırın reyonları için magpack rulo poşet. Standart ve EKO seride küçük, orta ve büyük boy; her kolide 20 rulo.\n\nhttps://magambalaj.com/urunler/rulo-poset/\n\nTelefon: 0212 652 66 45\nWhatsApp: 0530 695 97 67\nhttps://magambalaj.com", "e": "\n\n#magambalaj #rulopoşet #market #manav #magpack"},
+{"id": "baskili", "ad": "Markanıza özel baskılı poşet", "sn": 23, "m": "Mağazanızdan çıkan her poşet markanızı taşır. 4 renge kadar baskı yapıyor, tasarımı üretimden önce onayınıza sunuyoruz. En az sipariş 200 kg, onaydan sonra ortalama teslim 10–15 iş günü.\n\nhttps://magambalaj.com/urunler/magaza-poseti/\n\nTelefon: 0212 652 66 45\nWhatsApp: 0530 695 97 67\nhttps://magambalaj.com", "e": "\n\n#magambalaj #baskılıpoşet #mağaza #marka"},
+{"id": "vakum", "ad": "Gıda için vakum poşet", "sn": 17, "m": "Et, şarküteri ve kuru gıda için şeffaf vakum poşet. İstediğiniz ölçüde hazırlıyoruz.\n\nhttps://magambalaj.com/urunler/vakum-poset/\n\nTelefon: 0212 652 66 45\nWhatsApp: 0530 695 97 67\nhttps://magambalaj.com", "e": "\n\n#magambalaj #vakumpoşet #şarküteri #gıda"},
+{"id": "strec", "ad": "Palet ve gıda streci", "sn": 17, "m": "Palet streci yükünüzü sevkiyat boyunca bir arada tutar. Gıda streci market ve mutfaklar için.\n\nhttps://magambalaj.com/urunler/strec-film/\n\nTelefon: 0212 652 66 45\nWhatsApp: 0530 695 97 67\nhttps://magambalaj.com", "e": "\n\n#magambalaj #paletstreci #gıdastreci #lojistik"},
+{"id": "endustriyel", "ad": "İşinize göre endüstriyel poşet", "sn": 23, "m": "Bakliyat poşeti, kasa torbası, bardak poşeti, jelatin poşet ve ağır hizmet torbası. Malzemesini, biçimini ve ölçüsünü işinize göre belirliyoruz.\n\nhttps://magambalaj.com/urunler/endustriyel-poset/\n\nTelefon: 0212 652 66 45\nWhatsApp: 0530 695 97 67\nhttps://magambalaj.com", "e": "\n\n#magambalaj #endüstriyelpoşet #bakliyat #ambalaj"},
+{"id": "urunler", "ad": "Her iş için bir ambalaj", "sn": 17, "m": "Market, mağaza, şarküteri, tekstil, depo, fırın ve sanayi. İşinizi yazın, size uygun ambalajı birlikte belirleyelim.\n\nTelefon: 0212 652 66 45\nWhatsApp: 0530 695 97 67\nhttps://magambalaj.com", "e": "\n\n#magambalaj #ambalaj #poşet #toptan #işletme"},
+{"id": "surec", "ad": "Siparişiniz nasıl ilerler?", "sn": 14, "m": "Ürünü, miktarı ve logonuzu iletin; teklifinizi hazırlayalım. Tasarımı üretimden önce görür ve onaylarsınız.\n\nTelefon: 0212 652 66 45\nWhatsApp: 0530 695 97 67\nhttps://magambalaj.com", "e": "\n\n#magambalaj #ambalaj #baskılıpoşet #sipariş #işletme"},
+{"id": "paletstreci", "ad": "Palet streci", "sn": 15, "m": "Depo, fabrika ve lojistik firmaları için elle ve makineyle sarıma uygun palet streci. Aylık ihtiyacınızı yazın, düzenli sevkiyat için teklifinizi hazırlayalım.\n\nTelefon: 0212 652 66 45\nWhatsApp: 0530 695 97 67\nhttps://magambalaj.com", "e": "\n\n#magambalaj #paletstreci #depo #lojistik #sevkiyat"},
+{"id": "kasa", "ad": "Kasa torbası", "sn": 13, "m": "Sebze, meyve ve fırın kasaları için kasa içi torba. Kasanıza uygun ölçüde üretiyoruz.\n\nTelefon: 0212 652 66 45\nWhatsApp: 0530 695 97 67\nhttps://magambalaj.com", "e": "\n\n#magambalaj #kasatorbası #fırın #manav #sebzemeyve"},
+{"id": "magpackseri", "ad": "magpack serisi: iki seri, üç boy", "sn": 16, "m": "magpack rulo poşet, standart ve EKO seride küçük, orta ve büyük boy. Her kolide 20 rulo.\n\nReyonunuzu yazın, numunenizi hazırlayalım.\n\nTelefon: 0212 652 66 45\nWhatsApp: 0530 695 97 67\nhttps://magambalaj.com", "e": "\n\n#magambalaj #rulopoşet #market #manav #magpack"},
+{"id": "bantli", "ad": "Bantlı poşet", "sn": 13, "m": "Yapışkan bandıyla makine gerekmeden kapanan poşet. Tekstil ve e-ticaret gönderileri için, baskılı ya da baskısız.\n\nTelefon: 0212 652 66 45\nWhatsApp: 0530 695 97 67\nhttps://magambalaj.com", "e": "\n\n#magambalaj #bantlıpoşet #tekstil #eticaret #kargo"},
+{"id": "bardak", "ad": "Bardak poşeti", "sn": 13, "m": "Karton ve plastik bardak paketleyen firmalar için şeffaf bardak poşeti. Kolon ölçünüze göre üretiyoruz.\n\nTelefon: 0212 652 66 45\nWhatsApp: 0530 695 97 67\nhttps://magambalaj.com", "e": "\n\n#magambalaj #bardakpoşeti #kartonbardak #horeca"},
+{"id": "tesis", "ad": "Silivri’den Avrupa’ya", "sn": 14, "m": "Silivri’de 4.000 m² kapalı ve 3.000 m² açık alanda üretiyor, yurt içine ve Avrupa’ya gönderiyoruz.\n\nTelefon: 0212 652 66 45\nWhatsApp: 0530 695 97 67\nhttps://magambalaj.com", "e": "\n\n#magambalaj #ambalaj #silivri #üretim #ihracat"},
+{"id": "gidastreci", "ad": "Gıda streci", "sn": 13, "m": "Market, kasap ve endüstriyel mutfaklar için gıda streci. Aylık ihtiyacınızı yazın, teklifinizi hazırlayalım.\n\nTelefon: 0212 652 66 45\nWhatsApp: 0530 695 97 67\nhttps://magambalaj.com", "e": "\n\n#magambalaj #gıdastreci #kasap #mutfak #horeca"},
+{"id": "bakliyat", "ad": "Bakliyat ve kuru gıda poşeti", "sn": 13, "m": "Bakliyat, makarna ve kuruyemiş için yan körüklü şeffaf poşet. Raf düzeninize uygun ölçüde üretiyoruz.\n\nTelefon: 0212 652 66 45\nWhatsApp: 0530 695 97 67\nhttps://magambalaj.com", "e": "\n\n#magambalaj #bakliyat #kuruyemiş #kurugıda #paketleme"},
+{"id": "numune", "ad": "Önce numuneyi görün", "sn": 12, "m": "Sipariş vermeden önce poşeti elinizde görün. Ürününüzü yazın, numunenizi hazırlayalım.\n\nTelefon: 0212 652 66 45\nWhatsApp: 0530 695 97 67\nhttps://magambalaj.com", "e": "\n\n#magambalaj #numune #toptanpoşet #işletme"},
+{"id": "atlet", "ad": "Atlet poşet", "sn": 14, "m": "Market, fırın ve lokantalar için atlet poşet. Beyaz, siyah ya da renkli; 4 renge kadar baskılı.\n\nTelefon: 0212 652 66 45\nWhatsApp: 0530 695 97 67\nhttps://magambalaj.com", "e": "\n\n#magambalaj #atletpoşet #market #fırın #lokanta"},
+{"id": "agir", "ad": "Ağır hizmet torbası", "sn": 13, "m": "Granül, yem, tuz ve hırdavat gibi ağır ürünler için kalın filmden, yan körüklü torba. Ölçüsünü ürününüze göre belirliyoruz.\n\nTelefon: 0212 652 66 45\nWhatsApp: 0530 695 97 67\nhttps://magambalaj.com", "e": "\n\n#magambalaj #ağırhizmettorbası #yem #hırdavat #sanayi"}
 ]
