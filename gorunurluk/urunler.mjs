@@ -124,7 +124,7 @@ export const EK = {
     ["Ne paketliyorsunuz?", tb(["Ürününüz", "Poşet", "Özelliği"], [["Bakliyat, makarna, kuruyemiş", L("bakliyat-poseti", "Bakliyat poşeti"), "Yan körüklü, dik durur, şeffaf"], ["Meyve, sebze, ekmek, parça kasası", L("kasa-torbasi", "Kasa torbası"), "Kasa ve koli içini temiz tutar"], ["Karton ve plastik bardak", L("bardak-poseti", "Bardak poşeti"), "Bardak ve kapak kolonuna göre"], ["Et, balık, peynir arası", L("plast-kagit", "Plast kağıt"), "Düz kesim şeffaf tabaka"], ["Tekstil, hediyelik, kırtasiye", L("jelatin-poset", "Jelatin poşet"), "Berrak PP, bantlı"], ["Ağır ve hacimli yük", L("agir-hizmet-torbasi", "Ağır hizmet torbası"), "Kalın PE, yan körüklü"]], "Ürüne göre endüstriyel poşet")],
     ["Paketleme hattınıza göre üretim", m(p("Endüstriyel poşette ölçü, ürünün kendisinden çıkar. En, körük, boy ve kalınlığı paketleme şeklinize göre belirliyor, aynı ölçüyü sonraki siparişlerinizde aynen üretiyoruz."), p("Ürün örneğinizi ya da kullandığınız poşetin fotoğrafını gönderin. " + ULAS))]
   ],
-  sss: [["Endüstriyel poşet hangi ölçülerde üretilir?", "Sabit ölçü listesi yoktur; en, körük, boy ve kalınlık siparişe göre belirlenir."], ["Endüstriyel poşet fiyatı neye göre belirlenir?", FIYAT], ["Numune alabilir miyim?", "Ürününüzü ve ölçünüzü yazın; elimizdeki benzer örneği ve seçenekleri birlikte değerlendirelim."]],
+  sss: [["Endüstriyel poşet hangi ölçülerde üretilir?", "Sabit ölçü listesi yoktur; en, körük, boy ve kalınlık siparişe göre belirlenir."], ["Endüstriyel poşet fiyatı neye göre belirlenir?", FIYAT]],
   ilgili: ["bakliyat-poseti", "kasa-torbasi", "bardak-poseti", "jelatin-poset", "plast-kagit", "agir-hizmet-torbasi"]
 },
 "vakum-poset": {
