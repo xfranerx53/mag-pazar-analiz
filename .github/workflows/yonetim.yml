@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       islem:
-        description: "saglik | teshis | kural-kontrol | kural-yayinla | zamanlayici-kur"
+        description: "saglik | teshis | kural-kontrol | kural-yayinla | zamanlayici-kur | numune-temizle"
         default: saglik
   push:
     branches: [main]

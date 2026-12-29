@@ -23,6 +23,18 @@ if (env("SA")) {
     if (islem === "saglik") for (const k of ust) { try { const n = Object.keys(await sig(kok + k)).length; log(`   • ${k}: ${n} kayıt`); } catch (e) { log(`   • ${k}: okunamadı`); } }
   } catch (e) { hata++; log("❌ Veritabanı okunamadı:", e.message, "— hizmet hesabının 'Firebase Realtime Database Admin' rolü var mı?"); }
 
+  /* 🎁 numune-temizle: gönderilmemiş mektup taslaklarındaki numune sözlerini çıkarır (firma numune vermiyor, 29.12.2026). Yalnız metin alanları; log'a yalnız sayı yazılır. */
+  if (islem === "numune-temizle") {
+    const kok = env("KOK") + "/ajan/"; let n = 0, kalan = 0;
+    const cevir = s => s.replace(/ numunesi ve fiyat teklifi/g, " fiyat teklifi").replace(/numune ve (net )?fiyat/g, "$1fiyat");
+    for (const y of ["onay", "taslak"]) {
+      const o = (await admin.database().ref(kok + y).once("value")).val() || {}, u = {};
+      for (const [k, v] of Object.entries(o)) for (const a of ["konu", "metin", "govde", "wa"]) if (v && typeof v[a] === "string" && /numune/i.test(v[a])) { const q = cevir(v[a]); if (q !== v[a]) { u[`${k}/${a}`] = q; n++; } if (/numune/i.test(q)) kalan++; }
+      if (Object.keys(u).length) await admin.database().ref(kok + y).update(u);
+    }
+    log(`✅ Taslak metinleri düzeltildi: ${n} alan, numune sözü kalan: ${kalan}`);
+  }
+
   /* 🩺 teşhis: tüm veriyi (fotoğraf ve gizli anahtarlar HARİÇ) ./teshis/ klasörüne yazar; iş akışı bunu ÖZEL depoya (mag-yonetim) gönderir.
      Herkese açık kayda (log) yalnız sayılar yazılır. 30 günden eski hata kayıtları silinir. */
   if (islem === "teshis") {

@@ -698,16 +698,16 @@ if (calis("rapor") || calis("taslak")) {
 }
 
 /* ---------- 📧 7) E-postayı kendisi gönderir — Görevler ekranında seçilen türler ---------- */
-const EPT = ["teklifEp", "tahsilatEp", "tekrarEp", "numuneEp", "fiyatEp", "caprazEp", "uyuyanEp", "takipEp", "tanitim"].filter(k => calis(k));
+const EPT = ["teklifEp", "tahsilatEp", "tekrarEp", "fiyatEp", "caprazEp", "uyuyanEp", "takipEp", "tanitim"].filter(k => calis(k));
 if (EPT.length && !gmailVar) for (const k of EPT) GSON[k] = { t: Date.now(), metin: "Gmail bağlı değil (Kurulum 7b)" };
-const TURA = { tanitim: ["tanitim", "ilk tanıtım e-postası: kurumsal ve saygılı bir dille kendimizi tanıt; kendi tesisimizde işletmeye özel ölçü, renk ve baskıyla ürettiğimizi yaz (öz cümle: “Siz isteyin, biz üretelim.”), numune göndermeyi teklif et; “üretenden alın”, “aracısız”, “ucuz” gibi pazar ağzı kullanma"],
+const TURA = { tanitim: ["tanitim", "ilk tanıtım e-postası: kurumsal ve saygılı bir dille kendimizi tanıt; kendi tesisimizde işletmeye özel ölçü, renk ve baskıyla ürettiğimizi yaz (öz cümle: “Siz isteyin, biz üretelim.”), ölçü ve kullanım bilgisini paylaşırsa fiyat teklifi hazırlayacağımızı yaz; numune önerme; “üretenden alın”, “aracısız”, “ucuz” gibi pazar ağzı kullanma"],
   takipEp: ["takip", "cevapsız tanıtımdan sonra kısa, nazik ikinci e-posta"], teklifEp: ["teklif", "verdiğimiz teklifin nazik hatırlatması; soru veya değişiklik varsa güncelleyelim"],
   tahsilatEp: ["tahsilat", "vadesi geçmiş ödeme için kibar, saygılı hatırlatma; verilen tutarı ve vade tarihini aynen yaz; baskı/tehdit yok; ödendiyse dikkate almayın de"],
   tekrarEp: ["tekrar", "mevcut müşteriye: sipariş aralığına göre stoğu azalmış olabilir; geçen seferki ürünleri hazırlayalım mı diye sor"],
   numuneEp: ["numune", "bıraktığımız numune hakkında görüş iste; beğendiyse sipariş/teklif öner"],
   fiyatEp: ["fiyat", "hammadde maliyet artışı nedeniyle bir sonraki siparişten itibaren geçerli yeni birim fiyat bildirimi; verilen yeni fiyatları aynen yaz; nazik ve gerekçeli"],
-  caprazEp: ["capraz", "mevcut müşteriye, aynı sektördeki müşterilerimizin de aldığı ama onun almadığı ürünü öner; bir sonraki siparişe eklemeyi ya da numuneyi teklif et"],
-  uyuyanEp: ["uyuyan", "uzun süredir sipariş vermeyen eski müşteriyi geri kazan: özlediğimizi söyle, şu an ihtiyacını nereden karşıladığını sor, numune/özel teklif öner (fiyat uydurma)"] };
+  caprazEp: ["capraz", "mevcut müşteriye, aynı sektördeki müşterilerimizin de aldığı ama onun almadığı ürünü öner; bir sonraki siparişe eklemeyi teklif et; numune önerme"],
+  uyuyanEp: ["uyuyan", "uzun süredir sipariş vermeyen eski müşteriyi geri kazan: özlediğimizi söyle, şu an ihtiyacını nereden karşıladığını sor, özel teklif öner (fiyat uydurma, numune önerme)"] };
 const TUR_AD = { tanitim: "tanıtım", takip: "takip", teklif: "teklif hatırlatma", tahsilat: "ödeme hatırlatma", tekrar: "sipariş hatırlatma", numune: "numune takibi", fiyat: "fiyat güncelleme", capraz: "ürün önerisi", uyuyan: "geri kazanım" };
 if (gmailVar && EPT.length) {
   let nodemailer; try { nodemailer = (await import("nodemailer")).default; } catch (e) { log("nodemailer yok, gönderim atlandı"); }
@@ -776,7 +776,7 @@ KURALLAR (hepsine uy):
 1) Dil KURUMSAL, saygılı ve nazik olsun: firma adına "biz" diliyle yaz ("MAG Ambalaj olarak", "sunabiliriz", "memnuniyet duyarız", "rica ederiz"). Tekil ve gündelik kalıplar YASAK: "getireyim, götüreyim, uğrayayım, uğrasam, bırakayım, göndereyim, yazıyorum". Argo, laubalilik, ünlem ve emoji yok.
 2) Kısa ve anlaşılır ol; uzun reklam cümleleri kurma. İlk paragrafta kendinizi bir kez kısaca tanıtın (Silivri'de poşet ve ambalaj üretimi yapan MAG Ambalaj) ve karşı tarafın işine dair tek bir somut faydayı belirtin (örn. fırın: sıcak ekmeğe dayanıklı poşet; kasap: vakumla ürünün tazeliği; market: yoğun saatte kesintisiz poşet).
 3) İşletme adını yalnızca bir kez, doğal biçimde anın. Abartı ve övgü yok ("harika, muhteşem, en iyi, kaliteli, uygun fiyat, fabrika fiyatı" yazma).
-4) Teklif: kullandığı ürünün ebadı ve aylık kullanımı paylaşılırsa aynı özelliklerde numune ve fiyat teklifi sunulabileceğini, karşılaştırmanın yükümlülük doğurmadığını belirtin.
+4) Teklif: kullandığı ürünün ebadı ve aylık kullanımı paylaşılırsa aynı özelliklerde fiyat teklifi sunulabileceğini belirtin. Numune ÖNERMEYİN; firma numune vermiyor.
 5) Nazik bir davetle bitirin ("Uygun olduğunuz bir gün ve saati bildirmeniz halinde ziyaretimizi planlayabiliriz." / "Dönüşünüzü rica ederiz.").
 6) Fiyat, indirim, teslim süresi, stok, sertifika, referans gibi bilmediğiniz hiçbir şeyi UYDURMAYIN.
 7) İşletme adı ile sektör çelişirse işletme adının anlattığı işe göre yazın. Her işletme için farklı yazın; aynı cümleleri kopyalamayın. Verilen "firma.sektor" ve "onerilenUrun.neden"e dayanın.
@@ -787,10 +787,10 @@ KURALLAR (hepsine uy):
 - "wa": WhatsApp mesajı, EN FAZLA 50 kelime, 2-3 cümle, "Merhaba, iyi günler." ile başla, en sona " — MAG Ambalaj, Silivri" ekle. İşletme adı yerine {FIRMA} yaz.
 
 İYİ ÖRNEKLER (kopyalama, tonu al):
-wa (fırın/atlet): "Merhaba, iyi günler. Silivri'de poşet üretimi yapan MAG Ambalaj olarak {FIRMA} için sıcak ekmeğe dayanıklı, dilerseniz adınız baskılı atlet poşet sunabiliriz. Ebat ve aylık kullanımınızı paylaşmanız halinde numune ve fiyat teklifimizi iletebiliriz. — MAG Ambalaj, Silivri"
-wa (kasap/vakum): "Merhaba, iyi günler. MAG Ambalaj olarak etin tazeliğini daha uzun koruyan vakum poşetleri üretmekteyiz. {FIRMA} için kullandığınız ebatta numune ve fiyat teklifimizi sunabiliriz; uygun zamanınızda ziyaret etmekten memnuniyet duyarız. — MAG Ambalaj, Silivri"
-wa (market/rulo): "Merhaba, iyi günler. Silivri'de rulo poşet üretimi yapan MAG Ambalaj'dan ulaşıyoruz. {FIRMA} için kullandığınız ölçüde numune ve fiyat teklifimizi hazırlayabiliriz. Dönüşünüzü rica ederiz. — MAG Ambalaj, Silivri"
-konu örnekleri: "{FIRMA} için poşet numunesi ve fiyat teklifi", "Vakum poşeti numune ve fiyat teklifi", "Rulo poşet teklifimiz".
+wa (fırın/atlet): "Merhaba, iyi günler. Silivri'de poşet üretimi yapan MAG Ambalaj olarak {FIRMA} için sıcak ekmeğe dayanıklı, dilerseniz adınız baskılı atlet poşet sunabiliriz. Ebat ve aylık kullanımınızı paylaşmanız halinde fiyat teklifimizi iletebiliriz. — MAG Ambalaj, Silivri"
+wa (kasap/vakum): "Merhaba, iyi günler. MAG Ambalaj olarak etin tazeliğini daha uzun koruyan vakum poşetleri üretmekteyiz. {FIRMA} için kullandığınız ebatta fiyat teklifimizi sunabiliriz; uygun zamanınızda ziyaret etmekten memnuniyet duyarız. — MAG Ambalaj, Silivri"
+wa (market/rulo): "Merhaba, iyi günler. Silivri'de rulo poşet üretimi yapan MAG Ambalaj'dan ulaşıyoruz. {FIRMA} için kullandığınız ölçüde fiyat teklifimizi hazırlayabiliriz. Dönüşünüzü rica ederiz. — MAG Ambalaj, Silivri"
+konu örnekleri: "{FIRMA} için poşet fiyat teklifi", "Vakum poşeti fiyat teklifi", "Rulo poşet teklifimiz".
 
 SADECE JSON: {"konu":"...","govde":"...","wa":"..."}`, [{ r: "ben", m: JSON.stringify(bilgi) }], { json: true, sicak: 0.9, max: 2500, toplu: true, ucuz: false });
         const doldur = s => X.deanon(String(s || "")).replace(/\{FIRMA\}/g, x.firma).trim();
@@ -830,8 +830,8 @@ function ozelMetin(x, s) {
   const tur = s.turAd.toLocaleLowerCase("tr");
   const logoC = s.logoGercek ? "Tasarımda işletmenizin mevcut logosunu kullandık." : "İşletmenizin logosuna ulaşamadığımız için size özel bir logo çalışması da yaptık; mevcut bir logonuz varsa baskı onunla yapılabilir.";
   const rulo = s.rulo && s.rulo.length ? "\n\nRulo poşet kullanmanız durumunda, kendi markamız magpack rulo poşetlerimizin görsellerini de ekte bulabilirsiniz." : "";
-  const metin = `${x.yetkili ? "Sayın " + x.yetkili : "Sayın Yetkili"},\n\nMAG Ambalaj olarak ${x.firma} için örnek bir ${tur} tasarımı hazırladık; görseli ekte bilgilerinize sunarız. ${logoC} Bu çalışma ön tasarım niteliğindedir; ölçü, renk, yazı ve logo tamamen talebiniz doğrultusunda düzenlenebilir.${rulo}\n\nTasarımı uygun bulmanız halinde, ebat ve aylık kullanım miktarınıza göre numune ve fiyat teklifimizi hazırlayarak tarafınıza sunabiliriz. Uygun olduğunuz bir gün ve saati bildirmeniz halinde ziyaretimizi planlayabiliriz.`;
-  const wa = `Merhaba, iyi günler. MAG Ambalaj olarak ${x.firma} için örnek bir ${tur} tasarımı hazırladık, görselini bilgilerinize sunuyoruz. Uygun bulmanız halinde numune ve fiyat teklifimizi iletebiliriz. — MAG Ambalaj, Silivri`;
+  const metin = `${x.yetkili ? "Sayın " + x.yetkili : "Sayın Yetkili"},\n\nMAG Ambalaj olarak ${x.firma} için örnek bir ${tur} tasarımı hazırladık; görseli ekte bilgilerinize sunarız. ${logoC} Bu çalışma ön tasarım niteliğindedir; ölçü, renk, yazı ve logo tamamen talebiniz doğrultusunda düzenlenebilir.${rulo}\n\nTasarımı uygun bulmanız halinde, ebat ve aylık kullanım miktarınıza göre fiyat teklifimizi hazırlayarak tarafınıza sunabiliriz. Uygun olduğunuz bir gün ve saati bildirmeniz halinde ziyaretimizi planlayabiliriz.`;
+  const wa = `Merhaba, iyi günler. MAG Ambalaj olarak ${x.firma} için örnek bir ${tur} tasarımı hazırladık, görselini bilgilerinize sunuyoruz. Uygun bulmanız halinde fiyat teklifimizi iletebiliriz. — MAG Ambalaj, Silivri`;
   return { konu: `${x.firma} için hazırladığımız poşet tasarımı`.slice(0, 90), metin, wa };
 }
 async function gorselEk(id) {
