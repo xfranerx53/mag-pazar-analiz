@@ -1,0 +1,353 @@
+{
+"not": "YouTube Shorts sırası (@magambalaj, UCthEai0xJU6sRcQ_X5dDvWg). Her gün 21:00. ok:1 = Studio'da planlandı. Açıklama: paylasim/video.json m+e. Yöntem: mag-yonetim/araclar/sosyal/OKU.md.",
+"liste": [
+{
+"g": "2026-12-30",
+"id": "firinlar",
+"baslik": "Fırınlar için poşet: ekmek poşeti, rulo poşet, kasa torbası",
+"ok": 0
+},
+{
+"g": "2026-12-31",
+"id": "marketler",
+"baslik": "Marketler için poşet: atlet poşet, rulo poşet, streç film",
+"ok": 0
+},
+{
+"g": "2027-01-01",
+"id": "kasaplar",
+"baslik": "Kasap poşeti: vakum poşet, plast kağıt, gıda streci",
+"ok": 0
+},
+{
+"g": "2027-01-02",
+"id": "manavlar",
+"baslik": "Manav poşeti: reyon için rulo poşet",
+"ok": 0
+},
+{
+"g": "2027-01-03",
+"id": "pastaneler",
+"baslik": "Pastane poşeti: logolu, kutu ölçüsüne göre",
+"ok": 0
+},
+{
+"g": "2027-01-04",
+"id": "sarkuteriler",
+"baslik": "Şarküteri ambalajı: vakum poşet, gıda streci, rulo poşet",
+"ok": 0
+},
+{
+"g": "2027-01-05",
+"id": "kuruyemisciler",
+"baslik": "Kuruyemiş poşeti: yan körüklü, dik duran, şeffaf",
+"ok": 0
+},
+{
+"g": "2027-01-06",
+"id": "lokantalar",
+"baslik": "Paket servis poşeti: lokantalar için logolu atlet poşet",
+"ok": 0
+},
+{
+"g": "2027-01-07",
+"id": "urunler",
+"baslik": "",
+"ok": 1
+},
+{
+"g": "2027-01-08",
+"id": "bardakureticileri",
+"baslik": "Bardak poşeti: karton bardak, kapak ve kâse için",
+"ok": 0
+},
+{
+"g": "2027-01-09",
+"id": "plastkagit",
+"baslik": "Plast kağıt: et, balık ve peynir arası",
+"ok": 0
+},
+{
+"g": "2027-01-10",
+"id": "en-about",
+"baslik": "Plastic bag manufacturer in Istanbul, Türkiye | Mag Ambalaj",
+"ok": 0
+},
+{
+"g": "2027-01-11",
+"id": "copposeti",
+"baslik": "Çöp torbası: iş yeri ve konteyner için rulo",
+"ok": 0
+},
+{
+"g": "2027-01-12",
+"id": "en-printed",
+"baslik": "Printed carrier bags with your logo | Mag Ambalaj Istanbul",
+"ok": 0
+},
+{
+"g": "2027-01-13",
+"id": "tekstilciler",
+"baslik": "Tekstil poşeti: tişört ve konfeksiyon için şeffaf bantlı poşet",
+"ok": 0
+},
+{
+"g": "2027-01-14",
+"id": "surec",
+"baslik": "",
+"ok": 1
+},
+{
+"g": "2027-01-15",
+"id": "temizlikfirmalari",
+"baslik": "Temizlik firmaları için çöp torbası, önlük, naylon torba",
+"ok": 0
+},
+{
+"g": "2027-01-16",
+"id": "mutfaklar",
+"baslik": "Gıda streci: restoran, otel ve yemek firmaları için",
+"ok": 0
+},
+{
+"g": "2027-01-17",
+"id": "eczaneler",
+"baslik": "Eczane poşeti: eczanenizin adıyla baskılı",
+"ok": 0
+},
+{
+"g": "2027-01-18",
+"id": "en-rolls",
+"baslik": "Produce bags on a roll for supermarkets | magpack",
+"ok": 0
+},
+{
+"g": "2027-01-19",
+"id": "depolar",
+"baslik": "Palet streci: depolar için düzenli tedarik",
+"ok": 0
+},
+{
+"g": "2027-01-20",
+"id": "eticaret",
+"baslik": "E-ticaret poşeti: yapışkan bantlı kargo ve ürün poşeti",
+"ok": 0
+},
+{
+"g": "2027-01-21",
+"id": "onluk",
+"baslik": "Tek kullanımlık önlük: plastik, uzun boy",
+"ok": 0
+},
+{
+"g": "2027-01-22",
+"id": "butikler",
+"baslik": "Butik poşeti: logolu mağaza poşeti",
+"ok": 0
+},
+{
+"g": "2027-01-23",
+"id": "en-tshirt",
+"baslik": "T-shirt bags for markets, bakeries and takeaway",
+"ok": 0
+},
+{
+"g": "2027-01-24",
+"id": "nakliye",
+"baslik": "Palet streç film: sevkiyatta yükünüz bir arada",
+"ok": 0
+},
+{
+"g": "2027-01-25",
+"id": "sebzeciler",
+"baslik": "Sebze ve mantar için vakum poşet",
+"ok": 0
+},
+{
+"g": "2027-01-26",
+"id": "ekoseri",
+"baslik": "magpack EKO rulo poşet: küçük, orta, büyük boy",
+"ok": 0
+},
+{
+"g": "2027-01-27",
+"id": "yufkacilar",
+"baslik": "Lavaş ve yufka poşeti: yapışkan kapaklı, baskılı",
+"ok": 0
+},
+{
+"g": "2027-01-28",
+"id": "naylontorba",
+"baslik": "Naylon torba: şeffaf, beyaz, siyah ya da renkli",
+"ok": 0
+},
+{
+"g": "2027-01-29",
+"id": "toptancilar",
+"baslik": "Toptan poşet: toptancılar ve ambalaj bayileri için",
+"ok": 0
+},
+{
+"g": "2027-01-30",
+"id": "en-stretch",
+"baslik": "Pallet stretch film: hand and machine rolls",
+"ok": 0
+},
+{
+"g": "2027-01-31",
+"id": "fuarlar",
+"baslik": "Fuar poşeti: logolu promosyon ve katalog poşeti",
+"ok": 0
+},
+{
+"g": "2027-02-01",
+"id": "makinestreci",
+"baslik": "Makine streci: paletleme hattı için streç film",
+"ok": 0
+},
+{
+"g": "2027-02-02",
+"id": "siyahposet",
+"baslik": "Siyah poşet: baskısız atlet ve mağaza poşeti",
+"ok": 0
+},
+{
+"g": "2027-02-03",
+"id": "belgeler",
+"baslik": "ISO 9001, ISO 14001, ISO 22000 belgeli poşet üretimi",
+"ok": 0
+},
+{
+"g": "2027-02-04",
+"id": "ucboy",
+"baslik": "magpack rulo poşet: üç boy, her kolide 20 rulo",
+"ok": 0
+},
+{
+"g": "2027-02-05",
+"id": "kulplu",
+"baslik": "Kulplu poşet: logolu mağaza poşeti",
+"ok": 0
+},
+{
+"g": "2027-02-06",
+"id": "en-vacuum",
+"baslik": "Vacuum bags for meat and dry food, made to size",
+"ok": 0
+},
+{
+"g": "2027-02-07",
+"id": "aylik",
+"baslik": "Aylık poşet ve streç ihtiyacı için düzenli sevkiyat",
+"ok": 0
+},
+{
+"g": "2027-02-08",
+"id": "hisirposet",
+"baslik": "Hışır poşet: ince, hafif, sağlam atlet poşet",
+"ok": 0
+},
+{
+"g": "2027-02-09",
+"id": "doksanuc",
+"baslik": "Poşet imalatı: 1993’ten beri plastik sektöründeyiz",
+"ok": 0
+},
+{
+"g": "2027-02-10",
+"id": "elgecmeli",
+"baslik": "El geçmeli poşet: geniş baskı alanlı mağaza poşeti",
+"ok": 0
+},
+{
+"g": "2027-02-11",
+"id": "en-certified",
+"baslik": "ISO 9001, 14001, 22000 certified bag manufacturer",
+"ok": 0
+},
+{
+"g": "2027-02-12",
+"id": "teslim",
+"baslik": "Baskılı poşet siparişi: 200 kg, 4 renk, 10–15 iş günü",
+"ok": 0
+},
+{
+"g": "2027-02-13",
+"id": "takviyeli",
+"baslik": "Takviyeli poşet: yumuşak ve tok mağaza poşeti",
+"ok": 0
+},
+{
+"g": "2027-02-14",
+"id": "webteklif",
+"baslik": "Poşet teklifi telefondan: magambalaj.com/teklif",
+"ok": 0
+},
+{
+"g": "2027-02-15",
+"id": "en-europe",
+"baslik": "Packaging supplier from Istanbul to Europe",
+"ok": 0
+},
+{
+"g": "2027-02-16",
+"id": "dortrenk",
+"baslik": "4 renge kadar baskılı poşet",
+"ok": 0
+},
+{
+"g": "2027-02-17",
+"id": "sanayi",
+"baslik": "Ağır hizmet torbası: granül, yem, tuz ve hırdavat için",
+"ok": 0
+},
+{
+"g": "2027-02-18",
+"id": "katalogumuz",
+"baslik": "Mag Ambalaj ürün kataloğu: poşet ve streç film",
+"ok": 0
+},
+{
+"g": "2027-02-19",
+"id": "onay",
+"baslik": "Baskılı poşet: önce tasarım onayı, sonra baskı",
+"ok": 0
+},
+{
+"g": "2027-02-20",
+"id": "jelatin",
+"baslik": "Jelatin poşet: cam gibi şeffaf, bantlı ya da düz ağızlı",
+"ok": 0
+},
+{
+"g": "2027-02-21",
+"id": "avrupa",
+"baslik": "Silivri’den Doğu ve Batı Avrupa’ya poşet ihracatı",
+"ok": 0
+},
+{
+"g": "2027-02-22",
+"id": "trakya",
+"baslik": "Silivri ve Trakya’da poşet üreticisi: Mag Ambalaj",
+"ok": 0
+},
+{
+"g": "2027-02-23",
+"id": "tekyerden",
+"baslik": "Bütün ambalajınız tek yerden: poşet, torba, streç",
+"ok": 0
+},
+{
+"g": "2027-02-24",
+"id": "magpackseri",
+"baslik": "magpack rulo poşet serisi: iki seri, üç boy",
+"ok": 0
+},
+{
+"g": "2027-02-25",
+"id": "tesis",
+"baslik": "Silivri’den Avrupa’ya: Mag Ambalaj poşet tesisi",
+"ok": 0
+}
+]
+}

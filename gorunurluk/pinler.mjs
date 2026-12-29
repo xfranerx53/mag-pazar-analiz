@@ -21,12 +21,24 @@ export const PANOLAR = {
     ["ihracat", "Avrupa’ya poşet ve ambalaj ihracatı", U + "poset-imalati/"], ["surec", "Teklif, onay, üretim ve teslim", "/teklif/"]]]
 };
 export const PINLER = Object.values(PANOLAR).flatMap(p => p[1].map(x => x[0]));
+/* Günlük pinler (29.12.2026): 30.12.2026'dan başlayarak her gün 09:00'da akışa bir yeni pin düşer; worker tarihi gelmeyeni göstermez.
+   Önce gönderi görselleri (g), sonra film kapakları (k, adı "v-<id>"). Kaynak: paylasim/liste.json + video.json içindeki "aile"li içerik. */
+const AILE = { rulo: "rulo-poset", magaza: "baskili-poset", atlet: "baskili-poset", vakum: "gida-ambalaji", gidastreci: "gida-ambalaji", strec: "strec-endustriyel", endustriyel: "strec-endustriyel", bantli: "strec-endustriyel", torba: "strec-endustriyel", kurumsal: "uretim", ingilizce: "uretim" }, GUNBAS = Date.UTC(2026, 11, 30, 6);
+const J = f => JSON.parse(fs.readFileSync(new URL("../paylasim/" + f, import.meta.url), "utf8"));
+const karistir = L => { const K = {}; for (const x of L) (K[x.aile] ||= []).push(x); const k = Object.values(K).sort((a, b) => b.length - a.length), o = []; for (let i = 0; k.some(x => x[i]); i++) for (const x of k) if (x[i]) o.push(x[i]); return o; };
+const yol = m => { const u = (m.match(/magambalaj\.com(\/[a-z0-9/-]*)?\s*$/) || [])[1] || "/"; return u.endsWith("/") ? u : u + "/"; };
+export const GUNLUK = [...karistir(J("liste.json").filter(x => x.aile)).map(x => ({ ...x, gid: x.id, dosya: x.id + ".jpg", en: 1080, boy: 1350 })), ...karistir(J("video.json").filter(x => x.aile)).map(x => ({ ...x, gid: "v-" + x.id, dosya: `video/${x.id}-kapak.jpg`, en: 1080, boy: 1920 }))].map((x, i) => ({ ...x, t: GUNBAS + i * 864e5, pano: AILE[x.aile] || "uretim" }));
+/* izinli görseller: ad → paylasim altındaki dosya */
+export const PINDOSYA = Object.fromEntries([...PINLER.map(id => [id, id + ".jpg"]), ...GUNLUK.map(x => [x.gid, x.dosya])]);
 const kac = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 export function pinAkislari(KOK) {
-  const L = JSON.parse(fs.readFileSync(new URL("../paylasim/liste.json", import.meta.url), "utf8")), M = {};
-  (function gez(o) { if (Array.isArray(o)) o.forEach(gez); else if (o && typeof o === "object") { if (o.id && o.m) M[o.id] = o; else Object.values(o).forEach(gez); } })(L);
-  return Object.fromEntries(Object.entries(PANOLAR).map(([k, [ad, l]]) => [k, `<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0" xmlns:media="http://search.yahoo.com/mrss/" xmlns:atom="http://www.w3.org/2005/Atom"><channel><title>${kac(ad)}</title><link>${KOK}/urunler/</link><description>${kac(ad)} | Mag Ambalaj, Silivri</description><language>tr</language><atom:link href="${KOK}/rehber/pin/${k}.xml" rel="self" type="application/rss+xml"/>\n${l.map(([id, baslik, yol], i) => {
-    const o = M[id]; if (!o) throw new Error("pin metni yok: " + id); if (/numune/i.test(o.m)) throw new Error("numune sözü: " + id);
-    const g = `${KOK}/rehber/pin/${id}.jpg`, d = o.m.split("\n")[0].trim() + " Siz isteyin, biz üretelim. Telefon: 0212 652 66 45, WhatsApp: 0530 695 97 67", b = fs.statSync(new URL(`../paylasim/${id}.jpg`, import.meta.url)).size;
-    return `<item><title>${kac(baslik)}</title><link>${KOK}${yol}?pin=${id}</link><guid isPermaLink="false">mag-pin-${id}</guid><pubDate>${new Date(Date.UTC(2026, 11, 29, 6, i)).toUTCString()}</pubDate><description>${kac(d)}</description><enclosure url="${g}" length="${b}" type="image/jpeg"/><media:content url="${g}" type="image/jpeg" medium="image" width="1080" height="1350"/></item>`; }).join("\n")}\n</channel></rss>`]));
+  const M = Object.fromEntries(J("liste.json").map(x => [x.id, x])), NUM = " Siz isteyin, biz üretelim. Telefon: 0212 652 66 45, WhatsApp: 0530 695 97 67", NUMEN = " You ask, we produce. Phone: +90 212 652 66 45, WhatsApp: +90 530 695 97 67";
+  const oge = ({ gid, baslik, m, adres, t, dosya, en, boy, ing }) => { if (/numune/i.test(m)) throw new Error("numune sözü: " + gid); const g = `${KOK}/rehber/pin/${gid}.jpg`, b = fs.statSync(new URL("../paylasim/" + dosya, import.meta.url)).size;
+    return [t, `<item><title>${kac(baslik)}</title><link>${KOK}${adres}?pin=${gid}</link><guid isPermaLink="false">mag-pin-${gid}</guid><pubDate>${new Date(t).toUTCString()}</pubDate><description>${kac(m.split("\n")[0].trim() + (ing ? NUMEN : NUM))}</description><enclosure url="${g}" length="${b}" type="image/jpeg"/><media:content url="${g}" type="image/jpeg" medium="image" width="${en}" height="${boy}"/></item>`]; };
+  return Object.fromEntries(Object.entries(PANOLAR).map(([k, [ad, l]]) => { const O = [
+    ...l.map(([id, baslik, y], i) => { const o = M[id]; if (!o) throw new Error("pin metni yok: " + id); return oge({ gid: id, baslik, m: o.m, adres: y, t: Date.UTC(2026, 11, 29, 6, i), dosya: id + ".jpg", en: 1080, boy: 1350 }); }),
+    ...GUNLUK.filter(x => x.pano === k).map(x => oge({ gid: x.gid, baslik: x.ad, m: x.m, adres: yol(x.m), t: x.t, dosya: x.dosya, en: x.en, boy: x.boy, ing: x.aile === "ingilizce" }))];
+    return [k, { b: `<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0" xmlns:media="http://search.yahoo.com/mrss/" xmlns:atom="http://www.w3.org/2005/Atom"><channel><title>${kac(ad)}</title><link>${KOK}/urunler/</link><description>${kac(ad)} | Mag Ambalaj, Silivri</description><language>tr</language><atom:link href="${KOK}/rehber/pin/${k}.xml" rel="self" type="application/rss+xml"/>\n`, o: O }]; }));
 }
+/* worker'da çalışır: günü gelen öğeler, yeniden eskiye */
+export const akis = (P, an) => P.b + P.o.filter(x => x[0] <= an).sort((a, b) => b[0] - a[0]).slice(0, 60).map(x => x[1]).join("\n") + "\n</channel></rss>";

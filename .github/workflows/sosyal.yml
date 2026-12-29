@@ -1,4 +1,4 @@
-# 📅 Instagram + Facebook: takvimdeki paylaşımı yayınlar, beğeni/yorum/erişimi toplar. Sahip onayı (ajan/sosyal/ayar/durum = "acik") yoksa yayın yapmaz.
+# 📅 Instagram + Facebook, her gün 1 gönderi + 1 Reels + hikâye: takvimdeki paylaşımı yayınlar, beğeni/yorum/erişimi toplar. Sahip onayı (ajan/sosyal/ayar/durum = "acik") yoksa yayın yapmaz.
 name: Sosyal medya
 on:
   workflow_dispatch:
@@ -13,9 +13,9 @@ on:
     - cron: "33 6 * * *"    # 09:33 özel günler
     - cron: "37 8 * * *"    # 11:37 günün paylaşımı
     - cron: "41 11 * * *"   # 14:41 yedek deneme
-    - cron: "7 18 * * *"    # 21:07 Perşembe Reels, sonuçlar ve yorumlar
+    - cron: "7 18 * * *"    # 21:07 günün filmi (Reels), sonuçlar ve yorumlar
 permissions:
-  contents: read
+  contents: write          # takvim azalınca kendisi uzatır
 concurrency:
   group: sosyal
 jobs:
@@ -31,6 +31,14 @@ jobs:
         run: |
           [ "${{ github.event_name }}" = push ] && sleep 150   # görseller yayına çıksın
           node sosyal/yayin.mjs dene
+      - name: Takvim 45 günün altına inerse 120 güne uzat
+        if: github.event_name != 'push' && github.event.inputs.is != 'dene'
+        run: |
+          node sosyal/planla.mjs gerekirse
+          if ! git diff --quiet sosyal/takvim.json; then
+            git config user.name "mag-ajan"; git config user.email "ajan@users.noreply.github.com"
+            git commit -qam "Paylaşım takvimi uzatıldı [skip ci]" && git pull -q --rebase && git push -q || echo "takvim bu sefer kaydedilemedi"
+          fi
       - if: github.event_name != 'push' && github.event.inputs.is != 'dene'
         run: npm install --no-save --no-audit --no-fund firebase-admin@12
       - if: github.event_name != 'push' && github.event.inputs.is != 'dene'

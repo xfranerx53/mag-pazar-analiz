@@ -4,7 +4,7 @@
    node kur.mjs yayinla                     → üretir, yükler, yolları bağlar, canlıda dener, arama motorlarına bildirir */
 import fs from "fs";
 import { SAYFALAR, EN } from "./sayfalar.mjs";
-import { pinAkislari, PINLER } from "./pinler.mjs";
+import { pinAkislari, PINDOSYA, akis } from "./pinler.mjs";
 import { EK, URUN, FOTO, FILM, DIZIN } from "./urunler.mjs";
 import { DILLER, URUNYOL, UYARI, cevirForm, cevirUst, cevirAlt, cevirWa } from "./diller.mjs";
 export const KOK = "https://magambalaj.com", INDEXNOW = "7c1e5b0f9a344d2e8b6d0f7a2c95e813", BING = "3A1E4A9464F035A35F12ECB8B02A62C7", GSC = (process.env.GSC || fs.readFileSync(new URL("./gsc.txt", import.meta.url), "utf8")).trim();
@@ -136,7 +136,7 @@ export function baglantilar(T) {
 }
 
 /* ---------- worker ---------- */
-export const workerKod = (D) => `const S=${JSON.stringify(D.sayfalar)};const K=${JSON.stringify(KISA)};const H=${JSON.stringify(D.harita)},IN=${JSON.stringify(INDEXNOW)},GSC=${JSON.stringify(GSC)},DZ=${JSON.stringify(D.dizin)},BG=${JSON.stringify(D.baglanti)},UR=${JSON.stringify(D.urun)},EK=${JSON.stringify(D.ek)},FT=${JSON.stringify(D.foto)},AE=${JSON.stringify(AEK)},TK=${JSON.stringify(D.teklif)},PN=${JSON.stringify(D.pin)},PG=${JSON.stringify(PINLER)};const ekle=${ekle.toString()};
+export const workerKod = (D) => `const S=${JSON.stringify(D.sayfalar)};const K=${JSON.stringify(KISA)};const H=${JSON.stringify(D.harita)},IN=${JSON.stringify(INDEXNOW)},GSC=${JSON.stringify(GSC)},DZ=${JSON.stringify(D.dizin)},BG=${JSON.stringify(D.baglanti)},UR=${JSON.stringify(D.urun)},EK=${JSON.stringify(D.ek)},FT=${JSON.stringify(D.foto)},AE=${JSON.stringify(AEK)},TK=${JSON.stringify(D.teklif)},PN=${JSON.stringify(D.pin)},PG=${JSON.stringify(PINDOSYA)};const akis=${akis.toString()};const ekle=${ekle.toString()};
 const gun=()=>new Date(Date.now()+108e5).toISOString().slice(0,10);
 const say=async(env,k)=>{if(!env.KV)return;const a="t:"+gun();try{const o=JSON.parse(await env.KV.get(a)||"{}");o[k]=(o[k]||0)+1;await env.KV.put(a,JSON.stringify(o),{expirationTtl:34560000})}catch(e){}};
 const yan=(b,t,ek)=>new Response(b,{headers:{"content-type":t+"; charset=utf-8","cache-control":"public, max-age=900","x-content-type-options":"nosniff","referrer-policy":"strict-origin-when-cross-origin",...ek}});
@@ -160,7 +160,7 @@ if(p==="/BingSiteAuth.xml")return yan('<?xml version="1.0"?>\\n<users>\\n\\t<use
 if(p==="/k"||p==="/k/")return yan(BG,"text/html",{"x-robots-tag":"noindex"});
 if(p==="/k/_sayi"){if(!env.ANAHTAR||u.searchParams.get("a")!==env.ANAHTAR)return new Response("",{status:404});const o={},n=Math.min(60,+u.searchParams.get("g")||30);for(let i=0;i<n;i++){const d=new Date(Date.now()+108e5-i*864e5).toISOString().slice(0,10),v=await env.KV.get("t:"+d);if(v)o[d]=JSON.parse(v)}return new Response(JSON.stringify(o),{headers:{"content-type":"application/json","access-control-allow-origin":"*","cache-control":"no-store"}})}
 if(p.startsWith("/k/")){const k=p.slice(3).replace(/\\/$/,"").toLowerCase(),h=K[k];const bot=/bot|crawl|spider|preview|facebookexternalhit|whatsapp\\//i.test(q.headers.get("user-agent")||"");if(h&&!bot&&q.method==="GET")c.waitUntil(say(env,k));return new Response(null,{status:302,headers:{location:h||"/k/","cache-control":"no-store","x-robots-tag":"noindex"}})}
-const pn=p.match(/^\\/rehber\\/pin\\/([a-z0-9-]+)\\.(xml|jpg)$/);if(pn){if(pn[2]==="xml")return PN[pn[1]]?yan(PN[pn[1]],"application/rss+xml"):new Response("",{status:404});if(!PG.includes(pn[1]))return new Response("",{status:404});const r=await fetch("https://xfranerx53.github.io/mag-pazar-analiz/paylasim/"+pn[1]+".jpg",{cf:{cacheEverything:true,cacheTtl:604800}});return r.ok?new Response(r.body,{headers:{"content-type":"image/jpeg","cache-control":"public, max-age=604800","x-content-type-options":"nosniff"}}):new Response("",{status:502})}
+const pn=p.match(/^\\/rehber\\/pin\\/([a-z0-9-]+)\\.(xml|jpg)$/);if(pn){if(pn[2]==="xml")return PN[pn[1]]?yan(akis(PN[pn[1]],Date.now()),"application/rss+xml"):new Response("",{status:404});if(!Object.hasOwn(PG,pn[1]))return new Response("",{status:404});const r=await fetch("https://xfranerx53.github.io/mag-pazar-analiz/paylasim/"+PG[pn[1]],{cf:{cacheEverything:true,cacheTtl:604800}});return r.ok?new Response(r.body,{headers:{"content-type":"image/jpeg","cache-control":"public, max-age=604800","x-content-type-options":"nosniff"}}):new Response("",{status:502})}
 if(p==="/rehber")return Response.redirect(u.origin+"/rehber/",301);
 if(p==="/rehber/")return yan(DZ,"text/html");
 const m=p.match(/^\\/rehber\\/(.+?)(\\/)?$/);if(m&&S[m[1]]){if(!m[2])return Response.redirect(u.origin+"/rehber/"+m[1]+"/"+u.search,301);return yan(S[m[1]],"text/html")}

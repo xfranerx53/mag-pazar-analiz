@@ -14,10 +14,10 @@ const dosya = p => p.t === "film" ? { video: KOK + `video/${p.id}.mp4`, kapak: K
 async function denetle() {
   const H = [], gor = new Set();
   for (const p of T) {
-    const a = anahtar(p), k = kaynak(p); if (!/^\d{4}-\d\d-\d\d$/.test(p.g) || !/^\d\d:\d\d$/.test(p.s)) H.push(a + ": tarih/saat"); if (gor.has(p.g)) H.push(a + ": aynı güne iki paylaşım"); gor.add(p.g);
+    const a = anahtar(p), k = kaynak(p); if (!/^\d{4}-\d\d-\d\d$/.test(p.g) || !/^\d\d:\d\d$/.test(p.s)) H.push(a + ": tarih/saat"); if (gor.has(p.g + p.t)) H.push(a + ": aynı güne iki " + p.t); gor.add(p.g + p.t); if (gor.has(a)) H.push(a + ": aynı içerik iki kez"); gor.add(a);
     if (!k) { H.push(a + ": içerik yok"); continue; }
-    const m = metin(p); if (m.length > 2200) H.push(a + ": metin uzun"); if ((m.match(/#/g) || []).length > 30) H.push(a + ": etiket çok"); if (!m.includes("0212 652 66 45") || !m.includes("0530 695 97 67")) H.push(a + ": iki numara eksik"); if (/üretenden|fabrikadan|aracısız|doğada|en ucuz|₺/i.test(m)) H.push(a + ": yasak ifade");
-    if (E.DOSYA !== "0") for (const [t, u] of Object.entries(dosya(p))) { const r = await fetch(u, { method: "HEAD" }).catch(e => ({ ok: false, status: e.message, headers: new Map() })), tip = r.headers.get("content-type") || "", b = +r.headers.get("content-length") || 0; if (!r.ok) H.push(`${a}: ${t} ${r.status}`); else if (t === "video" ? !/mp4/.test(tip) : !/jpe?g/.test(tip)) H.push(`${a}: ${t} türü ${tip}`); else if (t !== "video" && b > 8e6) H.push(`${a}: ${t} 8 MB'tan büyük`); }
+    const m = metin(p); if (m.length > 2200) H.push(a + ": metin uzun"); if ((m.match(/#/g) || []).length > 30) H.push(a + ": etiket çok"); if (!m.includes("212 652 66 45") || !m.includes("530 695 97 67")) H.push(a + ": iki numara eksik"); if (/üretenden|fabrikadan|aracısız|doğada|en ucuz|numune|₺/i.test(m)) H.push(a + ": yasak ifade");
+    if (E.DOSYA !== "0") for (const [t, u] of Object.entries(dosya(p))) { if (gor.has(u)) continue; gor.add(u); const r = await fetch(u, { method: "HEAD" }).catch(e => ({ ok: false, status: e.message, headers: new Map() })), tip = r.headers.get("content-type") || "", b = +r.headers.get("content-length") || 0; if (!r.ok) H.push(`${a}: ${t} ${r.status}`); else if (t === "video" ? !/mp4/.test(tip) : !/jpe?g/.test(tip)) H.push(`${a}: ${t} türü ${tip}`); else if (t !== "video" && b > 8e6) H.push(`${a}: ${t} 8 MB'tan büyük`); }
   }
   return H;
 }
@@ -55,12 +55,12 @@ const KANAL = {
   ih: { ad: "Instagram hikâyesi", yan: 1, var_: () => !!IG, koy: async p => { const d = dosya(p); return { id: await igKoy({ media_type: "STORIES", ...(p.t === "film" ? { video_url: d.video } : { image_url: d.hikaye }) }) }; } },
   fh: { ad: "Facebook hikâyesi", yan: 1, var_: () => true, koy: async p => { if (p.t === "film") return { id: "-" }; const f = await meta(S.id + "/photos", { url: dosya(p).hikaye, published: false }, "POST"), h = await meta(S.id + "/photo_stories", { photo_id: f.id }, "POST"); return { id: String(h.post_id || f.id) }; } } };
 const Y = (await db.al("yayin")) || {}, gunFark = g => Math.round((new Date(simdi.g) - new Date(g)) / 864e5), tamam = p => { if (p.bs) return true; const y = Y[anahtar(p)] || {}; return Object.entries(KANAL).every(([k, c]) => c.yan || !c.var_() || (y[k] && y[k].id)); };
-/* günü gelen: bugünkü ya da en çok 2 gün kaçmış; özel gün yalnız kendi gününde; her çalışmada tek paylaşım */
-const sirada = T.filter(p => { const f = gunFark(p.g); return f >= 0 && f <= (p.ozel ? 0 : 2) && (f > 0 || simdi.s >= p.s) && !tamam(p); }).sort((a, b) => b.g.localeCompare(a.g))[0]; let sorun = "", ne = "";
+/* günü gelen: bugünkü ya da en çok 1 gün kaçmış (her gün yeni paylaşım var, birikmesin); özel gün yalnız kendi gününde; her çalışmada en çok 2 paylaşım (gönderi + film) */
+const siradakiler = T.filter(p => { const f = gunFark(p.g); return f >= 0 && f <= (p.ozel ? 0 : 1) && (f > 0 || simdi.s >= p.s) && !tamam(p); }).sort((a, b) => b.g.localeCompare(a.g) || a.s.localeCompare(b.s)).slice(0, 2); let sorun = "", ne = "";
 if (ayar.durum !== "acik") log("⏸ Yayın kapalı (sahip onayı bekliyor); yalnız sonuçlar okunur.");
-else if (!sirada) log("ℹ Bugün için paylaşım yok.");
-else {
-  const a = anahtar(sirada), m = metin(sirada), y = Y[a] ||= {}; ne = kaynak(sirada).ad; log("📤", sirada.g, sirada.id);
+else if (!siradakiler.length) log("ℹ Bugün için paylaşım yok.");
+else for (const sirada of siradakiler) {
+  const a = anahtar(sirada), m = metin(sirada), y = Y[a] ||= {}; ne += (ne ? ", " : "") + kaynak(sirada).ad; log("📤", sirada.g, sirada.id);
   for (const [k, c] of Object.entries(KANAL)) {
     if (!c.var_() || (y[k] && y[k].id)) continue; if (c.yan && (y[k] || ayar.hikaye === false || !(y[k === "ih" ? "ig" : "fb"] || {}).id)) continue;
     try { let r = y[k] && y[k].basla && c.bul ? await c.bul(m) : null; // yarım kalmış deneme: çift paylaşma
@@ -77,8 +77,8 @@ for (const p of T.filter(p => p.bs && gunFark(p.g) >= 0 && gunFark(p.g) <= 30 &&
   if (yeni) await db.yaz(`yayin/${a}`, y); if (!y.ig && !y.fb) { delete Y[a]; if (gunFark(p.g) <= 2) log("⚠ Business Suite planı görünmüyor:", a); }
 }
 
-/* ---- sonuçlar: son 30 paylaşım ---- */
-const say = o => (o && o.summary && o.summary.total_count) || 0, yeniYorum = {}, son30 = Object.entries(Y).sort((a, b) => b[0].localeCompare(a[0])).slice(0, 30);
+/* ---- sonuçlar: son 40 paylaşım ---- */
+const say = o => (o && o.summary && o.summary.total_count) || 0, yeniYorum = {}, son30 = Object.entries(Y).sort((a, b) => b[0].localeCompare(a[0])).slice(0, 40);
 for (const [a, y] of son30) {
   const o = { t: Date.now() };
   if (y.ig && y.ig.id) try { const x = await meta(y.ig.id, { fields: "like_count,comments_count,comments.limit(20){id,text,username,timestamp,replies{username}}" }); Object.assign(o, { ib: x.like_count || 0, iy: x.comments_count || 0 }); try { for (const z of (await meta(y.ig.id + "/insights", { metric: "reach,saved,shares" })).data || []) o[{ reach: "ie", saved: "ik", shares: "ip" }[z.name]] = ((z.values || [])[0] || {}).value ?? (z.total_value || {}).value ?? 0; } catch { } for (const c of (x.comments || {}).data || []) if (IG && c.username !== IG.username && !((c.replies || {}).data || []).some(r => r.username === IG.username)) yeniYorum["i" + c.id] = { k: "Instagram", kim: c.username || "", m: String(c.text || "").slice(0, 300), t: Date.parse(c.timestamp) || Date.now(), link: y.ig.link || "", p: a }; } catch (e) { log("  ⚠ Instagram sonucu:", gizle(e.message)); }
@@ -88,6 +88,6 @@ for (const [a, y] of son30) {
 const eskiY = (await db.al("yorum")) || {}, yeniler = Object.keys(yeniYorum).filter(k => !eskiY[k.replace(/[.#$/[\]]/g, "_")]).length;
 await db.yaz("yorum", Object.fromEntries(Object.entries(yeniYorum).sort((a, b) => b[1].t - a[1].t).slice(0, 40).map(([k, v]) => { k = k.replace(/[.#$/[\]]/g, "_"); return [k, { ...v, ...(eskiY[k] && eskiY[k].bak ? { bak: eskiY[k].bak } : {}) }]; })));
 if (yeniler) log(`💬 ${yeniler} yeni yorum`);
-const sonraki = T.find(p => p.g >= simdi.g && !tamam(p) && !(p.g === simdi.g && sirada === p)), kalan = T.filter(p => p.g > simdi.g).length;
-await durum({ ok: !sorun, bagli: true, ig: !!IG, m: sorun || (ne ? "Yayınlandı: " + ne : ""), sonraki: sonraki ? { g: sonraki.g, id: sonraki.id, t: sonraki.t } : null, kalan }); if (kalan < 6) log(`⚠ Takvimde ${kalan} paylaşım kaldı; yenisi hazırlanmalı.`);
+const sonraki = T.find(p => p.g >= simdi.g && !tamam(p) && !siradakiler.includes(p)), kalan = T.filter(p => p.g > simdi.g).length;
+await durum({ ok: !sorun, bagli: true, ig: !!IG, m: sorun || (ne ? "Yayınlandı: " + ne : ""), sonraki: sonraki ? { g: sonraki.g, id: sonraki.id, t: sonraki.t } : null, kalan }); if (kalan < 20) log(`⚠ Takvimde ${kalan} paylaşım kaldı; yenisi hazırlanmalı.`);
 bit(sorun ? 1 : 0);
