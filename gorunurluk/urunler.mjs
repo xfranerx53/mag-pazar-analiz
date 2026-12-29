@@ -19,7 +19,7 @@ export const FOTO = {
   "palet-streci": { g: "s2" }, "el-streci": { g: "s1" }, "jumbo-palet-streci": { g: "s3" }, "gida-streci": { g: "s4" }, "endustriyel-gida-streci": { g: "s5" },
   "bakliyat-poseti": { g: "e1" }, "plast-kagit": { g: "e2" }, "kasa-torbasi": { g: "e3" }, "kasa-torbasi-firin": { g: "e9", w: 720, h: 720 }, "bardak-poseti": { g: "e4" }, "jelatin-poset": { g: "e5" }, "seffaf-jelatin-poset": { g: "e8", w: 720, h: 720 }, "agir-hizmet-torbasi": { g: "e6" },
   "koruklu-poset": { g: "t_koruklu" }, "durum-poseti": { g: "t_durum" }, "lavas-poseti": { g: "t_lavas" }, "cop-torbasi": { g: "t_cop" }, "tek-kullanimlik-onluk": { g: "t_onluk" },
-  "naylon-torba": { d: 1 }, "poset-imalati-silivri": { g: "tesis", genis: 1, w: 1600, h: 810 }
+  "naylon-torba": { d: 1 }, "kasap-vakum-poseti": { g: "v2p" }, "poset-imalati-silivri": { g: "tesis", genis: 1, w: 1600, h: 810 }
 };
 /* filmler: kendi YouTube kanalımız */
 export const FILM = {
@@ -450,8 +450,113 @@ export const URUN = [
     ["Toptan önlük siparişi", m(p("Aylık kullanım adedinizi ve istediğiniz ölçüyü yazın. Yanında " + L("cop-torbasi", "çöp torbası") + " ve " + L("gida-streci", "gıda streci") + " ihtiyacınızı da aynı siparişte toplayabilirsiniz. " + ULAS))]
   ],
   sss: [["Tek kullanımlık önlük fiyatı neye göre belirlenir?", "Ölçü, kalınlık ve adede göre teklif veriyoruz."], ["Renk seçeneği var mı?", "Standart ürün şeffaftır; diğer renkler için miktarla birlikte sorabilirsiniz."]],
-  ilgili: ["cop-torbasi", "gida-streci", "plast-kagit", "naylon-torba"] }
+  ilgili: ["cop-torbasi", "gida-streci", "plast-kagit", "naylon-torba"] },
+
+/* ---------- 29.12.2026: işletme türüyle arayanlar için (Search Console: "pastane poşeti", "toptan poşet" görünüyor ama sayfası yoktu) ---------- */
+{ guncel: "2026-12-29", yol: "toptan-poset", ust: "", ad: "Toptan poşet", ozet: "Koliyle ya da kiloyla, düzenli sevkiyat", form: "Diğer", film: "kurumsal", filmMetin: "Silivri’deki tesisimizden kısa bir tur.",
+  baslik: "Toptan Poşet: Rulo, Atlet, Baskılı, Streç | Mag Ambalaj", h1: "Toptan poşet",
+  aciklama: "Toptan poşet üretimi ve satışı: rulo, atlet, mağaza, vakum poşet, torba ve streç film. Baskısız atlet poşette 20 kg, baskılı siparişte 200 kg’dan başlar.",
+  lead: "Market, toptancı, ambalaj bayisi ve fabrikaların poşet, torba ve streç ihtiyacını Silivri’deki tesisimizde üretiyoruz. Siz isteyin, biz üretelim.",
+  foto: "magpack-rulo-poset", alt: "Toptan rulo poşet, 20 ruloluk magpack kolisi",
+  spec: [["Baskısız atlet poşet", "20 kg’dan başlar"], ["Baskılı poşet", "200 kg’dan başlar, en fazla 4 renk"], ["Rulo poşet", "Koliyle; her kolide 20 rulo"], ["Teslim", "Baskılıda onaydan sonra ortalama 10–15 iş günü"], ["Satış", "Yurt içi ve ihracat"]],
+  bolum: [
+    ["Toptan poşet çeşitlerimiz", tb(["Ürün", "Sipariş birimi", "Kimler alıyor?"], [[L("rulo-poset", "Rulo poşet"), "Koli", "Market, manav, pazarcı, ambalaj toptancısı"], [L("atlet-poset", "Atlet poşet"), "Kilo", "Market, fırın, restoran"], [L("magaza-poseti", "Mağaza poşeti"), "Kilo", "Giyim, ayakkabı, hediyelik"], [L("vakum-poset", "Vakum poşet"), "Adet ya da kilo", "Kasap, şarküteri, gıda üreticisi"], [L("bantli-poset", "Bantlı poşet") + ", " + L("jelatin-poset", "jelatin"), "Adet ya da kilo", "Tekstil, kırtasiye, e-ticaret"], [L("endustriyel-poset", "Endüstriyel poşet"), "Kilo", "Fabrika, depo, gıda paketleme"], [L("palet-streci", "Palet streci") + ", " + L("gida-streci", "gıda streci"), "Rulo", "Lojistik, market, toplu yemek"]], "Toptan poşet çeşitleri")],
+    ["Toptancılar ve ambalaj bayileri için", m(p("Kendi markamız <b>magpack</b> rulo poşeti standart ve EKO seride, üçer boyda koliyle veriyoruz. Kendi markanızla ürettirmek isterseniz baskılı atlet ve mağaza poşetinde logonuzu basıyoruz."), p("Aylık tüketiminizi yazarsanız üretimi ve sevkiyatı ona göre planlarız; tekrar siparişte ölçünüz ve baskınız kayıtlı kalır."))],
+    ["Teklif için gereken bilgi", m(ul("Ürün ve kullanım yeri", "Ölçü ya da kullandığınız poşetin fotoğrafı", "Aylık miktar: kilo, koli ya da adet", "Baskı istiyorsanız logonuz ve renk sayısı"), p("Kaç kiloya ihtiyacınız olduğunu " + L("/rehber/kac-kilo-poset-lazim/", "poşet hesaplayıcımızda") + " görebilirsiniz. " + ULAS))]
+  ],
+  sss: [], ilgili: ["rulo-poset", "atlet-poset", "baskili-poset", "palet-streci"] },
+
+{ guncel: "2026-12-29", yol: "market-poseti", ust: "atlet-poset", ad: "Market poşeti", ozet: "Kasa için atlet, reyon için rulo", form: "Atlet poşet", film: "magpack", filmMetin: "Rulo poşetin reyondaki kullanımı ve magpack koli düzeni.",
+  baslik: "Market Poşeti: Kasa ve Reyon için Toptan | Mag Ambalaj", h1: "Market poşeti",
+  aciklama: "Market poşeti üretimi: kasa için baskılı ya da baskısız atlet poşet, reyon için rulo poşet, kasa içi torba ve gıda streci. Marketler için toptan sipariş.",
+  lead: "Kasada taşıma, reyonda ürün koyma, depoda sevkiyat: marketin bütün poşet ihtiyacını tek yerden karşılıyoruz.",
+  foto: "hisir-poset-beyaz-atlet", alt: "Beyaz market poşeti, saplı atlet poşet", foto2: ["manav-poseti", "Market reyonunda rulo poşet ve sebze dolu poşet"],
+  spec: [["Kasa poşeti", "Atlet poşet, HDPE veya LDPE"], ["Hazır ölçüler", "24×40, 27×50 ve 30×60 cm; özel ölçü yapılır"], ["Reyon poşeti", "magpack rulo poşet, üç boy"], ["Baskı", "4 renge kadar, market adınız ve logonuzla"], ["En az sipariş", "Baskısız 20 kg, baskılı 200 kg"]],
+  bolum: [
+    ["Marketin hangi noktasında hangi poşet?", tb(["Nokta", "Ürün"], [["Kasa", L("atlet-poset", "Atlet poşet") + ", baskılı ya da düz"], ["Sebze ve meyve reyonu", L("rulo-poset", "magpack rulo poşet")], ["Kasap ve şarküteri", L("vakum-poset", "Vakum poşet") + ", " + L("gida-streci", "gıda streci") + ", " + L("plast-kagit", "plast kağıt")], ["Unlu mamul", L("ekmek-poseti", "Ekmek poşeti") + " ve fırıncı rulo"], ["Depo ve sevkiyat", L("kasa-torbasi", "Kasa torbası") + ", " + L("palet-streci", "palet streci")]], "Market poşetleri")],
+    ["Market adınız poşetinizde", m(p("Atlet poşette market adınızı, logonuzu ve iletişim bilginizi 4 renge kadar basıyoruz. Baskıdan önce tasarımı onayınıza sunuyoruz. Zincir marketlerde bütün şubeler için aynı ölçü ve renkte üretim yapılır."))],
+    ["Ücretli poşet ve baskı bilgisi", m(p("Kasada verilen taşıma poşetinin ücreti ve üzerindeki zorunlu bilgiler yönetmelikle belirleniyor. Güncel ücret ve kurallar " + L("/rehber/poset-ucreti-2027/", "2027 poşet ücreti") + " sayfamızda. Baskı tasarımını bu bilgilere göre hazırlıyoruz. " + ULAS))]
+  ],
+  sss: [], ilgili: ["rulo-poset", "hisir-poset", "kasa-torbasi", "baskili-poset"] },
+
+{ guncel: "2026-12-29", yol: "pastane-poseti", ust: "magaza-poseti", ad: "Pastane poşeti", ozet: "Kutu ve paket servis için baskılı", form: "Mağaza poşeti", baski: "Baskılı", film: "baskili", filmMetin: "Mağazanızdan çıkan her poşet markanızı taşır.",
+  baslik: "Pastane Poşeti: Baskılı, Kutuya Göre Ölçü | Mag Ambalaj", h1: "Pastane poşeti",
+  aciklama: "Pastane poşeti üretimi: pasta ve kurabiye kutusuna göre baskılı atlet, el geçmeli ve kulplu poşet. 4 renge kadar baskı, 200 kg’dan başlayan sipariş.",
+  lead: "Pasta, baklava ve kurabiye kutusunu dik taşıyan, üzerinde pastanenizin adı olan poşet. Ölçüyü kutunuza göre üretiyoruz.",
+  foto: "baskili-atlet-poset", alt: "Baskılı pastane poşeti, saplı atlet model",
+  spec: [["Modeller", "Atlet, el geçmeli, kulplu"], ["Malzeme", "HDPE, LDPE"], ["Ölçü", "Kutunuzun en, boy ve yüksekliğine göre"], ["Baskı", "4 renge kadar; altın ve gümüş yaldız dahil"], ["En az sipariş", "Baskılı 200 kg"]],
+  bolum: [
+    ["Pastanede kullanılan poşet ve ambalajlar", tb(["İhtiyaç", "Ürün"], [["Yaş pasta ve baklava kutusu", "Geniş körüklü " + L("atlet-poset", "atlet poşet")], ["Kurabiye ve çikolata kutusu", L("el-gecmeli-poset", "El geçmeli poşet")], ["Hediyelik ve özel gün", L("kulplu-poset", "Kulplu poşet") + ", yaldız baskı seçeneğiyle"], ["Tek tek kurabiye ve şekerleme", L("jelatin-poset", "Jelatin poşet")], ["Ekmek ve simit", L("ekmek-poseti", "İnce form ekmek poşeti")], ["Tepsi ve tabak kapatma", L("gida-streci", "Gıda streci")]], "Pastane ambalajları")],
+    ["Kutu poşette dik dursun", m(p("Atlet poşetin yan körüğü kutunun derinliğine göre belirlenir; kutu yatmadan, kreması bozulmadan taşınır. Bize kutunuzun ölçüsünü ya da cetvelle çekilmiş bir fotoğrafını göndermeniz yeterli."))],
+    ["Pastaneniz için baskı", m(p("Adınız, logonuz, telefonunuz ve sosyal medya hesabınız poşette yer alabilir. Tasarımı üretimden önce onayınıza sunuyoruz. Fırın ve pastanelerin poşetleri hakkında daha fazlası " + L("/rehber/firin-pastane-poseti/", "fırın ve pastane sayfamızda") + ". " + ULAS))]
+  ],
+  sss: [], ilgili: ["ekmek-poseti", "baskili-poset", "jelatin-poset", "el-gecmeli-poset"] },
+
+{ guncel: "2026-12-29", yol: "kasap-poseti", ust: "vakum-poset", ad: "Kasap poşeti", ozet: "Vakum, rulo, plast kağıt ve streç", form: "Vakum poşet", film: "vakum", filmMetin: "Et, şarküteri ve kuru gıda için vakum poşet.",
+  baslik: "Kasap Poşeti: Vakum, Rulo ve Taşıma Poşeti | Mag Ambalaj", h1: "Kasap poşeti",
+  aciklama: "Kasap ve et marketler için poşet: PA/PE vakum poşet, rulo poşet, plast kağıt, gıda streci ve baskılı atlet poşet. Hazır ve özel ölçüde toptan üretim.",
+  lead: "Etin saklanması, tezgâhta sunumu ve müşteriye teslimi için gereken poşetlerin hepsini üretiyoruz.",
+  foto: "kasap-vakum-poseti", alt: "Kasap için vakum poşet içinde et",
+  spec: [["Vakum poşet", "PA/PE, standart 80 mikron"], ["Vakum ölçüleri", "18×22’den 45×70 cm’ye 13 hazır ölçü"], ["Gıda streci", "8 ve 9 mikron, 45 cm × 1500 m"], ["Taşıma poşeti", "Beyaz, siyah ya da baskılı atlet"], ["Belge", "ISO 22000 ve gıda işletme kaydı"]],
+  bolum: [
+    ["Kasapta kullanılan poşetler", tb(["Ürün", "Kullanım"], [[L("vakum-poset", "Vakum poşet"), "Parça et, kıyma, köfte, sucuk; dolap ve dondurucu"], [L("plast-kagit", "Plast kağıt"), "Dilimlenen etin arasına"], [L("gida-streci", "Gıda streci"), "Tabaklı et ve tavuk"], [L("rulo-poset", "Rulo poşet"), "Tezgâhta ilk poşet"], [L("atlet-poset", "Atlet poşet"), "Müşteriye taşıma poşeti; baskılı ya da baskısız"], [L("kasa-torbasi", "Kasa torbası"), "Et kasasının içine"]], "Kasap poşetleri")],
+    ["Hazır ve özel ölçü", m(p("Vakum poşette on üç hazır ölçümüz var; ürününüz farklıysa istediğiniz ölçü ve kalınlıkta üretiyoruz. Ölçülerin tamamı " + L("/rehber/kasap-sarkuteri-vakum-poset/", "kasap ve şarküteri sayfamızda") + "."))],
+    ["Kasabınızın adı poşetinizde", m(p("Taşıma poşetine adınızı, logonuzu ve telefonunuzu 4 renge kadar basıyoruz; baskılı siparişte en az miktar 200 kg’dır. " + ULAS))]
+  ],
+  sss: [], ilgili: ["plast-kagit", "gida-streci", "siyah-poset", "rulo-poset"] },
+
+{ guncel: "2026-12-29", yol: "butik-poseti", ust: "magaza-poseti", ad: "Butik poşeti", ozet: "Butik, ayakkabı ve çanta mağazaları için", form: "Mağaza poşeti", baski: "Baskılı", film: "baskili", filmMetin: "Mağazanızdan çıkan her poşet markanızı taşır.",
+  baslik: "Butik Poşeti: Logolu, Yaldız Baskılı Üretim | Mag Ambalaj", h1: "Butik poşeti",
+  aciklama: "Butik poşeti üretimi: logolu el geçmeli, takviyeli ve kulplu poşet. Mat ya da parlak zemin, altın ve gümüş yaldız dahil 4 renge kadar baskı, özel ölçü.",
+  lead: "Müşteriniz mağazadan çıktığında markanız yanında yürür. Zemin rengi, kulp ve baskı butiğinizin görünümüne göre üretilir.",
+  foto: "el-gecmeli-poset", alt: "Kırmızı butik poşeti, el geçmeli model",
+  spec: [["Modeller", "El geçmeli, takviyeli, kulplu"], ["Örnek ölçüler", "22,5×30, 33×40, 40×50, 50×38 ve 60×48 cm"], ["Görünüm", "Mat veya parlak; beyaz, siyah, krem ya da kurumsal renginiz"], ["Baskı", "4 renge kadar; altın ve gümüş yaldız dahil"], ["En az sipariş", "Baskılı 200 kg"]],
+  bolum: [
+    ["Butik için poşet modelleri", tb(["Model", "Uygun ürün", "Duruşu"], [[L("el-gecmeli-poset", "El geçmeli"), "Takı, aksesuar, tişört", "Düz ve sade, geniş baskı alanı"], [L("takviyeli-poset", "Takviyeli"), "Pantolon, kazak, birden çok parça", "El yeri güçlendirilmiş, tok"], [L("kulplu-poset", "Kulplu"), "Ayakkabı kutusu, çanta, mont", "Kolda taşınır, kulp rengi seçilir"], [L("siyah-poset", "Siyah zemin"), "Kozmetik, takı, özel koleksiyon", "Altın ya da gümüş yaldız logo ile"]], "Butik poşeti modelleri")],
+    ["Tasarımdan teslimata", m(p("Logonuzu gönderin, poşete yerleştirip onayınıza sunalım. Onaydan sonra üretim ortalama 10–15 iş günü sürer. Aynı baskı kalıbı, tasarım değişmediği sürece sonraki siparişlerinizde yeniden kullanılır."))],
+    ["Farklı boylar bir arada", m(p("Küçük aksesuar poşetinden mont poşetine kadar aynı tasarımın farklı boylarını üretiyoruz. Hangi ürünler için istediğinizi yazın, boyları birlikte belirleyelim. " + ULAS))]
+  ],
+  sss: [], ilgili: ["kulplu-poset", "takviyeli-poset", "tekstil-poseti", "baskili-poset"] },
+
+{ guncel: "2026-12-29", yol: "eczane-poseti", ust: "magaza-poseti", ad: "Eczane poşeti", ozet: "Küçük boy, eczane adı baskılı", form: "Mağaza poşeti", baski: "Baskılı", film: "baskili", filmMetin: "Baskılı poşetlerimizden örnekler.",
+  baslik: "Eczane Poşeti: Baskılı, Küçük Boy, Toptan | Mag Ambalaj", h1: "Eczane poşeti",
+  aciklama: "Eczane poşeti üretimi: eczane adı, adres ve telefon baskılı küçük boy el geçmeli ve atlet poşet. 22,5×30, 24×40 cm ve özel ölçü, 4 renge kadar baskı.",
+  lead: "İlaç kutusu, şişe ve kozmetik için küçük boy poşet. Eczanenizin adı, adresi ve telefonu üzerinde.",
+  foto: "takviyeli-poset", alt: "Beyaz eczane poşeti, takviyeli model",
+  spec: [["Modeller", "El geçmeli, atlet, takviyeli"], ["Örnek ölçüler", "22,5×30, 24×40 ve 33×40 cm"], ["Zemin", "Beyaz, siyah ya da istediğiniz renk"], ["Baskı", "4 renge kadar"], ["En az sipariş", "Baskılı 200 kg"]],
+  bolum: [
+    ["Eczanede kullanılan poşetler", tb(["Poşet", "Kullanım"], [[L("el-gecmeli-poset", "Küçük el geçmeli"), "Reçeteli ilaç, birkaç kutu"], [L("atlet-poset", "Atlet poşet"), "Çok kutulu alışveriş, mama ve bez gibi hacimli ürün"], [L("siyah-poset", "Siyah poşet"), "İçinin görünmemesi istenen ürünler"], [L("takviyeli-poset", "Takviyeli poşet"), "Kozmetik ve hediye paketi"]], "Eczane poşetleri")],
+    ["Baskıda neler yer alabilir?", m(ul("Eczane adı ve logonuz", "Adres, telefon ve WhatsApp hattı", "Karekod: konum ya da internet sayfanız"), p("Tasarımı üretimden önce onayınıza sunuyoruz."))],
+    ["Eczane grupları ve ecza depoları", m(p("Birden çok eczane için aynı ölçüde, farklı baskıyla üretim yapabiliriz; her baskının en az miktarı ayrı hesaplanır. " + ULAS))]
+  ],
+  sss: [], ilgili: ["el-gecmeli-poset", "siyah-poset", "baskili-poset", "butik-poseti"] },
+
+{ guncel: "2026-12-29", yol: "fuar-poseti", ust: "magaza-poseti", ad: "Fuar ve promosyon poşeti", ozet: "Katalog ve tanıtım dağıtımı için", form: "Mağaza poşeti", baski: "Baskılı", film: "baskili", filmMetin: "Baskılı poşetlerimizden örnekler.",
+  baslik: "Fuar Poşeti ve Promosyon Poşeti, Baskılı | Mag Ambalaj", h1: "Fuar ve promosyon poşeti",
+  aciklama: "Fuar poşeti ve promosyon poşeti üretimi: katalog, broşür ve hediye dağıtımı için logolu el geçmeli ve takviyeli poşet. Tüm yüzey baskı, 200 kg’dan başlar.",
+  lead: "Ziyaretçiniz kataloğunuzu taşırken bütün fuar firmanızın adını görür. Logonuz, web adresiniz ve stant numaranız poşette.",
+  foto: "kulplu-poset", alt: "Kulplu fuar ve promosyon poşeti",
+  spec: [["Modeller", "El geçmeli, takviyeli, kulplu"], ["Örnek ölçüler", "33×40 ve 40×50 cm; özel ölçü yapılır"], ["Baskı", "4 renge kadar, tüm yüzey seçeneği"], ["Teslim", "Onaydan sonra ortalama 10–15 iş günü"], ["En az sipariş", "200 kg"]],
+  bolum: [
+    ["Nerede kullanılıyor?", m(ul("<b>Fuar ve kongre:</b> katalog, broşür ve hediye dağıtımı", "<b>Açılış ve kampanya:</b> mağaza açılışı, sezon kampanyası", "<b>Kurum ve belediye:</b> etkinlik ve bilgilendirme dağıtımı", "<b>Bayi toplantısı:</b> tanıtım seti ve hediye"))],
+    ["Katalog için poşet", tb(["Ölçü", "Alır"], [["33×40 cm", "A4 katalog, broşür ve küçük hediye"], ["40×50 cm", "Birden çok katalog, tişört, ajanda"], ["Özel ölçü", "Tanıtım setinize göre"]], "Fuar poşeti ölçüleri")],
+    ["Fuar tarihinizi yazın", m(p("Baskılı üretim, tasarım onayından sonra ortalama 10–15 iş günü sürer. Fuar tarihinizi teklif isteğinize ekleyin, üretimi ona göre planlayalım. " + ULAS))]
+  ],
+  sss: [], ilgili: ["el-gecmeli-poset", "takviyeli-poset", "baskili-poset", "kulplu-poset"] },
+
+{ guncel: "2026-12-29", yol: "tekstil-poseti", ust: "bantli-poset", ad: "Tekstil poşeti", ozet: "Tişört, gömlek ve iç giyim paketi", form: "Bantlı poşet", film: "bantli", filmMetin: "Tekstil, kırtasiye ve e-ticaret için bantlı poşet.",
+  baslik: "Tekstil Poşeti: Bantlı, Şeffaf, Ölçüye Göre | Mag Ambalaj", h1: "Tekstil poşeti",
+  aciklama: "Tekstil poşeti üretimi: tişört, gömlek, iç giyim ve ev tekstili için bantlı şeffaf poşet, jelatin ve koli içi körüklü torba. Baskılı ya da baskısız.",
+  lead: "Konfeksiyon atölyeleri, tekstil markaları ve e-ticaret satıcıları için ürünü tozdan koruyan, elle kapanan şeffaf poşet.",
+  foto: "jelatin-poset", alt: "Tekstil poşeti içinde katlanmış beyaz tişört",
+  spec: [["Modeller", "Bantlı, jelatin, körüklü"], ["Malzeme", "PE, PP, OPP, CPP"], ["Ölçü", "En × boy + kapak; örnek 33×45+5 cm"], ["Baskı", "Baskısız ya da markanıza göre"], ["Kapama", "Yapışkan bant; makine gerekmez"]],
+  bolum: [
+    ["Tekstilde kullanılan poşetler", tb(["Poşet", "Kullanım"], [[L("bantli-poset", "Bantlı poşet"), "Tişört, gömlek, pijama; tek tek paketleme"], [L("jelatin-poset", "Jelatin poşet"), "Çorap, iç giyim, aksesuar; berrak görünüm"], [L("koruklu-poset", "Körüklü poşet"), "Havlu, nevresim, yastık; hacimli ürün"], [L("kasa-torbasi", "Koli içi torba"), "Koliyi nemden ve tozdan ayırır"], [L("palet-streci", "Palet streci"), "Kolilerin palete sabitlenmesi"]], "Tekstil poşetleri")],
+    ["Ölçü ürününüze göre", m(p("Katlanmış ürünün enini, boyunu ve kalınlığını yazın; kapak payını ekleyip ölçüyü çıkaralım. Beden ve ürün çeşidine göre birden çok ölçü aynı siparişte planlanabilir."))],
+    ["Marka baskısı", m(p("Poşet üzerine markanızı, beden bilgisini ya da uyarı metnini basabiliyoruz. Mağaza için taşıma poşeti de gerekiyorsa " + L("butik-poseti", "butik poşeti") + " sayfamıza bakabilirsiniz. " + ULAS))]
+  ],
+  sss: [], ilgili: ["jelatin-poset", "koruklu-poset", "butik-poseti", "kasa-torbasi"] }
 ];
 
 /* ürün listesi sayfasına (/urunler/) eklenen dizin */
-export const DIZIN = [["Market ve manav", ["rulo-poset", "atlet-poset", "hisir-poset", "ekmek-poseti", "siyah-poset", "naylon-torba", "cop-torbasi"]], ["Mağaza ve marka", ["magaza-poseti", "baskili-poset", "kulplu-poset", "el-gecmeli-poset", "takviyeli-poset", "bantli-poset", "jelatin-poset"]], ["Gıda paketleme", ["vakum-poset", "bakliyat-poseti", "gida-streci", "durum-poseti", "lavas-poseti", "plast-kagit", "bardak-poseti", "tek-kullanimlik-onluk"]], ["Sanayi ve depo", ["endustriyel-poset", "strec-film", "palet-streci", "kasa-torbasi", "agir-hizmet-torbasi", "torba", "koruklu-poset"]]];
+export const DIZIN = [["Market ve manav", ["rulo-poset", "atlet-poset", "hisir-poset", "ekmek-poseti", "siyah-poset", "naylon-torba", "cop-torbasi", "market-poseti", "toptan-poset"]], ["Mağaza ve marka", ["magaza-poseti", "baskili-poset", "kulplu-poset", "el-gecmeli-poset", "takviyeli-poset", "bantli-poset", "jelatin-poset", "butik-poseti", "pastane-poseti", "eczane-poseti", "fuar-poseti", "tekstil-poseti"]], ["Gıda paketleme", ["vakum-poset", "kasap-poseti", "bakliyat-poseti", "gida-streci", "durum-poseti", "lavas-poseti", "plast-kagit", "bardak-poseti", "tek-kullanimlik-onluk"]], ["Sanayi ve depo", ["endustriyel-poset", "strec-film", "palet-streci", "kasa-torbasi", "agir-hizmet-torbasi", "torba", "koruklu-poset"]]];
