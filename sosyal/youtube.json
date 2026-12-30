@@ -11,43 +11,43 @@
 "g": "2026-12-31",
 "id": "marketler",
 "baslik": "Marketler için poşet: atlet poşet, rulo poşet, streç film",
-"ok": 0
+"ok": 1
 },
 {
 "g": "2027-01-01",
 "id": "kasaplar",
 "baslik": "Kasap poşeti: vakum poşet, plast kağıt, gıda streci",
-"ok": 0
+"ok": 1
 },
 {
 "g": "2027-01-02",
 "id": "manavlar",
 "baslik": "Manav poşeti: reyon için rulo poşet",
-"ok": 0
+"ok": 1
 },
 {
 "g": "2027-01-03",
 "id": "pastaneler",
 "baslik": "Pastane poşeti: logolu, kutu ölçüsüne göre",
-"ok": 0
+"ok": 1
 },
 {
 "g": "2027-01-04",
 "id": "sarkuteriler",
 "baslik": "Şarküteri ambalajı: vakum poşet, gıda streci, rulo poşet",
-"ok": 0
+"ok": 1
 },
 {
 "g": "2027-01-05",
 "id": "kuruyemisciler",
 "baslik": "Kuruyemiş poşeti: yan körüklü, dik duran, şeffaf",
-"ok": 0
+"ok": 1
 },
 {
 "g": "2027-01-06",
 "id": "lokantalar",
 "baslik": "Paket servis poşeti: lokantalar için logolu atlet poşet",
-"ok": 0
+"ok": 1
 },
 {
 "g": "2027-01-07",
@@ -59,13 +59,13 @@
 "g": "2027-01-08",
 "id": "bardakureticileri",
 "baslik": "Bardak poşeti: karton bardak, kapak ve kâse için",
-"ok": 0
+"ok": 1
 },
 {
 "g": "2027-01-09",
 "id": "plastkagit",
 "baslik": "Plast kağıt: et, balık ve peynir arası",
-"ok": 0
+"ok": 1
 },
 {
 "g": "2027-01-10",
