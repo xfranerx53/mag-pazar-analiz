@@ -2,7 +2,7 @@
 //   studio.youtube.com/channel/UCthEai0xJU6sRcQ_X5dDvWg/videos/short
 // 1) Bu dosyanın TAMAMINI javascript_tool'a yapıştır (sayfa dışarıdan dosya çalıştırmaz), sonuna ekle:  JSON.stringify(await ytBasla(10))
 //    → sıradaki filmler arkada tek tek yüklenir ve planlanır (film başına ~35 sn).
-// 2) Paketle bekle: "wait 8 + screenshot 0.1" ×4, sonunda KAYIT'ı oku. Bölme gizliyken görüntü almazsan sayfa çizilmez, iş bekler.
+// 2) Paketle bekle: "wait 5 + screenshot 0.1" ×6, sonunda KAYIT'ı oku. Bölme gizliyken görüntü almazsan sayfa çizilmez, iş bekler.
 // 3) KAYIT "BİTTİ" deyince sayfayı yenile, listeyi oku, youtube.json'da ok:1 yap.
 // Gün/saat tutmazsa, sınır dolarsa ya da kanal yanlışsa DURUR, planlamaz. Yarım kalan film: ytSira([id], true) kaldığı yerden (planlama ekranı açıkken).
 (() => {
@@ -27,8 +27,8 @@
     if (!location.href.includes(KANAL)) dur('yanlış kanal'); if (D() && gor(D())) dur('açık yükleme penceresi var');
     is = film[id] || dur('film hazır değil: ' + id);
     [...document.querySelectorAll('button,ytcp-button')].find(x => x.innerText.trim() === 'Oluştur' || x.getAttribute('aria-label') === 'Oluştur').click(); await B(900);
-    [...document.querySelectorAll('tp-yt-paper-item')].find(x => x.offsetParent && /Video yükle/i.test(x.innerText)).click(); await B(2200);
-    const b = await is.blob, i = document.querySelector('ytcp-uploads-dialog input[type=file], ytcp-uploads-file-picker input[type=file]'), d = new DataTransfer();
+    (await bek(() => [...document.querySelectorAll('tp-yt-paper-item')].find(x => x.offsetParent && /Video yükle/i.test(x.innerText)), 'yükle menüsü açılmadı')).click(); await B(2200);
+    const b = await is.blob, i = await bek(() => document.querySelector('ytcp-uploads-dialog input[type=file], ytcp-uploads-file-picker input[type=file]'), 'dosya kutusu yok'), d = new DataTransfer();
     d.items.add(new File([b], id + '.mp4', { type: 'video/mp4' })); i.files = d.files; i.dispatchEvent(new Event('change', { bubbles: true })); await B(3500);
     return id + ' ' + b.size;
   };
